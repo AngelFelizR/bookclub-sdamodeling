@@ -242,6 +242,7 @@ ggplot(grid, aes(n, alpha, color = theta)) +
 
 -   Kesten's stepsize depends on the **observed search history**
     - Shrink $\alpha_n$ whenever the gradient **switches direction**
+    - $S^n = (x^n, K^n)$
 $$K^{n+1} = \begin{cases} K^n + 1 & \text{if } \nabla_x F(x^n, W^{n+1})^T \nabla_x F(x^{n-1}, W^n) < 0 \\ K^n & \text{otherwise} \end{cases} \qquad \alpha^{\text{kesten}}(S^n \mid \theta^{\text{step}}) = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + K^n - 1}$$
 
 ### Simulation
@@ -332,10 +333,10 @@ $$p^{n+1}_k \;\propto\; \text{Prob}[W^{n+1} = w \mid \mu = \mu_k]\; p^n_k$$
 
 ## 3.2 Give examples of searching over classes of policies
 
--   **Harmonic stepsize** $\alpha^{\text{harmonic}}(S^n \mid \theta^{\text{step}}) = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + n - 1}$ — parameter: $\theta^{\text{step}}$
--   **Kesten stepsize** $\alpha = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + K^n - 1}$ — parameter: $\theta^{\text{step}}$ (the counter $K^n$ is state, not a tuning knob)
--   **Lookup-table policy** $x(p_k)$ over $K$ price bins — parameter: the discretization (bin count and edges)
--   **Parametric policy** $x(p \mid \theta) = \theta_0 + \theta_1 p + \theta_2 p^{\theta_3}$ — parameters: $\theta = (\theta_0, \theta_1, \theta_2, \theta_3)$
+-   **Harmonic stepsize** $\alpha^{\text{harmonic}}(S^n \mid \theta^{\text{step}}) = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + n - 1}$
+-   **Kesten stepsize** $\alpha = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + K^n - 1}$ (the counter $K^n$ is state)
+-   **Lookup-table policy** $x(p_k)$ over $K$ price bins
+-   **Parametric policy** $x(p \mid \theta) = \theta_0 + \theta_1 p + \theta_2 p^{\theta_3}$
 
 ## 3.3 Write out what is meant by a cumulative reward objective and a final reward objective.
 
@@ -355,11 +356,14 @@ $$p^{n+1}_k \;\propto\; \text{Prob}[W^{n+1} = w \mid \mu = \mu_k]\; p^n_k$$
 #| fig-width: 8
 #| fig-height: 3.5
 # Kesten-style search over a theta grid under both objectives
+# (common random numbers: the same demand paths for every theta)
 p <- 5; c <- 3; N <- 100; reps <- 2000
+set.seed(6234)
+W.mat <- matrix(rpois(reps * N, 10), reps, N)
 sim_theta <- function(th) {
   cum <- fin <- numeric(reps)
   for (r in 1:reps) {
-    W <- rpois(N, 10); x <- 0; k <- 1; gprev <- NA; Fv <- numeric(N)
+    W <- W.mat[r, ]; x <- 0; k <- 1; gprev <- NA; Fv <- numeric(N)
     for (n in 1:N) {
       g <- if (x <= W[n]) p - c else -c
       a <- th / (th + k - 1)
@@ -374,17 +378,30 @@ sim_theta <- function(th) {
   }
   data.frame(theta = th, cumulative = mean(cum), final = mean(fin))
 }
-res <- do.call(rbind, lapply(c(2, 5, 10, 15, 20, 30, 50, 75, 100), sim_theta))
+res <- do.call(rbind, lapply(c(0.5, 1, 2, 5, 10, 15, 20, 30, 50, 75, 100), sim_theta))
 ggplot(res, aes(theta)) +
-  geom_line(aes(y = cumulative, color = "cumulative reward (3.5)"), linewidth = 1) +
-  geom_point(aes(y = cumulative, color = "cumulative reward (3.5)")) +
-  geom_line(aes(y = final, color = "final reward (3.8)"), linewidth = 1) +
-  geom_point(aes(y = final, color = "final reward (3.8)")) +
-  annotate("text", x = 38, y = 13.1, label = "cumulative: peaks at small theta\n— fast early learning",
+  geom_line(aes(y = cumulative, color = "cumulative reward"), linewidth = 1) +
+  geom_point(aes(y = cumulative, color = "cumulative reward")) +
+  geom_line(aes(y = final, color = "final reward"), linewidth = 1) +
+  geom_point(aes(y = final, color = "final reward")) +
+  geom_text(data = local({
+    d <- transform(res, mid = (cumulative + final) / 2,
+                   gap = paste0("\u0394 ", sprintf("%.2f", final - cumulative)))
+    small <- d$theta <= 2
+    d$x.lab <- d$theta
+    # spread all labels evenly across the top of the panel
+    d$x.lab <- seq(2, 98, length.out = nrow(d))
+    # cascade labels diagonally: left to right, top to bottom
+    d$y.lab <- max(d$final) + 0.05
+    d
+  }), aes(x.lab, y.lab, label = gap), inherit.aes = FALSE,
+  size = 2.2, color = "gray30", fontface = 2) +
+  annotate("text", x = 30, y = 12.5, label = "cumulative: sharp peak at small theta\n— every learning period counts",
            size = 3.1, color = "#F8766D", fontface = 2) +
-  annotate("text", x = 72, y = 13.5, label = "final: peaks at large theta\n— refined endpoint",
+  annotate("text", x = 62, y = 13.3, label = "final: much flatter\n— only the endpoint is scored",
            size = 3.1, color = "#00BFC4", fontface = 2) +
   labs(x = expression(theta[step]), y = "Mean profit", color = NULL) +
+  scale_y_continuous(breaks = seq(12.4, 14.0, 0.1), minor_breaks = seq(12.4, 14.0, 0.05)) +
   theme_bw()
 ```
 
