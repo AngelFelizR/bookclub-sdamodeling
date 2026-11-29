@@ -10,10 +10,10 @@ format:
 
 1. Compare adaptive market planning to selling assets in chapter 2
 2. Explain stochastic gradients use in adaptive market planning
-3. Derive the newsvendor critical-fractile solution from the stochastic gradient (in *Setting the average gradient to zero solves for the optimum*)
-4. Explain stochastic gradient search (eq. 3.3) under unknown $F$
+3. Derive the newsvendor critical-fractile solution from the stochastic gradient
+4. Explain stochastic gradient search used when $F$ is unknown
 5. Describe stepsize policies (harmonic, Kesten) and how the learning objective shapes convergence
-6. Compare the chapter's three ways of learning unknowns: Bayesian updating, lookup tables, parametric policies
+6. Describe how Bayesian updating turns observations of $W$ into beliefs that join the state
 
 ## Adaptive market planning sells assets over time vs. selling once
 
@@ -108,8 +108,6 @@ patchwork::wrap_plots(p1, p2, nrow = 1)
 
 ## The objective function maps to the three components
 
-## The objective function maps to the three components
-
 $$\max_{\textcolor{#2E86DE}{x}} \; \mathbb{E}_{\textcolor{#E67E22}{F(W)}}\Big[\textcolor{#27AE60}{p \min\{x, W\} - c x}\Big]$$
 
 ::: {.fragment}
@@ -159,12 +157,12 @@ $$\max_{\textcolor{#2E86DE}{x}} \; \mathbb{E}_{\textcolor{#E67E22}{F(W)}}\Big[\t
     - You only see the sales, not $W_t$ itself when demand exceeds stock
 :::
 
-## The derivative of the metric is the stochastic gradient
+## The derivative of the reward is the stochastic gradient
 
 -   $p$ — selling price per unit; $x$ — quantity stocked (your decision)
 -   $c$ — purchase cost per unit; $W$ — demand, a random draw from $F$
 
-$$\text{metric: } p \min\{x, W\} - c x$$
+$$\text{reward: } p \min\{x, W\} - c x$$
 
 $$\frac{dF(x, W)}{dx} = \begin{cases} p - c & x \le W \;\text{(sold out)} \\ -c & x > W \;\text{(leftovers)} \end{cases}$$
 
@@ -197,7 +195,7 @@ $$F^W(x^*) = \frac{p - c}{p}$$
     - After each period, update $x$ in the direction the latest draw points - **the transition function**
 $$x^{n+1} = \max\left\{0,\; x^n + \alpha_n \left.\frac{dF(x, W^{n+1})}{dx}\right|_{x = x^n}\right\} \tag{3.3}$$
 
-## The stepsize policy decides when we can reach the optimal x
+## The stepsize policy decides when we reach the optimal x
 
 ::: panel-tabset
 
@@ -283,6 +281,10 @@ rewards <- rbind(
   transform(r.harm[, c("n", "reward")], rule = "harmonic"))
 p.step <- ggplot(steps, aes(n, alpha, color = rule)) +
   geom_step(linewidth = 1) +
+  scale_color_manual(
+    values = c(kesten = "#20B2AA", harmonic = "#F8766D"),
+    labels = c(kesten = "Kesten's rule", harmonic = "Harmonic rule")
+  ) +
   labs(x = NULL, y = "Stepsize", color = NULL) +
   theme_bw() + theme(legend.position = "inside", legend.position.inside = c(0.85, 0.8))
 xstar <- qpois((p - c) / p, 10)
@@ -294,40 +296,241 @@ p.rew <- ggplot(rewards, aes(n, reward, color = rule)) +
   geom_smooth(aes(group = rule), se = FALSE, linewidth = 0.9, method = "loess") +
   labs(x = "Iteration", y = expression(F(x^n, W^{n+1})), color = NULL) +
   theme_bw() + theme(legend.position = "none")
-p.step / p.rew + plot_layout(guides = "collect") & theme(legend.position = "inside")
+p.step / p.rew
 ```
 
 :::
 
-## The demand behind the unknown $F$ is a Poisson with a random mean
+## Unknown $F$ is learned by fixing a family, updating beliefs, and finally designing policies
 
-::: {.fragment}
--   §3.5 gives $F$ a concrete form: Poisson demand with mean $\mu$
+::: panel-tabset
+
+### The family
+
+-   Assume a parametric family for demand — Poisson with mean $\mu$:
 $$f^W(w) = \frac{\mu^w e^{-\mu}}{w!}, \quad w = 0, 1, 2, \ldots$$
+-   Once the family is fixed, observations of $W$ are enough to form beliefs about its parameter: $p_{\mu_k} = \text{Prob}[\mu = \mu_k]$
+
+### The methods
+
+-   **Bayesian updating:** each observation revises the belief on $\mu$ by Bayes' theorem,
+$$p^{n+1}_k \;\propto\; \text{Prob}[W^{n+1} = w \mid \mu = \mu_k]\; p^n_k$$
+    - The belief then updates the state, $S^n = (x^n, p^n)$, for further decisions
+
+### The shift
+
+-   With a belief inside the state, the decision becomes a policy $X^\pi(S^n)$ rather than a number
+
+:::
+
+# Problems
+
+## 3.1 What is the decision variable for our sequential search algorithm?
+
+-   In the update $x^{n+1} = \max\{0,\, x^n + \alpha_n \nabla_x F(x^n, W^{n+1})\}$, $x^{n+1}$ follows mechanically once $\alpha_n$ is chosen
+-   What we actually choose is the **stepsize policy** $\alpha^\pi(S^n)$ — a search over policies, not over $x$
+
+## 3.2 Give examples of searching over classes of policies
+
+-   **Harmonic stepsize** $\alpha^{\text{harmonic}}(S^n \mid \theta^{\text{step}}) = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + n - 1}$ — parameter: $\theta^{\text{step}}$
+-   **Kesten stepsize** $\alpha = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + K^n - 1}$ — parameter: $\theta^{\text{step}}$ (the counter $K^n$ is state, not a tuning knob)
+-   **Lookup-table policy** $x(p_k)$ over $K$ price bins — parameter: the discretization (bin count and edges)
+-   **Parametric policy** $x(p \mid \theta) = \theta_0 + \theta_1 p + \theta_2 p^{\theta_3}$ — parameters: $\theta = (\theta_0, \theta_1, \theta_2, \theta_3)$
+
+## 3.3 Write out what is meant by a cumulative reward objective and a final reward objective.
+
+::: {.fragment}
+-   **Cumulative reward:** $\mathbb{E}\big[\sum_{n=0}^{N-1} F(X^\pi(S^n \mid \theta), W^{n+1}) \,\big|\, S^0\big]$ — early periods count, so fast convergence wins
 :::
 
 ::: {.fragment}
--   $\mu$ unknown, with a known distribution over values: $p_{\mu_k} = \text{Prob}[\mu = \mu_k]$
-    - Two-level uncertainty — demand given $\mu$, plus a belief about $\mu$ — is what the next slide's methods learn
+-   **Final reward:** $\mathbb{E}\big[F(X^\pi(S^N \mid \theta), W^{N+1}) \,\big|\, S^0\big]$ — only the last iterate counts, so where you *end* is all that matters
 :::
 
-## The chapter handles unknowns three ways
+## 3.4 Optimal value under a cumulative reward versus final reward for $\theta^{\text{step}}$ for the harmonic stepsize rule
 
-::: {.fragment}
--   **Bayesian updating (§3.7):** the unknown mean $\mu$ takes one of $K$ values
-    - Start with a prior $p_0 = \text{Prob}[\mu = \mu_k]$
-    - Each observation updates the prior with Bayes' theorem (eqs. 3.11–3.13)
-    - The belief $p^n$ joins the state: $S^n = (x^n, p^n)$
+```{r}
+#| label: theta-objectives
+#| code-fold: true
+#| fig-width: 8
+#| fig-height: 3.5
+# Kesten-style search over a theta grid under both objectives
+p <- 5; c <- 3; N <- 100; reps <- 2000
+sim_theta <- function(th) {
+  cum <- fin <- numeric(reps)
+  for (r in 1:reps) {
+    W <- rpois(N, 10); x <- 0; k <- 1; gprev <- NA; Fv <- numeric(N)
+    for (n in 1:N) {
+      g <- if (x <= W[n]) p - c else -c
+      a <- th / (th + k - 1)
+      Fv[n] <- p * min(x, W[n]) - c * x
+      if (n < N) {
+        x <- max(0, x + a * g)
+        if (!is.na(gprev) && g * gprev < 0) k <- k + 1
+      }
+      gprev <- g
+    }
+    cum[r] <- mean(Fv); fin[r] <- Fv[N]
+  }
+  data.frame(theta = th, cumulative = mean(cum), final = mean(fin))
+}
+res <- do.call(rbind, lapply(c(2, 5, 10, 15, 20, 30, 50, 75, 100), sim_theta))
+ggplot(res, aes(theta)) +
+  geom_line(aes(y = cumulative, color = "cumulative reward (3.5)"), linewidth = 1) +
+  geom_point(aes(y = cumulative, color = "cumulative reward (3.5)")) +
+  geom_line(aes(y = final, color = "final reward (3.8)"), linewidth = 1) +
+  geom_point(aes(y = final, color = "final reward (3.8)")) +
+  annotate("text", x = 38, y = 13.1, label = "cumulative: peaks at small theta\n— fast early learning",
+           size = 3.1, color = "#F8766D", fontface = 2) +
+  annotate("text", x = 72, y = 13.5, label = "final: peaks at large theta\n— refined endpoint",
+           size = 3.1, color = "#00BFC4", fontface = 2) +
+  labs(x = expression(theta[step]), y = "Mean profit", color = NULL) +
+  theme_bw()
+```
+
+## 3.5 Since the distribution of $W$ is unknown, argue why it does not make sense to find the optimal $x^*$ in a simulator
+
+-   An "optimal $x^*$" from a simulator is only optimal for the simulated $F$, which is not the true $F$ we don't know
+-   What a simulator *can* do: evaluate learning policies, i.e. choose $\theta^{\text{step}}$ to maximize the final reward $\mathbb{E}_W\big[F(x^{\pi,N}, W^{N+1})\big]$
+
+## 3.6 Take-or-pay electricity: interval estimation over discrete contract levels
+
+::: panel-tabset
+
+### Model (a)
+
+-   Cost: $C(S^t, W^{t+1}) = p_t x_t + p^{\text{spot}}_{t+1} \max\{0, L_{t+1} - x_t\}$
+    - **State:** $S^t = (\bar\mu^t_x, \beta^t_x)_{x=1}^M$ — mean and precision of the estimated cost at each contract level
+    - **Exogenous:** $W^{t+1} = (p^{\text{spot}}_{t+1}, L_{t+1})$
+-   **Interval-estimation policy (3.15):** $X^{\text{IE}}(S^t \mid \theta^{\text{IE}}) = \arg\min_x \big[\bar\mu^t_x - \theta^{\text{IE}} \sqrt{1/\beta^t_x}\big]$
+    - The $-\theta\sqrt{1/\beta}$ term is an optimism bonus toward under-sampled levels
+
+### Tuning $\theta^{\text{IE}}$ (b–c)
+
+-   **Objective (b):** $\min_{\theta^{\text{IE}}} \;\mathbb{E}_{p_t, p^{\text{spot}}, L}\Big[\sum_{t=0}^{11} C\big(S^t, X^{\text{IE}}(S^t \mid \theta^{\text{IE}}), W^{t+1}\big)\Big]$
+    - Simulated with $K$ samples of each random variable — Monte Carlo replaces the nested expectation
+-   **Search (c):** numerical (finite-difference) derivative of the simulated objective, then a stochastic gradient step on $\theta^{\text{IE}}$ each iteration
+
+### Evolving prices (d)
+
+-   $p_{t+1} = \eta_0 p_t + \eta_1 p_{t-1} + \eta_2 p_{t-2}$ — the state grows to $(\bar\mu^t_x, \beta^t_x, p^t, p^{t-1}, p^{t-2})$
+-   The weights $\eta = (\eta_0, \eta_1, \eta_2)$ must now be learned too — more state dimensions mean slower learning
+
 :::
 
-::: {.fragment}
--   **Lookup table (unknown price $p$):** discretize the price $p$ into bins $p_1, \ldots, p_K$
-    - Run a separate stochastic gradient for the nearest bin $p_k$
-    - General, but too many bins means too many order quantities to learn
-:::
+## 3.7 Unknown price revealed after the decision leaves the algorithm unchanged
 
-::: {.fragment}
--   **Parametric model (unknown price $p$):** write the policy as $x(p \mid \theta) = \theta_0 + \theta_1 p + \theta_2 p^{\theta_3}$
-    - Update the parameters $\theta$ by the chain rule instead of $x$ itself
-    - Effective when the parametric form matches reality
-:::
+-   $S^n = (x^n)$; $W^{n+1} = (p^{n+1}, D^{n+1})$ with $p^{n+1}$ independent of $p^n$
+-   The gradient keeps the same two branches, just with the random price: $p^{n+1} - c$ if $x^n \le D^{n+1}$, else $-c$ — the update (3.3) is structurally identical
+
+## 3.8 Evolving prices expand the state
+
+-   $p^{n+1} = \eta_0 p^n + \eta_1 p^{n-1} + \eta_2 p^{n-2} + \varepsilon^{n+1}$
+-   The state must carry the price history to compute both the next price and the gradient: $S^n = (x^n, p^n, p^{n-1}, p^{n-2})$
+    - Same pattern as Kesten's counter: every new piece of information the rule needs joins $S^n$
+
+## 3.9 Price revealed before the decision: search for a function $x^{\pi,N}(p)$, not a number
+
+```{r}
+#| label: policy-function
+#| code-fold: true
+#| fig-width: 8
+#| fig-height: 3.5
+# Lookup-table policy vs the analytical optimum x*(p) = F^{-1}((p-c)/p)
+p0 <- 5; c0 <- 3; mu0 <- 10
+grid9 <- data.frame(p = 4:12, truth = sapply(4:12, function(pr) qpois((pr - c0) / pr, mu0)))
+grid9$lookup <- sapply(grid9$p, function(pr) {
+  x <- 0
+  for (n in 1:300) {
+    W <- rpois(1, mu0)
+    x <- max(0, x + 20 / (20 + n - 1) * (if (x <= W) pr - c0 else -c0))
+  }
+  x
+})
+grid9l <- reshape(grid9, direction = "long", varying = c("truth", "lookup"),
+                  v.names = "x", timevar = "method", times = c("true x*", "lookup table"))
+ggplot(grid9l, aes(p, x, color = method)) +
+  geom_line(linewidth = 1) + geom_point(size = 2) +
+  labs(x = "Price p", y = expression(x^pi * "," * N * "(p)"), color = NULL) +
+  theme_bw()
+```
+
+## 3.10 Random-walk price revealed after the decision
+
+-   $p^{n+1} = p^n + \varepsilon^{n+1}$ — the price is not known when $x^n$ is set
+-   Approach: parameterize the policy $x(p \mid \theta)$ and update $\theta$ by the chain-rule gradient (as in 3.17), with $p^n$ in the state for the price process
+
+## 3.11 An averaged price history deepens the state
+
+-   $p^{n+1} = 0.5\,p^n + 0.5\,p^{n-1} + \varepsilon^{n+1}$
+-   $S^n = (x^n, p^n, p^{n-1})$ — the policy becomes $x(p^n, p^{n-1})$ (or parametric in both), and the state grows with every lag the price process needs
+
+## 3.12 Adding inventory turns it into a traditional inventory problem
+
+-   $R^{n+1} = \max\{0,\, R^n + x^n - W^{n+1}\}$, with $p^n$ revealed *before* the decision
+-   $S^n = (R^n, p^n)$ and the decision $x^n \le R^n$ — the policy $x(p^n, R^n)$ now balances price against on-hand stock
+
+## 3.13 FSA allocation: a Kesten-style stepsize learns the critical fractile
+
+```{r}
+#| label: fsa-kesten
+#| code-fold: true
+#| fig-width: 8
+#| fig-height: 3
+r.tax <- 0.3; mu.m <- 6
+xstar13 <- qpois(r.tax, mu.m)
+theta.st <- 10; eta <- 0.3; Nt <- 300
+set.seed(1948)
+x <- 5; gbar <- 0; k <- 1; gprev <- NA; path <- numeric(Nt)
+for (n in 1:Nt) {
+  M <- rpois(1, mu.m)
+  g <- if (M <= x) 1 else 1 - 1 / (1 - r.tax)
+  gbar <- (1 - eta) * gbar + eta * g
+  a <- theta.st / (theta.st + k - 1)
+  path[n] <- x
+  if (!is.na(gprev) && g * gprev < 0) k <- k + 1
+  x <- max(0, x - a * gbar)
+  gprev <- g
+}
+ggplot(data.frame(n = 1:Nt, x = path), aes(n, x)) +
+  geom_hline(yintercept = xstar13, linetype = "dashed", linewidth = 0.4) +
+  geom_line(color = "#D7301F", alpha = 0.3, linewidth = 0.6) +
+  geom_smooth(se = FALSE, color = "#D7301F", method = "loess") +
+  labs(x = "Iteration", y = "Allocation x") +
+  theme_bw()
+```
+
+## 3.14 A price ladder turns the scalar search into a function search
+
+-   $p^{n+1} \in \{p^n - 1,\, p^n,\, p^n + 1\}$ with probabilities $0.2, 0.6, 0.1$ — we now seek $x_t(p_t)$
+-   **Lookup table:** discretize $p$ into $\{0, 1, \ldots, 50\}$ and run a stochastic gradient per price level — 51 order quantities to learn instead of one
+-   **Parametric:** $x_t(p_t \mid \theta) = \theta_0 + \theta_1 p + \theta_2 \ln p + \theta_3 e^{\theta_4 p}$ — four parameters updated through the chain rule
+
+## 3.15 Programming: searching $\theta^{\text{step}}$ for the gas contract problem
+
+```{r}
+#| label: theta-search
+#| code-fold: true
+# An R replication of parts (b) and (d): mean profit by theta under both objectives
+p <- 26; c <- 20; N <- 24; reps <- 2000
+res15 <- do.call(rbind, lapply(c(2, 5, 10, 20, 50), function(th) {
+  cum <- fin <- numeric(reps)
+  for (r in 1:reps) {
+    W <- rpois(N, 100); x <- 0; k <- 1; gprev <- NA; Fv <- numeric(N)
+    for (n in 1:N) {
+      g <- if (x <= W[n]) p - c else -c
+      a <- th / (th + k - 1)
+      Fv[n] <- p * min(x, W[n]) - c * x
+      if (n < N) {
+        x <- max(0, x + a * g)
+        if (!is.na(gprev) && g * gprev < 0) k <- k + 1
+      }
+      gprev <- g
+    }
+    cum[r] <- mean(Fv); fin[r] <- Fv[N]
+  }
+  data.frame(theta = th, cumulative = mean(cum), final = mean(fin))
+}))
+knitr::kable(res15, digits = 0,
+             col.names = c("theta_step", "cumulative reward", "final reward"))
+```
