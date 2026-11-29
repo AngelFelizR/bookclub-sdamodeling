@@ -193,7 +193,7 @@ $$F^W(x^*) = \frac{p - c}{p}$$
 
 -   With $F$ unknown, you can't set the average gradient to zero analytically — but each period hands you *one draw* of the gradient for free
     - After each period, update $x$ in the direction the latest draw points - **the transition function**
-$$x^{n+1} = \max\left\{0,\; x^n + \alpha_n \left.\frac{dF(x, W^{n+1})}{dx}\right|_{x = x^n}\right\} \tag{3.3}$$
+$$x^{n+1} = \max\left\{0,\; x^n + \alpha_n \left.\frac{dF(x, W^{n+1})}{dx}\right|_{x = x^n}\right\}$$
 
 ## The stepsize policy decides when we reach the optimal x
 
