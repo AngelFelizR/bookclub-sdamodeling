@@ -10,7 +10,11 @@ Depends:
 Imports: 
     dplyr,
     fs,
+    ggiraph,
+    ggplot2,
     glue,
+    knitr,
+    patchwork,
     purrr,
     readr,
     rmarkdown,

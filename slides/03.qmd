@@ -324,6 +324,205 @@ $$p^{n+1}_k \;\propto\; \text{Prob}[W^{n+1} = w \mid \mu = \mu_k]\; p^n_k$$
 
 :::
 
+# Example
+
+## The shop owner's problem
+
+-   A cafe buys pastries at $c = 3$ and sells them at $p = 5$; leftovers are thrown out
+-   Each morning the owner must choose how many to stock, $x$, before seeing demand $W$
+-   Over the next slides the owner moves from knowing $F$ to learning it; hover any point to trace the calculation
+
+```{r}
+#| label: example-setup
+#| include: false
+library(ggiraph); library(ggplot2); library(patchwork)
+set.seed(3141)
+p <- 5; cst <- 3; mu <- 8; N <- 60
+W <- rpois(N, mu)
+
+tt_css <- paste0("padding:9px;font-size:15px;line-height:1.5;",
+                 "background:rgba(25,25,30,0.97);color:#fff;border:1px solid #999;",
+                 "border-radius:5px;max-width:460px;white-space:pre-wrap;")
+gi <- function(g, w = 10, h = 3.3) {
+  girafe(ggobj = g, width_svg = w, height_svg = h,
+         options = list(opts_sizing(rescale = TRUE), opts_tooltip(css = tt_css)))
+}
+
+# Known F: average the gradient draws into the analytic derivative
+xk <- 0:25
+Fx <- ppois(xk, mu)
+grad <- (p - cst) - p * Fx
+xstar.k <- qpois((p - cst) / p, mu)
+dA <- data.frame(x = xk, F = round(Fx, 3), grad = round(grad, 3))
+dA$tip <- sprintf("x = %d:  F^W(x) = %.3f ⇒ (p−c) − p·F^W(x) = 2 − 5·%.3f = %.2f  (%s)",
+                  xk, Fx, Fx, grad,
+                  ifelse(grad > 0.01, "keep stocking up", ifelse(grad < -0.01, "stock less", "x*")))
+pF <- ggplot(dA, aes(x, F)) +
+  geom_hline(yintercept = (p - cst) / p, linetype = "dashed", color = "gray40") +
+  geom_step(color = "#8E44AD", linewidth = 1) +
+  geom_point_interactive(aes(tooltip = sprintf("F^W(%d) = Prob[W ≤ %d] = %.3f  vs  (p−c)/p = %.2f",
+                                               x, x, F, (p - cst) / p), data_id = x),
+                         size = 2.4, color = "#8E44AD") +
+  annotate("point", x = xstar.k, y = (p - cst) / p, size = 3.5, color = "#B03A2E") +
+  annotate("text", x = mean(range(xk)), y = 0.2, fontface = 2, size = 3.6,
+           label = "Known F\nF^W(x) = Prob[W ≤ x]") +
+  labs(x = "Stock x", y = "F^W(x)") +
+  theme_bw(base_size = 11)
+
+pA <- ggplot(dA, aes(x, grad)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray40") +
+  geom_line(color = "#27AE60", linewidth = 1) +
+  geom_point_interactive(aes(tooltip = tip, data_id = x), size = 2.4, color = "#27AE60") +
+  annotate("point", x = xstar.k, y = 0, size = 3.5, color = "#B03A2E") +
+  annotate("text", x = mean(range(xk)), y = mean(range(grad)), fontface = 2, size = 3.6,
+           label = "Known F: derivative\n(p−c) − p·F^W(x) = 0 ⇒ x*") +
+  annotate("text", x = xstar.k, y = 0, vjust = -1, size = 3.2, color = "#B03A2E", fontface = 2,
+           label = "x*") +
+  labs(x = "Stock x", y = "average gradient") +
+  theme_bw(base_size = 11)
+
+# Unknown F: stochastic gradient search under two stepsize policies
+run <- function(kesten) {
+  x <- 0; k <- 1; gprev <- NA; out <- data.frame()
+  for (n in 1:N) {
+    w <- W[n]; g <- if (x <= w) p - cst else -cst
+    if (!is.na(gprev) && g * gprev < 0) k <- k + 1
+    alpha <- 20 / (20 + (if (kesten) k else n) - 1)
+    out <- rbind(out, data.frame(n = n, x = x, w = w, g = g, k = k, alpha = alpha,
+                                 xnext = max(0, x + alpha * g)))
+    x <- max(0, x + alpha * g); gprev <- g
+  }
+  out
+}
+h <- run(FALSE); kk <- run(TRUE)
+dB <- rbind(transform(h, rule = "harmonic (θ=20)", kn = n),
+            transform(kk, rule = "Kesten (θ=20)", kn = k))
+dB$tip <- sprintf(
+  "%s, n=%d: x^n=%.2f, W=%d ⇒ %s ⇒ ∇F=%d;  α=20/(20+%d−1)=%.3f;  x^{n+1}=max{0, %.2f+%.3f·%d}=%.2f",
+  dB$rule, dB$n, dB$x, dB$w, ifelse(dB$g > 0, "x≤W (sold out)", "x>W (leftover)"), dB$g,
+  dB$kn, dB$alpha, dB$x, dB$alpha, dB$g, dB$xnext)
+pB <- ggplot(dB, aes(n, x, color = rule)) +
+  geom_hline(yintercept = qpois(0.4, mu), linetype = "dashed", color = "gray40") +
+  geom_line(linewidth = 0.7) +
+  geom_point_interactive(aes(tooltip = tip, data_id = paste(rule, n)), size = 1.8) +
+  annotate("text", x = Inf, y = -Inf, hjust = 1.04, vjust = -0.7, fontface = 2, size = 3.6,
+           label = "Unknown F: stochastic gradient\nx^{n+1} = max{0, x^n + α·∇F(x^n, W^{n+1})}") +
+  labs(x = "Iteration n", y = "x^n", color = NULL) +
+  theme_bw(base_size = 11) +
+  theme(legend.position = "inside", legend.position.inside = c(0.88, 0.9))
+
+# Bayesian updating of the Poisson mean
+mugrid <- 2:16
+post <- rep(1 / length(mugrid), length(mugrid))
+posts <- list(`0` = post)
+for (n in 1:N) {
+  post <- post * dpois(W[n], mugrid); post <- post / sum(post)
+  posts[[as.character(n)]] <- post
+}
+showdays <- c(0, 2, 5, 15, N)
+dD <- do.call(rbind, lapply(showdays, function(n) {
+  pr <- posts[[as.character(n)]]
+  if (n == 0) {
+    tip <- sprintf("prior (0 days): p_k = 1/%d = %.3f for every μ", length(mugrid), pr)
+  } else {
+    prev <- posts[[as.character(n - 1)]]
+    lik <- dpois(W[n], mugrid)
+    tip <- sprintf("after %d days, μ=%d: Prob[W=%d|μ]·p^{n} = %.4f·%.4f = %.5f; ÷ Σ=%.5f ⇒ p^{n+1} = %.3f",
+                   n, mugrid, W[n], lik, prev, lik * prev, sum(lik * prev), pr)
+  }
+  data.frame(days = n, mu = mugrid, prob = pr, tip = tip)
+}))
+dD$days <- factor(dD$days, levels = showdays, labels = paste(showdays, "days"))
+pD <- ggplot(dD, aes(mu, prob, color = days, group = days)) +
+  geom_vline(xintercept = mu, linetype = "dashed", color = "gray40") +
+  geom_line(linewidth = 0.9) +
+  geom_point_interactive(aes(tooltip = tip, data_id = paste(days, mu)), size = 2) +
+  scale_color_viridis_d(option = "plasma", end = 0.85, direction = -1) +
+  scale_x_continuous(breaks = mugrid) +
+  annotate("text", x = -Inf, y = Inf, hjust = -0.05, vjust = 1.6, fontface = 2, size = 3.6,
+           label = "Bayes update\np_k^{n+1} ∝ Prob[W=w|μ_k]·p_k^n") +
+  labs(x = expression(mu), y = "belief p_k", color = "observed") +
+  theme_bw(base_size = 11) +
+  theme(legend.position = "inside", legend.position.inside = c(0.9, 0.7))
+
+# Posterior predictive CDF and the critical fractile
+postN <- posts[[as.character(N)]]
+ws <- 0:25
+Fw <- sapply(ws, function(w) sum(postN * ppois(w, mugrid)))
+xstar <- ws[which(Fw >= (p - cst) / p)[1]]
+dE <- data.frame(w = ws, Fw = round(Fw, 3),
+                 tip = sprintf("F^W(%d) = Σ_k p_k·Prob[Pois(μ_k)≤%d] = %.3f  vs  (p−c)/p = %.2f",
+                               ws, ws, Fw, (p - cst) / p))
+pE <- ggplot(dE, aes(w, Fw)) +
+  geom_hline(yintercept = 0.4, linetype = "dashed", color = "gray40") +
+  geom_step(color = "#8E44AD", linewidth = 1) +
+  geom_point_interactive(aes(tooltip = tip, data_id = w), size = 2.4, color = "#8E44AD") +
+  annotate("point", x = xstar, y = Fw[ws == xstar], size = 3.5, color = "#8E44AD") +
+  annotate("text", x = -Inf, y = Inf, hjust = -0.05, vjust = 1.6, fontface = 2, size = 3.6,
+           label = "Critical fractile\nF^W(x*) = (p−c)/p") +
+  labs(x = "w", y = "F^W(w)") +
+  theme_bw(base_size = 11)
+```
+
+## If the owner knew demand
+
+-   With $F$ known (left), average the gradient over demand: $(p-c) - p\,F^W(x)$ (right)
+-   Setting it to zero gives the best stock, $F^W(x^*) = (p-c)/p$
+
+```{r}
+#| label: example-known-f
+#| echo: false
+gi(pF | pA, w = 11)
+```
+
+## But the owner does not know demand
+
+-   Each day reveals one gradient draw, $\nabla_x F(x^n, W^{n+1})$: $p-c$ if sold out, $-c$ if leftovers
+-   The owner nudges stock toward it: $x^{n+1} = \max\{0, x^n + \alpha_n \nabla_x F(x^n, W^{n+1})\}$, shown for the harmonic and Kesten stepsizes ($\theta = 20$)
+
+```{r}
+#| label: example-unknown-f
+#| echo: false
+gi(pB)
+```
+
+## What the owner learns about demand
+
+-   Each day's sales update the belief about the demand mean $\mu$
+-   Beliefs start flat and concentrate near the true $\mu = 8$ (dashed) as days accumulate
+
+```{r}
+#| label: example-beliefs
+#| echo: false
+gi(pD)
+```
+
+## Learned beliefs recover the critical fractile
+
+-   Beliefs imply a demand distribution: $F^W(w) = \sum_k p_k \,\text{Prob}[\text{Pois}(\mu_k) \le w]$
+-   Reading it at $(p-c)/p$ gives the stock level the owner would have computed with $F$ known
+
+```{r}
+#| label: example-fractile
+#| echo: false
+gi(pE)
+```
+
+## {.hide-title}
+
+```{=html}
+<style>
+.reveal section.hide-title > h2 { display: none; }
+</style>
+```
+
+```{r}
+#| label: example-cafe-girafe
+girafe(ggobj = wrap_plots(pA, pB, pD, pE, design = "AABBB\nDDDEE"),
+       width_svg = 13, height_svg = 7.3,
+       options = list(opts_sizing(rescale = TRUE), opts_tooltip(css = tt_css)))
+```
+
 # Problems
 
 ## 3.1 What is the decision variable for our sequential search algorithm?
