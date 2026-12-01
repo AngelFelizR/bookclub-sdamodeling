@@ -1,0 +1,752 @@
+---
+title: "Adaptive market planning"
+format:
+  revealjs:
+    html-math-method: katex
+    auto-stretch: false
+---
+
+## Learning objectives
+
+1. Compare adaptive market planning to selling assets in chapter 2
+2. Explain stochastic gradients use in adaptive market planning
+3. Derive the newsvendor critical-fractile solution from the stochastic gradient
+4. Explain stochastic gradient search used when $F$ is unknown
+5. Describe stepsize policies (harmonic, Kesten) and how the learning objective shapes convergence
+6. Describe how Bayesian updating turns observations of $W$ into beliefs that join the state
+
+## Adaptive market planning sells assets over time vs. selling once
+
+-   Assets like stocks are sold only once across time
+    - Selling is binary (hold/sell)
+    - Time periods are _connected_ (selling stops or continues)
+-   Assets like baked goods are sold over time
+    - Selling is continuous (based on demand)
+    - Time periods are physically _not connected_ (Leftover pastries are discarded)
+    - However, the periods are _informationally_ connected and potentially captured in a belief state
+
+## Stochastic gradients fit adaptive market planning, not asset selling
+
+::: panel-tabset
+
+### Main Difference
+
+-   Market planning: continuous decision, concave objective
+    - The gradient converges to the optimum under uncertainty
+    - Across periods, the task maximizes the cumulative reward
+    - A belief state of the demand links time periods
+-   Asset selling: binary terminal decision, no estimable gradient
+    - Policies must be tuned instead (PFAs)
+
+### Illustration
+
+```{r}
+#| label: gradient-vs-pfa-code
+#| code-fold: true
+#| fig-width: 12
+#| fig-height: 4
+# Generates images/gradient-vs-pfa.png for slides/03.qmd
+# Run manually: source("scripts/gradient-vs-pfa.R")
+
+library(ggplot2)
+library(patchwork)
+
+p <- 5; c <- 3; EW <- 10
+xs <- seq(0.01, 30, length.out = 300)
+profit <- p * EW * (1 - exp(-xs / EW)) - c * xs
+xstar <- EW * log(p / c)
+
+p1 <- ggplot(data.frame(x = xs, y = profit), aes(x, y)) +
+  geom_line(linewidth = 1.3, color = "#27AE60") +
+  annotate("segment", x = 1, xend = 3.5, y = profit[1], yend = profit[1],
+           arrow = arrow(length = unit(0.22, "cm")), color = "gray35", linewidth = 0.9) +
+  annotate("segment", x = 25, xend = 22.5, y = profit[xs > 25][1], yend = profit[xs > 25][1],
+           arrow = arrow(length = unit(0.22, "cm")), color = "gray35", linewidth = 0.9) +
+  annotate("point", x = xstar, y = max(profit), size = 3.2, color = "#27AE60") +
+  annotate("text", x = xstar, y = max(profit), label = "Optimal x (x*)", vjust = -1, size = 5.5, fontface = "bold") +
+  annotate("text", x = 5, y = -14, label = "sold out: slope = p - c", size = 4.4, color = "#1E8449") +
+  annotate("text", x = 15, y = -23, label = "leftovers: slope = -c", size = 4.4, color = "#B03A2E") +
+  annotate("text", x = 0.5, y = -43.5, hjust = 0, parse = TRUE, size = 3.8,
+           label = "frac(d*F(x,W), dx) == { p - c ~ (x <= W) ~ ' ; ' ~ -c ~ (x > W) }") +
+  coord_cartesian(ylim = c(min(profit) - 3, max(profit) + 6)) +
+  labs(title = "Adaptive market planning (newsvendor)",
+       subtitle = "Concave in x: the gradient points uphill to the global max",
+       x = "Stock level x", y = "Expected profit") +
+  theme_minimal(base_size = 14)
+
+set.seed(20261128)
+# Chapter 2 price model (eq. 2.13): p_{t+1} = p_t + hdl_{t+1}, hdl ~ N(0, 1)
+p0 <- 100
+thetas <- seq(99, 104, length.out = 50)
+nsim <- 4000; H <- 30
+rewards <- sapply(thetas, function(theta) {
+  sims <- matrix(rnorm(nsim * H, 0, 1), nsim, H)
+  prices <- p0 + apply(sims, 1, cumsum)
+  apply(prices, 2, function(path) {
+    t <- which(path >= theta)[1]
+    if (is.na(t)) path[H] else path[t]
+  }) |> mean()
+})
+
+p2 <- ggplot(data.frame(theta = thetas, r = rewards), aes(theta, r)) +
+  geom_hline(yintercept = p0, linetype = "dashed", color = "gray50") +
+  geom_point(aes(theta, r), size = 1.4, color = "#2E86DE") +
+  geom_line(aes(theta, r), linewidth = 0.7, color = "#2E86DE") +
+  annotate("text", x = 101.5, y = p0 + 0.2, label = "simulated estimates (jagged)", size = 4.2, color = "#2E86DE") +
+  annotate("text", x = 101.5, y = p0 - 0.2, label = "true expected reward: flat at p0 — no gradient to follow", size = 4.2, color = "gray30") +
+  coord_cartesian(ylim = c(p0 - 0.35, p0 + 0.35)) +
+  labs(title = "Asset selling (PFAs)",
+       subtitle = "Reward vs. threshold: estimates are jagged, truth is flat",
+       x = "Sell threshold theta", y = "Expected sale price") +
+  theme_minimal(base_size = 14)
+
+patchwork::wrap_plots(p1, p2, nrow = 1)
+
+```
+
+:::
+
+## The objective function maps to the three components
+
+$$\max_{\textcolor{#2E86DE}{x}} \; \mathbb{E}_{\textcolor{#E67E22}{F(W)}}\Big[\textcolor{#27AE60}{p \min\{x, W\} - c x}\Big]$$
+
+::: {.fragment}
+-   [**Metric**]{style="color:#27AE60"} — expected profit i.e. revenue minus cost over time
+:::
+
+::: {.fragment}
+-   [**Decision**]{style="color:#2E86DE"} — how much product to purchase each period, $x$
+:::
+
+::: {.fragment}
+-   [**Uncertainty**]{style="color:#E67E22"} — demand for the product each period, $W$
+:::
+
+## The cumulative demand distribution $F$ can be known or unknown
+
+::: {.panel-tabset}
+
+### Known $F$
+
+-   $F$ is the cumulative distribution function of the demand $W$, written $F^W(w) = \text{Prob}[W \le w]$
+-   Jet engine parts: demand is known (five parts needed)
+    - But parts may fail specifications, so the usable-parts distribution is known from engineering data
+-   With $F$ known, compute the derivative of $\mathbb{E}_F(x, W)$ with respect to $x$ directly
+
+### Unknown $F$
+
+-   Fresh pastries: each day $t$ has one demand, $W_t$
+    - The $F$ distribution generates all the $W_t$ realizations
+    - $F$ is cumulative: $F(w) = \text{Prob}[W \le w]$
+-   $\mathbb{E}_F(x, W)$: the expected profit as a function of the decision $x$, with $W$ the unknown demand
+
+:::
+
+## Observations update the belief about $F$ after each period $t$
+
+::: {.fragment}
+1.  **Decide** how many pastries to stock: $x_t$
+:::
+
+::: {.fragment}
+2.  **Demand is realized:** customers show up with total demand $W_t$, a draw from $F$, but never observed directly
+:::
+
+::: {.fragment}
+3.  **Sell and earn:** you sell $\min\{x_t, W_t\}$ and earn $p \min\{x_t, W_t\} - c x_t$
+    - You only see the sales, not $W_t$ itself when demand exceeds stock
+:::
+
+## The derivative of the reward is the stochastic gradient
+
+-   $p$ — selling price per unit; $x$ — quantity stocked (your decision)
+-   $c$ — purchase cost per unit; $W$ — demand, a random draw from $F$
+
+$$\text{reward: } p \min\{x, W\} - c x$$
+
+$$\frac{dF(x, W)}{dx} = \begin{cases} p - c & x \le W \;\text{(sold out)} \\ -c & x > W \;\text{(leftovers)} \end{cases}$$
+
+## Averaging the gradient over $F$ solves for the optimum
+
+::: {.fragment}
+-   **Each period's gradient is a weighted average of two values:**
+$$(p-c)\,\text{Prob}[x \le W] + (- c\,\text{Prob}[x > W])$$
+$$(p-c)\,\underbrace{(1 - F^W(x))}_{\text{chance of sell-out}} \;-\; c\,\underbrace{F^W(x)}_{\text{chance of leftovers}}$$
+-   **critical-fractile solution:** $$(p - c) - p\, F^W(x)$$
+:::
+
+## Setting the average gradient to zero solves for the optimum
+
+::: {.fragment}
+-   **The optimum is where the average gradient hits zero:**
+$$F^W(x^*) = \frac{p - c}{p}$$
+    - Stock past this point and leftovers (at cost $c$) outnumber the missed sales you would have gained
+:::
+
+## The gradient is observed across periods
+
+-   $(p-c)\,\text{Prob}[x \le W] - c\,\text{Prob}[x > W]$ is the long-run average gradient
+    - The probabilities are how often each gradient branch occurs across draws
+    - Positive: profit keeps rising at this $x$; negative: falling; zero: $x^*$
+
+## With $F$ unknown, each period hands you one gradient draw for free 
+
+-   With $F$ unknown, you can't set the average gradient to zero analytically — but each period hands you *one draw* of the gradient for free
+    - After each period, update $x$ in the direction the latest draw points - **the transition function**
+$$x^{n+1} = \max\left\{0,\; x^n + \alpha_n \left.\frac{dF(x, W^{n+1})}{dx}\right|_{x = x^n}\right\}$$
+
+## The stepsize policy decides when we reach the optimal x
+
+::: panel-tabset
+
+### Harmonic Policy
+
+-   $\alpha^\pi(S^n)$ — the **stepsize policy**: how far to move along the latest gradient draw
+    - Harmonic rule: $\alpha^{\text{harmonic}}(S^n \mid \theta^{\text{step}}) = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + n - 1}$
+    - Which rule is "best" depends on the objective (§3.4.5): in the field, cumulative reward (3.5) favors fast early convergence; in a simulator, the final $x^{\pi,N}$ (3.6) favors the endpoint (Fig. 3.2)
+
+### Simulation
+
+```{r}
+#| label: harmonic-stepsizes
+#| code-fold: true
+#| fig-width: 7
+#| fig-height: 3
+library(ggplot2)
+
+grid <- expand.grid(n = 1:100, theta = c(1, 10, 20, 40)) |>
+  transform(alpha = theta / (theta + n - 1))
+grid$theta <- factor(grid$theta, levels = c(40, 20, 10, 1))
+cols <- c("40" = "#D7301F", "20" = "#E67E22", "10" = "#E649B0", "1" = "#1B2A6B")
+
+ggplot(grid, aes(n, alpha, color = theta)) +
+  geom_hline(yintercept = 0.4, linewidth = 0.3) +
+  geom_line(linewidth = 0.4) +
+  geom_point(size = 1.3, shape = 16) +
+  annotate("text", x = c(72, 55, 38, 26), y = c(0.50, 0.33, 0.28, 0.1),
+           label = expression(theta == 40, theta == 20, theta == 10, theta == 1),
+           size = 4.2, fontface = 2) +
+  scale_color_manual(values = cols, guide = "none") +
+  scale_x_continuous(breaks = seq(1, 97, 4)) +
+  labs(x = "Iteration", y = "Stepsize") +
+  theme_bw()
+```
+
+:::
+
+## Kesten's rule gives a stochastic stepsize policy
+
+::: panel-tabset
+
+### Kesten's Policy
+
+-   Kesten's stepsize depends on the **observed search history**
+    - Shrink $\alpha_n$ whenever the gradient **switches direction**
+    - $S^n = (x^n, K^n)$
+$$K^{n+1} = \begin{cases} K^n + 1 & \text{if } \nabla_x F(x^n, W^{n+1})^T \nabla_x F(x^{n-1}, W^n) < 0 \\ K^n & \text{otherwise} \end{cases} \qquad \alpha^{\text{kesten}}(S^n \mid \theta^{\text{step}}) = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + K^n - 1}$$
+
+### Simulation
+
+```{r}
+#| label: kesten-stepsizes
+#| code-fold: true
+#| fig-width: 8
+#| fig-height: 3
+# Kesten vs. harmonic on the chapter's newsvendor search (eqs. 3.3, 3.9),
+# with realized rewards — the idea behind the book's Fig. 3.2
+library(ggplot2); library(patchwork)
+set.seed(6234)
+p <- 5; c <- 3; theta <- 20; N <- 100
+W <- rpois(N, 10)
+run <- function(alpha.fn) {
+  x <- numeric(N); k <- 1; reward <- alpha <- numeric(N); gprev <- NA
+  for (n in 1:N) {
+    g <- if (x[n] <= W[n]) p - c else -c          # gradient draw (two branches)
+    alpha[n] <- alpha.fn(n, if (n > 1 && !is.na(gprev) && g * gprev < 0) k <- k + 1 else k)
+    reward[n] <- p * min(x[n], W[n]) - c * x[n]
+    if (n < N) x[n + 1] <- max(0, x[n] + alpha[n] * g)  # eq. (3.3)
+    gprev <- g
+  }
+  data.frame(n = 1:N, x = x, k = if (identical(alpha.fn, harmonic)) NA else k,
+             alpha = alpha, reward = reward)
+}
+harmonic <- function(n, k) theta / (theta + n - 1)
+kesten   <- function(n, k) theta / (theta + k - 1)
+r.kesten <- run(kesten); r.harm <- run(harmonic)
+
+steps <- rbind(
+  transform(r.kesten[, c("n", "alpha")], rule = "kesten"),
+  transform(r.harm[, c("n", "alpha")], rule = "harmonic"))
+rewards <- rbind(
+  transform(r.kesten[, c("n", "reward")], rule = "kesten"),
+  transform(r.harm[, c("n", "reward")], rule = "harmonic"))
+p.step <- ggplot(steps, aes(n, alpha, color = rule)) +
+  geom_step(linewidth = 1) +
+  scale_color_manual(
+    values = c(kesten = "#20B2AA", harmonic = "#F8766D"),
+    labels = c(kesten = "Kesten's rule", harmonic = "Harmonic rule")
+  ) +
+  labs(x = NULL, y = "Stepsize", color = NULL) +
+  theme_bw() + theme(legend.position = "inside", legend.position.inside = c(0.85, 0.8))
+xstar <- qpois((p - c) / p, 10)
+opt.profit <- p * (sum(sapply(0:xstar, function(w) w * dpois(w, 10))) +
+                     xstar * (1 - ppois(xstar, 10))) - c * xstar
+p.rew <- ggplot(rewards, aes(n, reward, color = rule)) +
+  geom_hline(yintercept = opt.profit, linetype = "dashed", linewidth = 0.4) +
+  geom_line(linewidth = 0.5, alpha = 0.25) +
+  geom_smooth(aes(group = rule), se = FALSE, linewidth = 0.9, method = "loess") +
+  labs(x = "Iteration", y = expression(F(x^n, W^{n+1})), color = NULL) +
+  theme_bw() + theme(legend.position = "none")
+p.step / p.rew
+```
+
+:::
+
+## Unknown $F$ is learned by fixing a family, updating beliefs, and finally designing policies
+
+::: panel-tabset
+
+### The family
+
+-   Assume a parametric family for demand — Poisson with mean $\mu$:
+$$f^W(w) = \frac{\mu^w e^{-\mu}}{w!}, \quad w = 0, 1, 2, \ldots$$
+-   Once the family is fixed, observations of $W$ are enough to form beliefs about its parameter: $p_{\mu_k} = \text{Prob}[\mu = \mu_k]$
+
+### The methods
+
+-   **Bayesian updating:** each observation revises the belief on $\mu$ by Bayes' theorem,
+$$p^{n+1}_k \;\propto\; \text{Prob}[W^{n+1} = w \mid \mu = \mu_k]\; p^n_k$$
+    - The belief then updates the state, $S^n = (x^n, p^n)$, for further decisions
+
+### The shift
+
+-   With a belief inside the state, the decision becomes a policy $X^\pi(S^n)$ rather than a number
+
+:::
+
+# Example
+
+## The shop owner's problem
+
+-   A cafe buys pastries at $c = 3$ and sells them at $p = 5$; leftovers are thrown out
+-   Each morning the owner must choose how many to stock, $x$, before seeing demand $W$
+-   Over the next slides the owner moves from knowing $F$ to learning it; hover any point to trace the calculation
+
+```{r}
+#| label: example-setup
+#| include: false
+library(ggiraph); library(ggplot2); library(patchwork)
+set.seed(3141)
+p <- 5; cst <- 3; mu <- 8; N <- 60
+W <- rpois(N, mu)
+
+tt_css <- paste0("padding:9px;font-size:15px;line-height:1.5;",
+                 "background:rgba(25,25,30,0.97);color:#fff;border:1px solid #999;",
+                 "border-radius:5px;max-width:460px;white-space:pre-wrap;")
+gi <- function(g, w = 10, h = 3.3) {
+  girafe(ggobj = g, width_svg = w, height_svg = h,
+         options = list(opts_sizing(rescale = TRUE), opts_tooltip(css = tt_css)))
+}
+
+# Known F: average the gradient draws into the analytic derivative
+xk <- 0:25
+Fx <- ppois(xk, mu)
+grad <- (p - cst) - p * Fx
+xstar.k <- qpois((p - cst) / p, mu)
+dA <- data.frame(x = xk, F = round(Fx, 3), grad = round(grad, 3))
+dA$tip <- sprintf("x = %d:  F^W(x) = %.3f ⇒ (p−c) − p·F^W(x) = 2 − 5·%.3f = %.2f  (%s)",
+                  xk, Fx, Fx, grad,
+                  ifelse(grad > 0.01, "keep stocking up", ifelse(grad < -0.01, "stock less", "x*")))
+pF <- ggplot(dA, aes(x, F)) +
+  geom_hline(yintercept = (p - cst) / p, linetype = "dashed", color = "gray40") +
+  geom_step(color = "#8E44AD", linewidth = 1) +
+  geom_point_interactive(aes(tooltip = sprintf("F^W(%d) = Prob[W ≤ %d] = %.3f  vs  (p−c)/p = %.2f",
+                                               x, x, F, (p - cst) / p), data_id = x),
+                         size = 2.4, color = "#8E44AD") +
+  annotate("point", x = xstar.k, y = (p - cst) / p, size = 3.5, color = "#B03A2E") +
+  annotate("text", x = mean(range(xk)), y = 0.2, fontface = 2, size = 3.6,
+           label = "Known F\nF^W(x) = Prob[W ≤ x]") +
+  labs(x = "Stock x", y = "F^W(x)") +
+  theme_bw(base_size = 11)
+
+pA <- ggplot(dA, aes(x, grad)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray40") +
+  geom_line(color = "#27AE60", linewidth = 1) +
+  geom_point_interactive(aes(tooltip = tip, data_id = x), size = 2.4, color = "#27AE60") +
+  annotate("point", x = xstar.k, y = 0, size = 3.5, color = "#B03A2E") +
+  annotate("text", x = mean(range(xk)), y = mean(range(grad)), fontface = 2, size = 3.6,
+           label = "Known F: derivative\n(p−c) − p·F^W(x) = 0 ⇒ x*") +
+  annotate("text", x = xstar.k, y = 0, vjust = -1, size = 3.2, color = "#B03A2E", fontface = 2,
+           label = "x*") +
+  labs(x = "Stock x", y = "average gradient") +
+  theme_bw(base_size = 11)
+
+# Unknown F: stochastic gradient search under two stepsize policies
+run <- function(kesten) {
+  x <- 0; k <- 1; gprev <- NA; out <- data.frame()
+  for (n in 1:N) {
+    w <- W[n]; g <- if (x <= w) p - cst else -cst
+    if (!is.na(gprev) && g * gprev < 0) k <- k + 1
+    alpha <- 20 / (20 + (if (kesten) k else n) - 1)
+    out <- rbind(out, data.frame(n = n, x = x, w = w, g = g, k = k, alpha = alpha,
+                                 xnext = max(0, x + alpha * g)))
+    x <- max(0, x + alpha * g); gprev <- g
+  }
+  out
+}
+h <- run(FALSE); kk <- run(TRUE)
+dB <- rbind(transform(h, rule = "harmonic (θ=20)", kn = n),
+            transform(kk, rule = "Kesten (θ=20)", kn = k))
+dB$tip <- sprintf(
+  "%s, n=%d: x^n=%.2f, W=%d ⇒ %s ⇒ ∇F=%d;  α=20/(20+%d−1)=%.3f;  x^{n+1}=max{0, %.2f+%.3f·%d}=%.2f",
+  dB$rule, dB$n, dB$x, dB$w, ifelse(dB$g > 0, "x≤W (sold out)", "x>W (leftover)"), dB$g,
+  dB$kn, dB$alpha, dB$x, dB$alpha, dB$g, dB$xnext)
+pB <- ggplot(dB, aes(n, x, color = rule)) +
+  geom_hline(yintercept = qpois(0.4, mu), linetype = "dashed", color = "gray40") +
+  geom_line(linewidth = 0.7) +
+  geom_point_interactive(aes(tooltip = tip, data_id = paste(rule, n)), size = 1.8) +
+  annotate("text", x = Inf, y = -Inf, hjust = 1.04, vjust = -0.7, fontface = 2, size = 3.6,
+           label = "Unknown F: stochastic gradient\nx^{n+1} = max{0, x^n + α·∇F(x^n, W^{n+1})}") +
+  labs(x = "Iteration n", y = "x^n", color = NULL) +
+  theme_bw(base_size = 11) +
+  theme(legend.position = "inside", legend.position.inside = c(0.88, 0.9))
+
+# Bayesian updating of the Poisson mean
+mugrid <- 2:16
+post <- rep(1 / length(mugrid), length(mugrid))
+posts <- list(`0` = post)
+for (n in 1:N) {
+  post <- post * dpois(W[n], mugrid); post <- post / sum(post)
+  posts[[as.character(n)]] <- post
+}
+showdays <- c(0, 2, 5, 15, N)
+dD <- do.call(rbind, lapply(showdays, function(n) {
+  pr <- posts[[as.character(n)]]
+  if (n == 0) {
+    tip <- sprintf("prior (0 days): p_k = 1/%d = %.3f for every μ", length(mugrid), pr)
+  } else {
+    prev <- posts[[as.character(n - 1)]]
+    lik <- dpois(W[n], mugrid)
+    tip <- sprintf("after %d days, μ=%d: Prob[W=%d|μ]·p^{n} = %.4f·%.4f = %.5f; ÷ Σ=%.5f ⇒ p^{n+1} = %.3f",
+                   n, mugrid, W[n], lik, prev, lik * prev, sum(lik * prev), pr)
+  }
+  data.frame(days = n, mu = mugrid, prob = pr, tip = tip)
+}))
+dD$days <- factor(dD$days, levels = showdays, labels = paste(showdays, "days"))
+pD <- ggplot(dD, aes(mu, prob, color = days, group = days)) +
+  geom_vline(xintercept = mu, linetype = "dashed", color = "gray40") +
+  geom_line(linewidth = 0.9) +
+  geom_point_interactive(aes(tooltip = tip, data_id = paste(days, mu)), size = 2) +
+  scale_color_viridis_d(option = "plasma", end = 0.85, direction = -1) +
+  scale_x_continuous(breaks = mugrid) +
+  annotate("text", x = -Inf, y = Inf, hjust = -0.05, vjust = 1.6, fontface = 2, size = 3.6,
+           label = "Bayes update\np_k^{n+1} ∝ Prob[W=w|μ_k]·p_k^n") +
+  labs(x = expression(mu), y = "belief p_k", color = "observed") +
+  theme_bw(base_size = 11) +
+  theme(legend.position = "inside", legend.position.inside = c(0.9, 0.7))
+
+# Posterior predictive CDF and the critical fractile
+postN <- posts[[as.character(N)]]
+ws <- 0:25
+Fw <- sapply(ws, function(w) sum(postN * ppois(w, mugrid)))
+xstar <- ws[which(Fw >= (p - cst) / p)[1]]
+dE <- data.frame(w = ws, Fw = round(Fw, 3),
+                 tip = sprintf("F^W(%d) = Σ_k p_k·Prob[Pois(μ_k)≤%d] = %.3f  vs  (p−c)/p = %.2f",
+                               ws, ws, Fw, (p - cst) / p))
+pE <- ggplot(dE, aes(w, Fw)) +
+  geom_hline(yintercept = 0.4, linetype = "dashed", color = "gray40") +
+  geom_step(color = "#8E44AD", linewidth = 1) +
+  geom_point_interactive(aes(tooltip = tip, data_id = w), size = 2.4, color = "#8E44AD") +
+  annotate("point", x = xstar, y = Fw[ws == xstar], size = 3.5, color = "#8E44AD") +
+  annotate("text", x = -Inf, y = Inf, hjust = -0.05, vjust = 1.6, fontface = 2, size = 3.6,
+           label = "Critical fractile\nF^W(x*) = (p−c)/p") +
+  labs(x = "w", y = "F^W(w)") +
+  theme_bw(base_size = 11)
+```
+
+## If the owner knew demand
+
+-   With $F$ known (left), average the gradient over demand: $(p-c) - p\,F^W(x)$ (right)
+-   Setting it to zero gives the best stock, $F^W(x^*) = (p-c)/p$
+
+```{r}
+#| label: example-known-f
+#| echo: false
+gi(pF | pA, w = 11)
+```
+
+## But the owner does not know demand
+
+-   Each day reveals one gradient draw, $\nabla_x F(x^n, W^{n+1})$: $p-c$ if sold out, $-c$ if leftovers
+-   The owner nudges stock toward it: $x^{n+1} = \max\{0, x^n + \alpha_n \nabla_x F(x^n, W^{n+1})\}$, shown for the harmonic and Kesten stepsizes ($\theta = 20$)
+
+```{r}
+#| label: example-unknown-f
+#| echo: false
+gi(pB)
+```
+
+## What the owner learns about demand
+
+-   Each day's sales update the belief about the demand mean $\mu$
+-   Beliefs start flat and concentrate near the true $\mu = 8$ (dashed) as days accumulate
+
+```{r}
+#| label: example-beliefs
+#| echo: false
+gi(pD)
+```
+
+## Learned beliefs recover the critical fractile
+
+-   Beliefs imply a demand distribution: $F^W(w) = \sum_k p_k \,\text{Prob}[\text{Pois}(\mu_k) \le w]$
+-   Reading it at $(p-c)/p$ gives the stock level the owner would have computed with $F$ known
+
+```{r}
+#| label: example-fractile
+#| echo: false
+gi(pE)
+```
+
+## {.hide-title}
+
+```{=html}
+<style>
+.reveal section.hide-title > h2 { display: none; }
+</style>
+```
+
+```{r}
+#| label: example-cafe-girafe
+girafe(ggobj = wrap_plots(pA, pB, pD, pE, design = "AABBB\nDDDEE"),
+       width_svg = 13, height_svg = 7.3,
+       options = list(opts_sizing(rescale = TRUE), opts_tooltip(css = tt_css)))
+```
+
+# Problems
+
+## 3.1 What is the decision variable for our sequential search algorithm?
+
+-   In the update $x^{n+1} = \max\{0,\, x^n + \alpha_n \nabla_x F(x^n, W^{n+1})\}$, $x^{n+1}$ follows mechanically once $\alpha_n$ is chosen
+-   What we actually choose is the **stepsize policy** $\alpha^\pi(S^n)$ — a search over policies, not over $x$
+
+## 3.2 Give examples of searching over classes of policies
+
+-   **Harmonic stepsize** $\alpha^{\text{harmonic}}(S^n \mid \theta^{\text{step}}) = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + n - 1}$
+-   **Kesten stepsize** $\alpha = \frac{\theta^{\text{step}}}{\theta^{\text{step}} + K^n - 1}$ (the counter $K^n$ is state)
+-   **Lookup-table policy** $x(p_k)$ over $K$ price bins
+-   **Parametric policy** $x(p \mid \theta) = \theta_0 + \theta_1 p + \theta_2 p^{\theta_3}$
+
+## 3.3 Write out what is meant by a cumulative reward objective and a final reward objective.
+
+::: {.fragment}
+-   **Cumulative reward:** $\mathbb{E}\big[\sum_{n=0}^{N-1} F(X^\pi(S^n \mid \theta), W^{n+1}) \,\big|\, S^0\big]$ — early periods count, so fast convergence wins
+:::
+
+::: {.fragment}
+-   **Final reward:** $\mathbb{E}\big[F(X^\pi(S^N \mid \theta), W^{N+1}) \,\big|\, S^0\big]$ — only the last iterate counts, so where you *end* is all that matters
+:::
+
+## 3.4 Optimal value under a cumulative reward versus final reward for $\theta^{\text{step}}$ for the harmonic stepsize rule
+
+```{r}
+#| label: theta-objectives
+#| code-fold: true
+#| fig-width: 8
+#| fig-height: 3.5
+# Kesten-style search over a theta grid under both objectives
+# (common random numbers: the same demand paths for every theta)
+p <- 5; c <- 3; N <- 100; reps <- 2000
+set.seed(6234)
+W.mat <- matrix(rpois(reps * N, 10), reps, N)
+sim_theta <- function(th) {
+  cum <- fin <- numeric(reps)
+  for (r in 1:reps) {
+    W <- W.mat[r, ]; x <- 0; k <- 1; gprev <- NA; Fv <- numeric(N)
+    for (n in 1:N) {
+      g <- if (x <= W[n]) p - c else -c
+      a <- th / (th + k - 1)
+      Fv[n] <- p * min(x, W[n]) - c * x
+      if (n < N) {
+        x <- max(0, x + a * g)
+        if (!is.na(gprev) && g * gprev < 0) k <- k + 1
+      }
+      gprev <- g
+    }
+    cum[r] <- mean(Fv); fin[r] <- Fv[N]
+  }
+  data.frame(theta = th, cumulative = mean(cum), final = mean(fin))
+}
+res <- do.call(rbind, lapply(c(0.5, 1, 2, 5, 10, 15, 20, 30, 50, 75, 100), sim_theta))
+ggplot(res, aes(theta)) +
+  geom_line(aes(y = cumulative, color = "cumulative reward"), linewidth = 1) +
+  geom_point(aes(y = cumulative, color = "cumulative reward")) +
+  geom_line(aes(y = final, color = "final reward"), linewidth = 1) +
+  geom_point(aes(y = final, color = "final reward")) +
+  geom_text(data = local({
+    d <- transform(res, mid = (cumulative + final) / 2,
+                   gap = paste0("\u0394 ", sprintf("%.2f", final - cumulative)))
+    small <- d$theta <= 2
+    d$x.lab <- d$theta
+    # spread all labels evenly across the top of the panel
+    d$x.lab <- seq(2, 98, length.out = nrow(d))
+    # cascade labels diagonally: left to right, top to bottom
+    d$y.lab <- max(d$final) + 0.05
+    d
+  }), aes(x.lab, y.lab, label = gap), inherit.aes = FALSE,
+  size = 2.2, color = "gray30", fontface = 2) +
+  annotate("text", x = 30, y = 12.5, label = "cumulative: sharp peak at small theta\n— every learning period counts",
+           size = 3.1, color = "#F8766D", fontface = 2) +
+  annotate("text", x = 62, y = 13.3, label = "final: much flatter\n— only the endpoint is scored",
+           size = 3.1, color = "#00BFC4", fontface = 2) +
+  labs(x = expression(theta[step]), y = "Mean profit", color = NULL) +
+  scale_y_continuous(breaks = seq(12.4, 14.0, 0.1), minor_breaks = seq(12.4, 14.0, 0.05)) +
+  theme_bw()
+```
+
+## 3.5 Since the distribution of $W$ is unknown, argue why it does not make sense to find the optimal $x^*$ in a simulator
+
+-   An "optimal $x^*$" from a simulator is only optimal for the simulated $F$, which is not the true $F$ we don't know
+-   What a simulator *can* do: evaluate learning policies, i.e. choose $\theta^{\text{step}}$ to maximize the final reward $\mathbb{E}_W\big[F(x^{\pi,N}, W^{N+1})\big]$
+
+## 3.6 Take-or-pay electricity: interval estimation over discrete contract levels
+
+::: panel-tabset
+
+### Model (a)
+
+-   Cost: $C(S^t, W^{t+1}) = p_t x_t + p^{\text{spot}}_{t+1} \max\{0, L_{t+1} - x_t\}$
+    - **State:** $S^t = (\bar\mu^t_x, \beta^t_x)_{x=1}^M$ — mean and precision of the estimated cost at each contract level
+    - **Exogenous:** $W^{t+1} = (p^{\text{spot}}_{t+1}, L_{t+1})$
+-   **Interval-estimation policy (3.15):** $X^{\text{IE}}(S^t \mid \theta^{\text{IE}}) = \arg\min_x \big[\bar\mu^t_x - \theta^{\text{IE}} \sqrt{1/\beta^t_x}\big]$
+    - The $-\theta\sqrt{1/\beta}$ term is an optimism bonus toward under-sampled levels
+
+### Tuning $\theta^{\text{IE}}$ (b–c)
+
+-   **Objective (b):** $\min_{\theta^{\text{IE}}} \;\mathbb{E}_{p_t, p^{\text{spot}}, L}\Big[\sum_{t=0}^{11} C\big(S^t, X^{\text{IE}}(S^t \mid \theta^{\text{IE}}), W^{t+1}\big)\Big]$
+    - Simulated with $K$ samples of each random variable — Monte Carlo replaces the nested expectation
+-   **Search (c):** numerical (finite-difference) derivative of the simulated objective, then a stochastic gradient step on $\theta^{\text{IE}}$ each iteration
+
+### Evolving prices (d)
+
+-   $p_{t+1} = \eta_0 p_t + \eta_1 p_{t-1} + \eta_2 p_{t-2}$ — the state grows to $(\bar\mu^t_x, \beta^t_x, p^t, p^{t-1}, p^{t-2})$
+-   The weights $\eta = (\eta_0, \eta_1, \eta_2)$ must now be learned too — more state dimensions mean slower learning
+
+:::
+
+## 3.7 Unknown price revealed after the decision leaves the algorithm unchanged
+
+-   $S^n = (x^n)$; $W^{n+1} = (p^{n+1}, D^{n+1})$ with $p^{n+1}$ independent of $p^n$
+-   The gradient keeps the same two branches, just with the random price: $p^{n+1} - c$ if $x^n \le D^{n+1}$, else $-c$ — the update (3.3) is structurally identical
+
+## 3.8 Evolving prices expand the state
+
+-   $p^{n+1} = \eta_0 p^n + \eta_1 p^{n-1} + \eta_2 p^{n-2} + \varepsilon^{n+1}$
+-   The state must carry the price history to compute both the next price and the gradient: $S^n = (x^n, p^n, p^{n-1}, p^{n-2})$
+    - Same pattern as Kesten's counter: every new piece of information the rule needs joins $S^n$
+
+## 3.9 Price revealed before the decision: search for a function $x^{\pi,N}(p)$, not a number
+
+```{r}
+#| label: policy-function
+#| code-fold: true
+#| fig-width: 8
+#| fig-height: 3.5
+# Lookup-table policy vs the analytical optimum x*(p) = F^{-1}((p-c)/p)
+p0 <- 5; c0 <- 3; mu0 <- 10
+grid9 <- data.frame(p = 4:12, truth = sapply(4:12, function(pr) qpois((pr - c0) / pr, mu0)))
+grid9$lookup <- sapply(grid9$p, function(pr) {
+  x <- 0
+  for (n in 1:300) {
+    W <- rpois(1, mu0)
+    x <- max(0, x + 20 / (20 + n - 1) * (if (x <= W) pr - c0 else -c0))
+  }
+  x
+})
+grid9l <- reshape(grid9, direction = "long", varying = c("truth", "lookup"),
+                  v.names = "x", timevar = "method", times = c("true x*", "lookup table"))
+ggplot(grid9l, aes(p, x, color = method)) +
+  geom_line(linewidth = 1) + geom_point(size = 2) +
+  labs(x = "Price p", y = expression(x^pi * "," * N * "(p)"), color = NULL) +
+  theme_bw()
+```
+
+## 3.10 Random-walk price revealed after the decision
+
+-   $p^{n+1} = p^n + \varepsilon^{n+1}$ — the price is not known when $x^n$ is set
+-   Approach: parameterize the policy $x(p \mid \theta)$ and update $\theta$ by the chain-rule gradient (as in 3.17), with $p^n$ in the state for the price process
+
+## 3.11 An averaged price history deepens the state
+
+-   $p^{n+1} = 0.5\,p^n + 0.5\,p^{n-1} + \varepsilon^{n+1}$
+-   $S^n = (x^n, p^n, p^{n-1})$ — the policy becomes $x(p^n, p^{n-1})$ (or parametric in both), and the state grows with every lag the price process needs
+
+## 3.12 Adding inventory turns it into a traditional inventory problem
+
+-   $R^{n+1} = \max\{0,\, R^n + x^n - W^{n+1}\}$, with $p^n$ revealed *before* the decision
+-   $S^n = (R^n, p^n)$ and the decision $x^n \le R^n$ — the policy $x(p^n, R^n)$ now balances price against on-hand stock
+
+## 3.13 FSA allocation: a Kesten-style stepsize learns the critical fractile
+
+```{r}
+#| label: fsa-kesten
+#| code-fold: true
+#| fig-width: 8
+#| fig-height: 3
+r.tax <- 0.3; mu.m <- 6
+xstar13 <- qpois(r.tax, mu.m)
+theta.st <- 10; eta <- 0.3; Nt <- 300
+set.seed(1948)
+x <- 5; gbar <- 0; k <- 1; gprev <- NA; path <- numeric(Nt)
+for (n in 1:Nt) {
+  M <- rpois(1, mu.m)
+  g <- if (M <= x) 1 else 1 - 1 / (1 - r.tax)
+  gbar <- (1 - eta) * gbar + eta * g
+  a <- theta.st / (theta.st + k - 1)
+  path[n] <- x
+  if (!is.na(gprev) && g * gprev < 0) k <- k + 1
+  x <- max(0, x - a * gbar)
+  gprev <- g
+}
+ggplot(data.frame(n = 1:Nt, x = path), aes(n, x)) +
+  geom_hline(yintercept = xstar13, linetype = "dashed", linewidth = 0.4) +
+  geom_line(color = "#D7301F", alpha = 0.3, linewidth = 0.6) +
+  geom_smooth(se = FALSE, color = "#D7301F", method = "loess") +
+  labs(x = "Iteration", y = "Allocation x") +
+  theme_bw()
+```
+
+## 3.14 A price ladder turns the scalar search into a function search
+
+-   $p^{n+1} \in \{p^n - 1,\, p^n,\, p^n + 1\}$ with probabilities $0.2, 0.6, 0.1$ — we now seek $x_t(p_t)$
+-   **Lookup table:** discretize $p$ into $\{0, 1, \ldots, 50\}$ and run a stochastic gradient per price level — 51 order quantities to learn instead of one
+-   **Parametric:** $x_t(p_t \mid \theta) = \theta_0 + \theta_1 p + \theta_2 \ln p + \theta_3 e^{\theta_4 p}$ — four parameters updated through the chain rule
+
+## 3.15 Programming: searching $\theta^{\text{step}}$ for the gas contract problem
+
+```{r}
+#| label: theta-search
+#| code-fold: true
+# An R replication of parts (b) and (d): mean profit by theta under both objectives
+p <- 26; c <- 20; N <- 24; reps <- 2000
+res15 <- do.call(rbind, lapply(c(2, 5, 10, 20, 50), function(th) {
+  cum <- fin <- numeric(reps)
+  for (r in 1:reps) {
+    W <- rpois(N, 100); x <- 0; k <- 1; gprev <- NA; Fv <- numeric(N)
+    for (n in 1:N) {
+      g <- if (x <= W[n]) p - c else -c
+      a <- th / (th + k - 1)
+      Fv[n] <- p * min(x, W[n]) - c * x
+      if (n < N) {
+        x <- max(0, x + a * g)
+        if (!is.na(gprev) && g * gprev < 0) k <- k + 1
+      }
+      gprev <- g
+    }
+    cum[r] <- mean(Fv); fin[r] <- Fv[N]
+  }
+  data.frame(theta = th, cumulative = mean(cum), final = mean(fin))
+}))
+knitr::kable(res15, digits = 0,
+             col.names = c("theta_step", "cumulative reward", "final reward"))
+```
