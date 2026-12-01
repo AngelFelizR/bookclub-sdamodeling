@@ -100,7 +100,7 @@
     code span.vs { color: #abe338; } /* VerbatimString */
     code span.wa { color: #dcc6e0; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-3ebf7ffff70af4adc410fa959b05f607.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-6fe26c85694a77611e9cbbf24c7ce9e0.css">
   <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -454,7 +454,7 @@ S_{t+1} = S^M(S_t, x_t, W_{t+1}). \quad (2.24)
 <section id="section-4" class="slide level2">
 <h2>2.5</h2>
 <p>Using the prices in table 2.2, use the policy that you will sell when the price falls below <span class="math inline">\(\$44.00\)</span>. Compute the objective function <span class="math inline">\(\hat{F}(\omega^n)\)</span> for <span class="math inline">\(n = 1, \dots , 10\)</span>. Compute the average selling price and its variance.</p>
-<div id="80a649fb" class="cell" data-execution_count="1">
+<div id="2a7e6bd4" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-label="1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a aria-label="2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a aria-label="3"></a></span>
@@ -476,7 +476,7 @@ S_{t+1} = S^M(S_t, x_t, W_{t+1}). \quad (2.24)
 </section>
 <section id="cont.-1" class="slide level2">
 <h2>2.5 (Cont.)</h2>
-<div id="dd8138eb" class="cell" data-execution_count="2">
+<div id="ab534f10" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-label="1"></a><span class="co"># 2. Apply pivot longer using pd.melt to place all numbers into a single column</span></span>
 <span id="cb2-2"><a aria-label="2"></a>PricesTableLong <span class="op">=</span> (</span>
 <span id="cb2-3"><a aria-label="3"></a>    PricesTableWide</span>
@@ -495,7 +495,7 @@ S_{t+1} = S^M(S_t, x_t, W_{t+1}). \quad (2.24)
 </section>
 <section id="cont.-2" class="slide level2">
 <h2>2.5 (Cont.)</h2>
-<div id="cd54d31e" class="cell" data-execution_count="3">
+<div id="4ca35558" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a aria-label="1"></a><span class="co"># 3. Apply policy described</span></span>
 <span id="cb3-2"><a aria-label="2"></a>BottomValue <span class="op">=</span> <span class="dv">44</span></span>
 <span id="cb3-3"><a aria-label="3"></a></span>
@@ -513,7 +513,7 @@ S_{t+1} = S^M(S_t, x_t, W_{t+1}). \quad (2.24)
 </section>
 <section id="cont.-3" class="slide level2">
 <h2>2.5 (Cont.)</h2>
-<div id="095c6638" class="cell" data-execution_count="4">
+<div id="66e1aca9" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-label="1"></a><span class="co"># 4. Describing results</span></span>
 <span id="cb4-2"><a aria-label="2"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Mean price:"</span>, <span class="bu">float</span>(PolicyResults.price.mean()))</span>
 <span id="cb4-3"><a aria-label="3"></a><span class="bu">print</span>(<span class="st">"Variance price:"</span>, <span class="bu">float</span>(PolicyResults.price.var()), end <span class="op">=</span> <span class="st">"</span><span class="ch">\n\n</span><span class="st">"</span>)</span>
@@ -573,7 +573,7 @@ p_{t+1} = \eta_0 p_t + \eta_1 p_{t-1} + \varepsilon_{t+1}
 </section>
 <section id="a-cont.-2" class="slide level2">
 <h2>2.6 A (Cont.)</h2>
-<div id="761dc4c7" class="cell" data-execution_count="5">
+<div id="ce0659ea" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a aria-label="1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb6-2"><a aria-label="2"></a></span>
 <span id="cb6-3"><a aria-label="3"></a><span class="co"># Let's keep all rows in 1 column</span></span>
@@ -591,7 +591,7 @@ p_{t+1} = \eta_0 p_t + \eta_1 p_{t-1} + \varepsilon_{t+1}
 </section>
 <section id="a-cont.-3" class="slide level2">
 <h2>2.6 A (Cont.)</h2>
-<div id="e20c04c1" class="cell" data-execution_count="6">
+<div id="7ceb03bc" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a aria-label="1"></a><span class="bu">print</span>(<span class="st">"Initial parameter estimates:"</span>)</span>
 <span id="cb7-2"><a aria-label="2"></a><span class="bu">print</span>(eta)</span>
 <span id="cb7-3"><a aria-label="3"></a></span>
@@ -619,7 +619,7 @@ Observed prices:
 <h2>2.6 A (Cont.)</h2>
 <p><span class="math display">\[ \bar{p}_{t+1}=\bar{\eta}_t^T\phi_t \]</span></p>
 <p><span class="math display">\[ \hat{\varepsilon}_{t+1} = \bar{p}_{t+1}-p_{t+1} \]</span></p>
-<div id="c2ef3f24" class="cell" data-execution_count="7">
+<div id="13e717de" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a aria-label="1"></a>p_hat <span class="op">=</span> (eta.T <span class="op">@</span> phi).item()</span>
 <span id="cb9-2"><a aria-label="2"></a></span>
 <span id="cb9-3"><a aria-label="3"></a>p_t_plus_1 <span class="op">=</span> <span class="fl">18.2</span></span>
@@ -636,7 +636,7 @@ Prediction error: 3.0</code></pre>
 <section id="a-cont.-5" class="slide level2">
 <h2>2.6 A (Cont.)</h2>
 <p><span class="math display">\[ \gamma_t=1+\phi_t^T M_t\phi_t \]</span></p>
-<div id="00885d59" class="cell" data-execution_count="8">
+<div id="f2a3b71c" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a aria-label="1"></a>gamma <span class="op">=</span> (<span class="dv">1</span> <span class="op">+</span> phi.T <span class="op">@</span> M <span class="op">@</span> phi).item()</span>
 <span id="cb11-2"><a aria-label="2"></a></span>
 <span id="cb11-3"><a aria-label="3"></a><span class="bu">print</span>(<span class="st">"Gamma:"</span>, gamma)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -651,7 +651,7 @@ Prediction error: 3.0</code></pre>
 <p><span class="math display">\[
 \bar{\eta}_{t+1} = \bar{\eta}_t- \frac{1}{\gamma_t} M_t\phi_t\hat{\varepsilon}_{t+1}
 \]</span></p>
-<div id="aa47d63f" class="cell" data-execution_count="9">
+<div id="78d29bdc" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a aria-label="1"></a>eta_new <span class="op">=</span> eta <span class="op">-</span> (M <span class="op">@</span> phi) <span class="op">*</span> epsilon_hat <span class="op">/</span> gamma</span>
 <span id="cb13-2"><a aria-label="2"></a></span>
 <span id="cb13-3"><a aria-label="3"></a><span class="bu">print</span>(<span class="st">"Updated parameter estimates:"</span>)</span>
@@ -669,7 +669,7 @@ Prediction error: 3.0</code></pre>
 <p><span class="math display">\[
 \Sigma_{t+1} = M_{t+1} = M_t - \frac{ M_t\phi_t\phi_t^T M_t }{ \gamma_t }
 \]</span></p>
-<div id="2218e7d5" class="cell" data-execution_count="10">
+<div id="5552f1fe" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a aria-label="1"></a>M_new <span class="op">=</span> M <span class="op">-</span> (</span>
 <span id="cb15-2"><a aria-label="2"></a>    M <span class="op">@</span> phi <span class="op">@</span> phi.T <span class="op">@</span> M</span>
 <span id="cb15-3"><a aria-label="3"></a>) <span class="op">/</span> gamma</span>
@@ -812,7 +812,7 @@ X^{\pi}\big(S_t(\omega^1)\mid\theta^{sell}\big),
 </section>
 <section id="f-cont.-2" class="slide level2">
 <h2>2.6 F (Cont.)</h2>
-<div id="bebaa6cb" class="cell" data-execution_count="11">
+<div id="89aa0972" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb17-2"><a aria-label="2"></a></span>
 <span id="cb17-3"><a aria-label="3"></a>prices <span class="op">=</span> pd.DataFrame(</span>
@@ -839,7 +839,7 @@ t
 </section>
 <section id="f-cont.-3" class="slide level2">
 <h2>2.6 F (Cont.)</h2>
-<div id="98961351" class="cell" data-execution_count="12">
+<div id="5d4fceac" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a aria-label="1"></a><span class="kw">def</span> simulate(theta, df):</span>
 <span id="cb19-2"><a aria-label="2"></a>    <span class="co">"""First t with diff_t &gt; theta sells; else sell on the last day."""</span></span>
 <span id="cb19-3"><a aria-label="3"></a>    hits <span class="op">=</span> df.index[df[<span class="st">"diff"</span>] <span class="op">&gt;</span> theta]</span>
@@ -890,7 +890,7 @@ t
 </section>
 <section id="a-cont.-8" class="slide level2">
 <h2>2.7 A (Cont.)</h2>
-<div id="a1b1abd9" class="cell" data-execution_count="13">
+<div id="6a0f49b9" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a aria-label="1"></a><span class="co"># 1) Defining bins to apply</span></span>
 <span id="cb21-2"><a aria-label="2"></a>min_price <span class="op">=</span> prices.p_t.<span class="bu">min</span>()</span>
 <span id="cb21-3"><a aria-label="3"></a>bin_step <span class="op">=</span> (prices.p_t.<span class="bu">max</span>() <span class="op">-</span> min_price) <span class="op">/</span> <span class="dv">5</span></span>
@@ -919,7 +919,7 @@ p_t
 </section>
 <section id="a-cont.-9" class="slide level2">
 <h2>2.7 A (Cont.)</h2>
-<div id="2dbd2592" class="cell" data-execution_count="14">
+<div id="584cf87e" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -937,7 +937,7 @@ p_t
 </section>
 <section id="b-cont.-1" class="slide level2">
 <h2>2.7 B (Cont.)</h2>
-<div id="33581323" class="cell" data-execution_count="15">
+<div id="fa3b29dd" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a aria-label="1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb23-2"><a aria-label="2"></a></span>
 <span id="cb23-3"><a aria-label="3"></a>observed_prices <span class="op">=</span> np.array([<span class="dv">25</span>, <span class="dv">18</span>, <span class="dv">160</span>])</span>
@@ -972,7 +972,7 @@ p_t
 </section>
 <section id="c-cont.-1" class="slide level2">
 <h2>2.7 C (Cont.)</h2>
-<div id="edcb3cd9" class="cell" data-execution_count="16">
+<div id="99fa13bc" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a aria-label="1"></a><span class="im">from</span> statistics <span class="im">import</span> NormalDist</span>
 <span id="cb25-2"><a aria-label="2"></a></span>
 <span id="cb25-3"><a aria-label="3"></a>rng <span class="op">=</span> np.random.default_rng(seed<span class="op">=</span><span class="dv">42</span>)</span>
@@ -1012,7 +1012,7 @@ Z_{t+1}= .7Z_t+.3Z_{t-1} + \varepsilon_{t+1}
 </section>
 <section id="d-cont." class="slide level2">
 <h2>2.7 D (Cont.)</h2>
-<div id="b04ca8b2" class="cell" data-execution_count="17">
+<div id="52ff91ac" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a aria-label="1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb27-2"><a aria-label="2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb27-3"><a aria-label="3"></a><span class="im">from</span> statistics <span class="im">import</span> NormalDist</span>
@@ -1093,7 +1093,7 @@ T &amp;= 20.
 </section>
 <section id="a-cont.-10" class="slide level2">
 <h2>2.8 A (Cont.)</h2>
-<div id="9e9b3cf0" class="cell" data-execution_count="18">
+<div id="818182bc" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a aria-label="1"></a><span class="im">import</span> os</span>
 <span id="cb29-2"><a aria-label="2"></a><span class="im">import</span> sys</span>
 <span id="cb29-3"><a aria-label="3"></a></span>
@@ -1141,7 +1141,7 @@ Variance of average : 0.1233
 </section>
 <section id="b-cont.-2" class="slide level2">
 <h2>2.8 B (Cont.)</h2>
-<div id="fb8228a4" class="cell" data-execution_count="19">
+<div id="3397eca6" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a aria-label="1"></a><span class="kw">def</span> evaluate(theta_low, theta_high, n<span class="op">=</span><span class="dv">200</span>, seed<span class="op">=</span><span class="dv">42</span>):</span>
 <span id="cb31-2"><a aria-label="2"></a>    m <span class="op">=</span> asm.AssetSellingModel(S0<span class="op">=</span>{<span class="st">"price"</span>: <span class="dv">10</span>}, T<span class="op">=</span><span class="dv">20</span>, seed<span class="op">=</span>seed)</span>
 <span id="cb31-3"><a aria-label="3"></a>    p <span class="op">=</span> asp.HighLowPolicy(model<span class="op">=</span>m, theta_low<span class="op">=</span>theta_low, theta_high<span class="op">=</span>theta_high)</span>
@@ -1162,7 +1162,7 @@ Variance of average : 0.1233
 </section>
 <section id="b-cont.-3" class="slide level2">
 <h2>2.8 B (Cont.)</h2>
-<div id="0f0cedf7" class="cell" data-execution_count="20">
+<div id="013a7dc0" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a aria-label="1"></a><span class="co"># Step 2: fix theta_min, sweep theta_max with theta_max &gt;= theta_min + 2.</span></span>
 <span id="cb33-2"><a aria-label="2"></a>step2 <span class="op">=</span> pd.DataFrame(</span>
 <span id="cb33-3"><a aria-label="3"></a>    [{<span class="st">"theta_min"</span>: best_tl, <span class="st">"theta_max"</span>: th, <span class="st">"mean"</span>: evaluate(best_tl, th)}</span>
@@ -1215,7 +1215,7 @@ S_t = (R_t,\ p_t,\ p_{t-1},\ p_{t-2}).
 </section>
 <section id="b-cont.-5" class="slide level2">
 <h2>2.9 B (Cont.)</h2>
-<div id="7bd146c9" class="cell" data-execution_count="21">
+<div id="820004a9" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a aria-label="1"></a><span class="im">import</span> time</span>
 <span id="cb35-2"><a aria-label="2"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb35-3"><a aria-label="3"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
@@ -1245,7 +1245,7 @@ S_t = (R_t,\ p_t,\ p_{t-1},\ p_{t-2}).
 </section>
 <section id="b-cont.-6" class="slide level2">
 <h2>2.9 B (Cont.)</h2>
-<div id="3c46048e" class="cell" data-execution_count="22">
+<div id="d922b1d1" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a aria-label="1"></a><span class="kw">def</span> payoff(theta, path, T):</span>
 <span id="cb36-2"><a aria-label="2"></a>    <span class="co"># Pad with two copies of p0 for the missing lags p_{-1}, p_{-2}.</span></span>
 <span id="cb36-3"><a aria-label="3"></a>    ext <span class="op">=</span> np.concatenate([[path[<span class="dv">0</span>], path[<span class="dv">0</span>]], path])</span>
@@ -1267,13 +1267,13 @@ S_t = (R_t,\ p_t,\ p_{t-1},\ p_{t-2}).
 <span id="cb36-19"><a aria-label="19"></a><span class="bu">print</span>(<span class="ss">f"Elapsed (21 thetas x </span><span class="sc">{</span>N<span class="sc">}</span><span class="ss"> paths): </span><span class="sc">{</span>elapsed<span class="sc">:.3f}</span><span class="ss">s"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Best theta: 2.5, mean contribution 13.7363
-Elapsed (21 thetas x 200 paths): 0.035s</code></pre>
+Elapsed (21 thetas x 200 paths): 0.062s</code></pre>
 </div>
 </div>
 </section>
 <section id="b-cont.-7" class="slide level2">
 <h2>2.9 B (Cont.)</h2>
-<div id="0f046859" class="cell" data-execution_count="23">
+<div id="82c4b3be" class="cell" data-execution_count="23">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1310,7 +1310,7 @@ Elapsed (21 thetas x 200 paths): 0.035s</code></pre>
 </section>
 <section id="a-cont.-13" class="slide level2">
 <h2>2.11 A (Cont.)</h2>
-<div id="eb217989" class="cell" data-execution_count="24">
+<div id="5060bea5" class="cell" data-execution_count="24">
 <div class="cell-output cell-output-display">
 <div>
 <figure>

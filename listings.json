@@ -1,14 +1,20 @@
 [
   {
+    "listing": "/02.html",
+    "items": [
+      "/slides/02.html"
+    ]
+  },
+  {
     "listing": "/01.html",
     "items": [
       "/slides/01.html"
     ]
   },
   {
-    "listing": "/02.html",
+    "listing": "/03.html",
     "items": [
-      "/slides/02.html"
+      "/slides/03.html"
     ]
   }
 ]

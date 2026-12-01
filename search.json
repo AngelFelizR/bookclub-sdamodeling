@@ -10,14 +10,259 @@
     ]
   },
   {
-    "objectID": "01.html",
-    "href": "01.html",
-    "title": "1. Modeling sequential decision problems",
+    "objectID": "02.html",
+    "href": "02.html",
+    "title": "2. An asset selling problem",
     "section": "",
-    "text": "Modeling sequential decision problems\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
+    "text": "An asset selling problem\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
     "crumbs": [
-      "1. Modeling sequential decision problems"
+      "2. An asset selling problem"
     ]
+  },
+  {
+    "objectID": "slides/03.html#learning-objectives",
+    "href": "slides/03.html#learning-objectives",
+    "title": "Adaptive market planning",
+    "section": "Learning objectives",
+    "text": "Learning objectives\n\nCompare adaptive market planning to selling assets in chapter 2\nExplain stochastic gradients use in adaptive market planning\nDerive the newsvendor critical-fractile solution from the stochastic gradient\nExplain stochastic gradient search used when F is unknown\nDescribe stepsize policies (harmonic, Kesten) and how the learning objective shapes convergence\nDescribe how Bayesian updating turns observations of W into beliefs that join the state"
+  },
+  {
+    "objectID": "slides/03.html#adaptive-market-planning-sells-assets-over-time-vs.-selling-once",
+    "href": "slides/03.html#adaptive-market-planning-sells-assets-over-time-vs.-selling-once",
+    "title": "Adaptive market planning",
+    "section": "Adaptive market planning sells assets over time vs. selling once",
+    "text": "Adaptive market planning sells assets over time vs. selling once\n\nAssets like stocks are sold only once across time\n\nSelling is binary (hold/sell)\nTime periods are connected (selling stops or continues)\n\nAssets like baked goods are sold over time\n\nSelling is continuous (based on demand)\nTime periods are physically not connected (Leftover pastries are discarded)\nHowever, the periods are informationally connected and potentially captured in a belief state"
+  },
+  {
+    "objectID": "slides/03.html#stochastic-gradients-fit-adaptive-market-planning-not-asset-selling",
+    "href": "slides/03.html#stochastic-gradients-fit-adaptive-market-planning-not-asset-selling",
+    "title": "Adaptive market planning",
+    "section": "Stochastic gradients fit adaptive market planning, not asset selling",
+    "text": "Stochastic gradients fit adaptive market planning, not asset selling\n\nMain DifferenceIllustration\n\n\n\nMarket planning: continuous decision, concave objective\n\nThe gradient converges to the optimum under uncertainty\nAcross periods, the task maximizes the cumulative reward\nA belief state of the demand links time periods\n\nAsset selling: binary terminal decision, no estimable gradient\n\nPolicies must be tuned instead (PFAs)\n\n\n\n\n\n\nCode\n# Generates images/gradient-vs-pfa.png for slides/03.qmd\n# Run manually: source(\"scripts/gradient-vs-pfa.R\")\n\nlibrary(ggplot2)\nlibrary(patchwork)\n\np &lt;- 5; c &lt;- 3; EW &lt;- 10\nxs &lt;- seq(0.01, 30, length.out = 300)\nprofit &lt;- p * EW * (1 - exp(-xs / EW)) - c * xs\nxstar &lt;- EW * log(p / c)\n\np1 &lt;- ggplot(data.frame(x = xs, y = profit), aes(x, y)) +\n  geom_line(linewidth = 1.3, color = \"#27AE60\") +\n  annotate(\"segment\", x = 1, xend = 3.5, y = profit[1], yend = profit[1],\n           arrow = arrow(length = unit(0.22, \"cm\")), color = \"gray35\", linewidth = 0.9) +\n  annotate(\"segment\", x = 25, xend = 22.5, y = profit[xs &gt; 25][1], yend = profit[xs &gt; 25][1],\n           arrow = arrow(length = unit(0.22, \"cm\")), color = \"gray35\", linewidth = 0.9) +\n  annotate(\"point\", x = xstar, y = max(profit), size = 3.2, color = \"#27AE60\") +\n  annotate(\"text\", x = xstar, y = max(profit), label = \"Optimal x (x*)\", vjust = -1, size = 5.5, fontface = \"bold\") +\n  annotate(\"text\", x = 5, y = -14, label = \"sold out: slope = p - c\", size = 4.4, color = \"#1E8449\") +\n  annotate(\"text\", x = 15, y = -23, label = \"leftovers: slope = -c\", size = 4.4, color = \"#B03A2E\") +\n  annotate(\"text\", x = 0.5, y = -43.5, hjust = 0, parse = TRUE, size = 3.8,\n           label = \"frac(d*F(x,W), dx) == { p - c ~ (x &lt;= W) ~ ' ; ' ~ -c ~ (x &gt; W) }\") +\n  coord_cartesian(ylim = c(min(profit) - 3, max(profit) + 6)) +\n  labs(title = \"Adaptive market planning (newsvendor)\",\n       subtitle = \"Concave in x: the gradient points uphill to the global max\",\n       x = \"Stock level x\", y = \"Expected profit\") +\n  theme_minimal(base_size = 14)\n\nset.seed(20261128)\n# Chapter 2 price model (eq. 2.13): p_{t+1} = p_t + hdl_{t+1}, hdl ~ N(0, 1)\np0 &lt;- 100\nthetas &lt;- seq(99, 104, length.out = 50)\nnsim &lt;- 4000; H &lt;- 30\nrewards &lt;- sapply(thetas, function(theta) {\n  sims &lt;- matrix(rnorm(nsim * H, 0, 1), nsim, H)\n  prices &lt;- p0 + apply(sims, 1, cumsum)\n  apply(prices, 2, function(path) {\n    t &lt;- which(path &gt;= theta)[1]\n    if (is.na(t)) path[H] else path[t]\n  }) |&gt; mean()\n})\n\np2 &lt;- ggplot(data.frame(theta = thetas, r = rewards), aes(theta, r)) +\n  geom_hline(yintercept = p0, linetype = \"dashed\", color = \"gray50\") +\n  geom_point(aes(theta, r), size = 1.4, color = \"#2E86DE\") +\n  geom_line(aes(theta, r), linewidth = 0.7, color = \"#2E86DE\") +\n  annotate(\"text\", x = 101.5, y = p0 + 0.2, label = \"simulated estimates (jagged)\", size = 4.2, color = \"#2E86DE\") +\n  annotate(\"text\", x = 101.5, y = p0 - 0.2, label = \"true expected reward: flat at p0 — no gradient to follow\", size = 4.2, color = \"gray30\") +\n  coord_cartesian(ylim = c(p0 - 0.35, p0 + 0.35)) +\n  labs(title = \"Asset selling (PFAs)\",\n       subtitle = \"Reward vs. threshold: estimates are jagged, truth is flat\",\n       x = \"Sell threshold theta\", y = \"Expected sale price\") +\n  theme_minimal(base_size = 14)\n\npatchwork::wrap_plots(p1, p2, nrow = 1)"
+  },
+  {
+    "objectID": "slides/03.html#the-objective-function-maps-to-the-three-components",
+    "href": "slides/03.html#the-objective-function-maps-to-the-three-components",
+    "title": "Adaptive market planning",
+    "section": "The objective function maps to the three components",
+    "text": "The objective function maps to the three components\n\\max_{\\textcolor{#2E86DE}{x}} \\; \\mathbb{E}_{\\textcolor{#E67E22}{F(W)}}\\Big[\\textcolor{#27AE60}{p \\min\\{x, W\\} - c x}\\Big]\n\n\nMetric — expected profit i.e. revenue minus cost over time\n\n\n\n\nDecision — how much product to purchase each period, x\n\n\n\n\nUncertainty — demand for the product each period, W"
+  },
+  {
+    "objectID": "slides/03.html#the-cumulative-demand-distribution-f-can-be-known-or-unknown",
+    "href": "slides/03.html#the-cumulative-demand-distribution-f-can-be-known-or-unknown",
+    "title": "Adaptive market planning",
+    "section": "The cumulative demand distribution F can be known or unknown",
+    "text": "The cumulative demand distribution F can be known or unknown\n\nKnown FUnknown F\n\n\n\nF is the cumulative distribution function of the demand W, written F^W(w) = \\text{Prob}[W \\le w]\nJet engine parts: demand is known (five parts needed)\n\nBut parts may fail specifications, so the usable-parts distribution is known from engineering data\n\nWith F known, compute the derivative of \\mathbb{E}_F(x, W) with respect to x directly\n\n\n\n\nFresh pastries: each day t has one demand, W_t\n\nThe F distribution generates all the W_t realizations\nF is cumulative: F(w) = \\text{Prob}[W \\le w]\n\n\\mathbb{E}_F(x, W): the expected profit as a function of the decision x, with W the unknown demand"
+  },
+  {
+    "objectID": "slides/03.html#observations-update-the-belief-about-f-after-each-period-t",
+    "href": "slides/03.html#observations-update-the-belief-about-f-after-each-period-t",
+    "title": "Adaptive market planning",
+    "section": "Observations update the belief about F after each period t",
+    "text": "Observations update the belief about F after each period t\n\n\nDecide how many pastries to stock: x_t\n\n\n\n\nDemand is realized: customers show up with total demand W_t, a draw from F, but never observed directly\n\n\n\n\nSell and earn: you sell \\min\\{x_t, W_t\\} and earn p \\min\\{x_t, W_t\\} - c x_t\n\nYou only see the sales, not W_t itself when demand exceeds stock"
+  },
+  {
+    "objectID": "slides/03.html#the-derivative-of-the-reward-is-the-stochastic-gradient",
+    "href": "slides/03.html#the-derivative-of-the-reward-is-the-stochastic-gradient",
+    "title": "Adaptive market planning",
+    "section": "The derivative of the reward is the stochastic gradient",
+    "text": "The derivative of the reward is the stochastic gradient\n\np — selling price per unit; x — quantity stocked (your decision)\nc — purchase cost per unit; W — demand, a random draw from F\n\n\\text{reward: } p \\min\\{x, W\\} - c x\n\\frac{dF(x, W)}{dx} = \\begin{cases} p - c & x \\le W \\;\\text{(sold out)} \\\\ -c & x &gt; W \\;\\text{(leftovers)} \\end{cases}"
+  },
+  {
+    "objectID": "slides/03.html#averaging-the-gradient-over-f-solves-for-the-optimum",
+    "href": "slides/03.html#averaging-the-gradient-over-f-solves-for-the-optimum",
+    "title": "Adaptive market planning",
+    "section": "Averaging the gradient over F solves for the optimum",
+    "text": "Averaging the gradient over F solves for the optimum\n\n\nEach period’s gradient is a weighted average of two values: (p-c)\\,\\text{Prob}[x \\le W] + (- c\\,\\text{Prob}[x &gt; W]) (p-c)\\,\\underbrace{(1 - F^W(x))}_{\\text{chance of sell-out}} \\;-\\; c\\,\\underbrace{F^W(x)}_{\\text{chance of leftovers}}\ncritical-fractile solution: (p - c) - p\\, F^W(x)"
+  },
+  {
+    "objectID": "slides/03.html#setting-the-average-gradient-to-zero-solves-for-the-optimum",
+    "href": "slides/03.html#setting-the-average-gradient-to-zero-solves-for-the-optimum",
+    "title": "Adaptive market planning",
+    "section": "Setting the average gradient to zero solves for the optimum",
+    "text": "Setting the average gradient to zero solves for the optimum\n\n\nThe optimum is where the average gradient hits zero: F^W(x^*) = \\frac{p - c}{p}\n\nStock past this point and leftovers (at cost c) outnumber the missed sales you would have gained"
+  },
+  {
+    "objectID": "slides/03.html#the-gradient-is-observed-across-periods",
+    "href": "slides/03.html#the-gradient-is-observed-across-periods",
+    "title": "Adaptive market planning",
+    "section": "The gradient is observed across periods",
+    "text": "The gradient is observed across periods\n\n(p-c)\\,\\text{Prob}[x \\le W] - c\\,\\text{Prob}[x &gt; W] is the long-run average gradient\n\nThe probabilities are how often each gradient branch occurs across draws\nPositive: profit keeps rising at this x; negative: falling; zero: x^*"
+  },
+  {
+    "objectID": "slides/03.html#with-f-unknown-each-period-hands-you-one-gradient-draw-for-free",
+    "href": "slides/03.html#with-f-unknown-each-period-hands-you-one-gradient-draw-for-free",
+    "title": "Adaptive market planning",
+    "section": "With F unknown, each period hands you one gradient draw for free",
+    "text": "With F unknown, each period hands you one gradient draw for free\n\nWith F unknown, you can’t set the average gradient to zero analytically — but each period hands you one draw of the gradient for free\n\nAfter each period, update x in the direction the latest draw points - the transition function x^{n+1} = \\max\\left\\{0,\\; x^n + \\alpha_n \\left.\\frac{dF(x, W^{n+1})}{dx}\\right|_{x = x^n}\\right\\}"
+  },
+  {
+    "objectID": "slides/03.html#the-stepsize-policy-decides-when-we-reach-the-optimal-x",
+    "href": "slides/03.html#the-stepsize-policy-decides-when-we-reach-the-optimal-x",
+    "title": "Adaptive market planning",
+    "section": "The stepsize policy decides when we reach the optimal x",
+    "text": "The stepsize policy decides when we reach the optimal x\n\nHarmonic PolicySimulation\n\n\n\n\\alpha^\\pi(S^n) — the stepsize policy: how far to move along the latest gradient draw\n\nHarmonic rule: \\alpha^{\\text{harmonic}}(S^n \\mid \\theta^{\\text{step}}) = \\frac{\\theta^{\\text{step}}}{\\theta^{\\text{step}} + n - 1}\nWhich rule is “best” depends on the objective (§3.4.5): in the field, cumulative reward (3.5) favors fast early convergence; in a simulator, the final x^{\\pi,N} (3.6) favors the endpoint (Fig. 3.2)\n\n\n\n\n\n\nCode\nlibrary(ggplot2)\n\ngrid &lt;- expand.grid(n = 1:100, theta = c(1, 10, 20, 40)) |&gt;\n  transform(alpha = theta / (theta + n - 1))\ngrid$theta &lt;- factor(grid$theta, levels = c(40, 20, 10, 1))\ncols &lt;- c(\"40\" = \"#D7301F\", \"20\" = \"#E67E22\", \"10\" = \"#E649B0\", \"1\" = \"#1B2A6B\")\n\nggplot(grid, aes(n, alpha, color = theta)) +\n  geom_hline(yintercept = 0.4, linewidth = 0.3) +\n  geom_line(linewidth = 0.4) +\n  geom_point(size = 1.3, shape = 16) +\n  annotate(\"text\", x = c(72, 55, 38, 26), y = c(0.50, 0.33, 0.28, 0.1),\n           label = expression(theta == 40, theta == 20, theta == 10, theta == 1),\n           size = 4.2, fontface = 2) +\n  scale_color_manual(values = cols, guide = \"none\") +\n  scale_x_continuous(breaks = seq(1, 97, 4)) +\n  labs(x = \"Iteration\", y = \"Stepsize\") +\n  theme_bw()"
+  },
+  {
+    "objectID": "slides/03.html#kestens-rule-gives-a-stochastic-stepsize-policy",
+    "href": "slides/03.html#kestens-rule-gives-a-stochastic-stepsize-policy",
+    "title": "Adaptive market planning",
+    "section": "Kesten’s rule gives a stochastic stepsize policy",
+    "text": "Kesten’s rule gives a stochastic stepsize policy\n\nKesten’s PolicySimulation\n\n\n\nKesten’s stepsize depends on the observed search history\n\nShrink \\alpha_n whenever the gradient switches direction\nS^n = (x^n, K^n) K^{n+1} = \\begin{cases} K^n + 1 & \\text{if } \\nabla_x F(x^n, W^{n+1})^T \\nabla_x F(x^{n-1}, W^n) &lt; 0 \\\\ K^n & \\text{otherwise} \\end{cases} \\qquad \\alpha^{\\text{kesten}}(S^n \\mid \\theta^{\\text{step}}) = \\frac{\\theta^{\\text{step}}}{\\theta^{\\text{step}} + K^n - 1}\n\n\n\n\n\n\nCode\n# Kesten vs. harmonic on the chapter's newsvendor search (eqs. 3.3, 3.9),\n# with realized rewards — the idea behind the book's Fig. 3.2\nlibrary(ggplot2); library(patchwork)\nset.seed(6234)\np &lt;- 5; c &lt;- 3; theta &lt;- 20; N &lt;- 100\nW &lt;- rpois(N, 10)\nrun &lt;- function(alpha.fn) {\n  x &lt;- numeric(N); k &lt;- 1; reward &lt;- alpha &lt;- numeric(N); gprev &lt;- NA\n  for (n in 1:N) {\n    g &lt;- if (x[n] &lt;= W[n]) p - c else -c          # gradient draw (two branches)\n    alpha[n] &lt;- alpha.fn(n, if (n &gt; 1 && !is.na(gprev) && g * gprev &lt; 0) k &lt;- k + 1 else k)\n    reward[n] &lt;- p * min(x[n], W[n]) - c * x[n]\n    if (n &lt; N) x[n + 1] &lt;- max(0, x[n] + alpha[n] * g)  # eq. (3.3)\n    gprev &lt;- g\n  }\n  data.frame(n = 1:N, x = x, k = if (identical(alpha.fn, harmonic)) NA else k,\n             alpha = alpha, reward = reward)\n}\nharmonic &lt;- function(n, k) theta / (theta + n - 1)\nkesten   &lt;- function(n, k) theta / (theta + k - 1)\nr.kesten &lt;- run(kesten); r.harm &lt;- run(harmonic)\n\nsteps &lt;- rbind(\n  transform(r.kesten[, c(\"n\", \"alpha\")], rule = \"kesten\"),\n  transform(r.harm[, c(\"n\", \"alpha\")], rule = \"harmonic\"))\nrewards &lt;- rbind(\n  transform(r.kesten[, c(\"n\", \"reward\")], rule = \"kesten\"),\n  transform(r.harm[, c(\"n\", \"reward\")], rule = \"harmonic\"))\np.step &lt;- ggplot(steps, aes(n, alpha, color = rule)) +\n  geom_step(linewidth = 1) +\n  scale_color_manual(\n    values = c(kesten = \"#20B2AA\", harmonic = \"#F8766D\"),\n    labels = c(kesten = \"Kesten's rule\", harmonic = \"Harmonic rule\")\n  ) +\n  labs(x = NULL, y = \"Stepsize\", color = NULL) +\n  theme_bw() + theme(legend.position = \"inside\", legend.position.inside = c(0.85, 0.8))\nxstar &lt;- qpois((p - c) / p, 10)\nopt.profit &lt;- p * (sum(sapply(0:xstar, function(w) w * dpois(w, 10))) +\n                     xstar * (1 - ppois(xstar, 10))) - c * xstar\np.rew &lt;- ggplot(rewards, aes(n, reward, color = rule)) +\n  geom_hline(yintercept = opt.profit, linetype = \"dashed\", linewidth = 0.4) +\n  geom_line(linewidth = 0.5, alpha = 0.25) +\n  geom_smooth(aes(group = rule), se = FALSE, linewidth = 0.9, method = \"loess\") +\n  labs(x = \"Iteration\", y = expression(F(x^n, W^{n+1})), color = NULL) +\n  theme_bw() + theme(legend.position = \"none\")\np.step / p.rew"
+  },
+  {
+    "objectID": "slides/03.html#unknown-f-is-learned-by-fixing-a-family-updating-beliefs-and-finally-designing-policies",
+    "href": "slides/03.html#unknown-f-is-learned-by-fixing-a-family-updating-beliefs-and-finally-designing-policies",
+    "title": "Adaptive market planning",
+    "section": "Unknown F is learned by fixing a family, updating beliefs, and finally designing policies",
+    "text": "Unknown F is learned by fixing a family, updating beliefs, and finally designing policies\n\nThe familyThe methodsThe shift\n\n\n\nAssume a parametric family for demand — Poisson with mean \\mu: f^W(w) = \\frac{\\mu^w e^{-\\mu}}{w!}, \\quad w = 0, 1, 2, \\ldots\nOnce the family is fixed, observations of W are enough to form beliefs about its parameter: p_{\\mu_k} = \\text{Prob}[\\mu = \\mu_k]\n\n\n\n\nBayesian updating: each observation revises the belief on \\mu by Bayes’ theorem, p^{n+1}_k \\;\\propto\\; \\text{Prob}[W^{n+1} = w \\mid \\mu = \\mu_k]\\; p^n_k\n\nThe belief then updates the state, S^n = (x^n, p^n), for further decisions\n\n\n\n\n\nWith a belief inside the state, the decision becomes a policy X^\\pi(S^n) rather than a number"
+  },
+  {
+    "objectID": "slides/03.html#the-shop-owners-problem",
+    "href": "slides/03.html#the-shop-owners-problem",
+    "title": "Adaptive market planning",
+    "section": "The shop owner’s problem",
+    "text": "The shop owner’s problem\n\nA cafe buys pastries at c = 3 and sells them at p = 5; leftovers are thrown out\nEach morning the owner must choose how many to stock, x, before seeing demand W\nOver the next slides the owner moves from knowing F to learning it; hover any point to trace the calculation"
+  },
+  {
+    "objectID": "slides/03.html#if-the-owner-knew-demand",
+    "href": "slides/03.html#if-the-owner-knew-demand",
+    "title": "Adaptive market planning",
+    "section": "If the owner knew demand",
+    "text": "If the owner knew demand\n\nWith F known (left), average the gradient over demand: (p-c) - p\\,F^W(x) (right)\nSetting it to zero gives the best stock, F^W(x^*) = (p-c)/p"
+  },
+  {
+    "objectID": "slides/03.html#but-the-owner-does-not-know-demand",
+    "href": "slides/03.html#but-the-owner-does-not-know-demand",
+    "title": "Adaptive market planning",
+    "section": "But the owner does not know demand",
+    "text": "But the owner does not know demand\n\nEach day reveals one gradient draw, \\nabla_x F(x^n, W^{n+1}): p-c if sold out, -c if leftovers\nThe owner nudges stock toward it: x^{n+1} = \\max\\{0, x^n + \\alpha_n \\nabla_x F(x^n, W^{n+1})\\}, shown for the harmonic and Kesten stepsizes (\\theta = 20)"
+  },
+  {
+    "objectID": "slides/03.html#what-the-owner-learns-about-demand",
+    "href": "slides/03.html#what-the-owner-learns-about-demand",
+    "title": "Adaptive market planning",
+    "section": "What the owner learns about demand",
+    "text": "What the owner learns about demand\n\nEach day’s sales update the belief about the demand mean \\mu\nBeliefs start flat and concentrate near the true \\mu = 8 (dashed) as days accumulate"
+  },
+  {
+    "objectID": "slides/03.html#learned-beliefs-recover-the-critical-fractile",
+    "href": "slides/03.html#learned-beliefs-recover-the-critical-fractile",
+    "title": "Adaptive market planning",
+    "section": "Learned beliefs recover the critical fractile",
+    "text": "Learned beliefs recover the critical fractile\n\nBeliefs imply a demand distribution: F^W(w) = \\sum_k p_k \\,\\text{Prob}[\\text{Pois}(\\mu_k) \\le w]\nReading it at (p-c)/p gives the stock level the owner would have computed with F known"
+  },
+  {
+    "objectID": "slides/03.html#section",
+    "href": "slides/03.html#section",
+    "title": "Adaptive market planning",
+    "section": "",
+    "text": "girafe(ggobj = wrap_plots(pA, pB, pD, pE, design = \"AABBB\\nDDDEE\"),\n       width_svg = 13, height_svg = 7.3,\n       options = list(opts_sizing(rescale = TRUE), opts_tooltip(css = tt_css)))"
+  },
+  {
+    "objectID": "slides/03.html#what-is-the-decision-variable-for-our-sequential-search-algorithm",
+    "href": "slides/03.html#what-is-the-decision-variable-for-our-sequential-search-algorithm",
+    "title": "Adaptive market planning",
+    "section": "3.1 What is the decision variable for our sequential search algorithm?",
+    "text": "3.1 What is the decision variable for our sequential search algorithm?\n\nIn the update x^{n+1} = \\max\\{0,\\, x^n + \\alpha_n \\nabla_x F(x^n, W^{n+1})\\}, x^{n+1} follows mechanically once \\alpha_n is chosen\nWhat we actually choose is the stepsize policy \\alpha^\\pi(S^n) — a search over policies, not over x"
+  },
+  {
+    "objectID": "slides/03.html#give-examples-of-searching-over-classes-of-policies",
+    "href": "slides/03.html#give-examples-of-searching-over-classes-of-policies",
+    "title": "Adaptive market planning",
+    "section": "3.2 Give examples of searching over classes of policies",
+    "text": "3.2 Give examples of searching over classes of policies\n\nHarmonic stepsize \\alpha^{\\text{harmonic}}(S^n \\mid \\theta^{\\text{step}}) = \\frac{\\theta^{\\text{step}}}{\\theta^{\\text{step}} + n - 1}\nKesten stepsize \\alpha = \\frac{\\theta^{\\text{step}}}{\\theta^{\\text{step}} + K^n - 1} (the counter K^n is state)\nLookup-table policy x(p_k) over K price bins\nParametric policy x(p \\mid \\theta) = \\theta_0 + \\theta_1 p + \\theta_2 p^{\\theta_3}"
+  },
+  {
+    "objectID": "slides/03.html#write-out-what-is-meant-by-a-cumulative-reward-objective-and-a-final-reward-objective.",
+    "href": "slides/03.html#write-out-what-is-meant-by-a-cumulative-reward-objective-and-a-final-reward-objective.",
+    "title": "Adaptive market planning",
+    "section": "3.3 Write out what is meant by a cumulative reward objective and a final reward objective.",
+    "text": "3.3 Write out what is meant by a cumulative reward objective and a final reward objective.\n\n\nCumulative reward: \\mathbb{E}\\big[\\sum_{n=0}^{N-1} F(X^\\pi(S^n \\mid \\theta), W^{n+1}) \\,\\big|\\, S^0\\big] — early periods count, so fast convergence wins\n\n\n\n\nFinal reward: \\mathbb{E}\\big[F(X^\\pi(S^N \\mid \\theta), W^{N+1}) \\,\\big|\\, S^0\\big] — only the last iterate counts, so where you end is all that matters"
+  },
+  {
+    "objectID": "slides/03.html#optimal-value-under-a-cumulative-reward-versus-final-reward-for-thetatextstep-for-the-harmonic-stepsize-rule",
+    "href": "slides/03.html#optimal-value-under-a-cumulative-reward-versus-final-reward-for-thetatextstep-for-the-harmonic-stepsize-rule",
+    "title": "Adaptive market planning",
+    "section": "3.4 Optimal value under a cumulative reward versus final reward for \\theta^{\\text{step}} for the harmonic stepsize rule",
+    "text": "3.4 Optimal value under a cumulative reward versus final reward for \\theta^{\\text{step}} for the harmonic stepsize rule\n\n\nCode\n# Kesten-style search over a theta grid under both objectives\n# (common random numbers: the same demand paths for every theta)\np &lt;- 5; c &lt;- 3; N &lt;- 100; reps &lt;- 2000\nset.seed(6234)\nW.mat &lt;- matrix(rpois(reps * N, 10), reps, N)\nsim_theta &lt;- function(th) {\n  cum &lt;- fin &lt;- numeric(reps)\n  for (r in 1:reps) {\n    W &lt;- W.mat[r, ]; x &lt;- 0; k &lt;- 1; gprev &lt;- NA; Fv &lt;- numeric(N)\n    for (n in 1:N) {\n      g &lt;- if (x &lt;= W[n]) p - c else -c\n      a &lt;- th / (th + k - 1)\n      Fv[n] &lt;- p * min(x, W[n]) - c * x\n      if (n &lt; N) {\n        x &lt;- max(0, x + a * g)\n        if (!is.na(gprev) && g * gprev &lt; 0) k &lt;- k + 1\n      }\n      gprev &lt;- g\n    }\n    cum[r] &lt;- mean(Fv); fin[r] &lt;- Fv[N]\n  }\n  data.frame(theta = th, cumulative = mean(cum), final = mean(fin))\n}\nres &lt;- do.call(rbind, lapply(c(0.5, 1, 2, 5, 10, 15, 20, 30, 50, 75, 100), sim_theta))\nggplot(res, aes(theta)) +\n  geom_line(aes(y = cumulative, color = \"cumulative reward\"), linewidth = 1) +\n  geom_point(aes(y = cumulative, color = \"cumulative reward\")) +\n  geom_line(aes(y = final, color = \"final reward\"), linewidth = 1) +\n  geom_point(aes(y = final, color = \"final reward\")) +\n  geom_text(data = local({\n    d &lt;- transform(res, mid = (cumulative + final) / 2,\n                   gap = paste0(\"\\u0394 \", sprintf(\"%.2f\", final - cumulative)))\n    small &lt;- d$theta &lt;= 2\n    d$x.lab &lt;- d$theta\n    # spread all labels evenly across the top of the panel\n    d$x.lab &lt;- seq(2, 98, length.out = nrow(d))\n    # cascade labels diagonally: left to right, top to bottom\n    d$y.lab &lt;- max(d$final) + 0.05\n    d\n  }), aes(x.lab, y.lab, label = gap), inherit.aes = FALSE,\n  size = 2.2, color = \"gray30\", fontface = 2) +\n  annotate(\"text\", x = 30, y = 12.5, label = \"cumulative: sharp peak at small theta\\n— every learning period counts\",\n           size = 3.1, color = \"#F8766D\", fontface = 2) +\n  annotate(\"text\", x = 62, y = 13.3, label = \"final: much flatter\\n— only the endpoint is scored\",\n           size = 3.1, color = \"#00BFC4\", fontface = 2) +\n  labs(x = expression(theta[step]), y = \"Mean profit\", color = NULL) +\n  scale_y_continuous(breaks = seq(12.4, 14.0, 0.1), minor_breaks = seq(12.4, 14.0, 0.05)) +\n  theme_bw()"
+  },
+  {
+    "objectID": "slides/03.html#since-the-distribution-of-w-is-unknown-argue-why-it-does-not-make-sense-to-find-the-optimal-x-in-a-simulator",
+    "href": "slides/03.html#since-the-distribution-of-w-is-unknown-argue-why-it-does-not-make-sense-to-find-the-optimal-x-in-a-simulator",
+    "title": "Adaptive market planning",
+    "section": "3.5 Since the distribution of W is unknown, argue why it does not make sense to find the optimal x^* in a simulator",
+    "text": "3.5 Since the distribution of W is unknown, argue why it does not make sense to find the optimal x^* in a simulator\n\nAn “optimal x^*” from a simulator is only optimal for the simulated F, which is not the true F we don’t know\nWhat a simulator can do: evaluate learning policies, i.e. choose \\theta^{\\text{step}} to maximize the final reward \\mathbb{E}_W\\big[F(x^{\\pi,N}, W^{N+1})\\big]"
+  },
+  {
+    "objectID": "slides/03.html#take-or-pay-electricity-interval-estimation-over-discrete-contract-levels",
+    "href": "slides/03.html#take-or-pay-electricity-interval-estimation-over-discrete-contract-levels",
+    "title": "Adaptive market planning",
+    "section": "3.6 Take-or-pay electricity: interval estimation over discrete contract levels",
+    "text": "3.6 Take-or-pay electricity: interval estimation over discrete contract levels\n\nModel (a)Tuning \\theta^{\\text{IE}} (b–c)Evolving prices (d)\n\n\n\nCost: C(S^t, W^{t+1}) = p_t x_t + p^{\\text{spot}}_{t+1} \\max\\{0, L_{t+1} - x_t\\}\n\nState: S^t = (\\bar\\mu^t_x, \\beta^t_x)_{x=1}^M — mean and precision of the estimated cost at each contract level\nExogenous: W^{t+1} = (p^{\\text{spot}}_{t+1}, L_{t+1})\n\nInterval-estimation policy (3.15): X^{\\text{IE}}(S^t \\mid \\theta^{\\text{IE}}) = \\arg\\min_x \\big[\\bar\\mu^t_x - \\theta^{\\text{IE}} \\sqrt{1/\\beta^t_x}\\big]\n\nThe -\\theta\\sqrt{1/\\beta} term is an optimism bonus toward under-sampled levels\n\n\n\n\n\nObjective (b): \\min_{\\theta^{\\text{IE}}} \\;\\mathbb{E}_{p_t, p^{\\text{spot}}, L}\\Big[\\sum_{t=0}^{11} C\\big(S^t, X^{\\text{IE}}(S^t \\mid \\theta^{\\text{IE}}), W^{t+1}\\big)\\Big]\n\nSimulated with K samples of each random variable — Monte Carlo replaces the nested expectation\n\nSearch (c): numerical (finite-difference) derivative of the simulated objective, then a stochastic gradient step on \\theta^{\\text{IE}} each iteration\n\n\n\n\np_{t+1} = \\eta_0 p_t + \\eta_1 p_{t-1} + \\eta_2 p_{t-2} — the state grows to (\\bar\\mu^t_x, \\beta^t_x, p^t, p^{t-1}, p^{t-2})\nThe weights \\eta = (\\eta_0, \\eta_1, \\eta_2) must now be learned too — more state dimensions mean slower learning"
+  },
+  {
+    "objectID": "slides/03.html#unknown-price-revealed-after-the-decision-leaves-the-algorithm-unchanged",
+    "href": "slides/03.html#unknown-price-revealed-after-the-decision-leaves-the-algorithm-unchanged",
+    "title": "Adaptive market planning",
+    "section": "3.7 Unknown price revealed after the decision leaves the algorithm unchanged",
+    "text": "3.7 Unknown price revealed after the decision leaves the algorithm unchanged\n\nS^n = (x^n); W^{n+1} = (p^{n+1}, D^{n+1}) with p^{n+1} independent of p^n\nThe gradient keeps the same two branches, just with the random price: p^{n+1} - c if x^n \\le D^{n+1}, else -c — the update (3.3) is structurally identical"
+  },
+  {
+    "objectID": "slides/03.html#evolving-prices-expand-the-state",
+    "href": "slides/03.html#evolving-prices-expand-the-state",
+    "title": "Adaptive market planning",
+    "section": "3.8 Evolving prices expand the state",
+    "text": "3.8 Evolving prices expand the state\n\np^{n+1} = \\eta_0 p^n + \\eta_1 p^{n-1} + \\eta_2 p^{n-2} + \\varepsilon^{n+1}\nThe state must carry the price history to compute both the next price and the gradient: S^n = (x^n, p^n, p^{n-1}, p^{n-2})\n\nSame pattern as Kesten’s counter: every new piece of information the rule needs joins S^n"
+  },
+  {
+    "objectID": "slides/03.html#price-revealed-before-the-decision-search-for-a-function-xpinp-not-a-number",
+    "href": "slides/03.html#price-revealed-before-the-decision-search-for-a-function-xpinp-not-a-number",
+    "title": "Adaptive market planning",
+    "section": "3.9 Price revealed before the decision: search for a function x^{\\pi,N}(p), not a number",
+    "text": "3.9 Price revealed before the decision: search for a function x^{\\pi,N}(p), not a number\n\n\nCode\n# Lookup-table policy vs the analytical optimum x*(p) = F^{-1}((p-c)/p)\np0 &lt;- 5; c0 &lt;- 3; mu0 &lt;- 10\ngrid9 &lt;- data.frame(p = 4:12, truth = sapply(4:12, function(pr) qpois((pr - c0) / pr, mu0)))\ngrid9$lookup &lt;- sapply(grid9$p, function(pr) {\n  x &lt;- 0\n  for (n in 1:300) {\n    W &lt;- rpois(1, mu0)\n    x &lt;- max(0, x + 20 / (20 + n - 1) * (if (x &lt;= W) pr - c0 else -c0))\n  }\n  x\n})\ngrid9l &lt;- reshape(grid9, direction = \"long\", varying = c(\"truth\", \"lookup\"),\n                  v.names = \"x\", timevar = \"method\", times = c(\"true x*\", \"lookup table\"))\nggplot(grid9l, aes(p, x, color = method)) +\n  geom_line(linewidth = 1) + geom_point(size = 2) +\n  labs(x = \"Price p\", y = expression(x^pi * \",\" * N * \"(p)\"), color = NULL) +\n  theme_bw()"
+  },
+  {
+    "objectID": "slides/03.html#random-walk-price-revealed-after-the-decision",
+    "href": "slides/03.html#random-walk-price-revealed-after-the-decision",
+    "title": "Adaptive market planning",
+    "section": "3.10 Random-walk price revealed after the decision",
+    "text": "3.10 Random-walk price revealed after the decision\n\np^{n+1} = p^n + \\varepsilon^{n+1} — the price is not known when x^n is set\nApproach: parameterize the policy x(p \\mid \\theta) and update \\theta by the chain-rule gradient (as in 3.17), with p^n in the state for the price process"
+  },
+  {
+    "objectID": "slides/03.html#an-averaged-price-history-deepens-the-state",
+    "href": "slides/03.html#an-averaged-price-history-deepens-the-state",
+    "title": "Adaptive market planning",
+    "section": "3.11 An averaged price history deepens the state",
+    "text": "3.11 An averaged price history deepens the state\n\np^{n+1} = 0.5\\,p^n + 0.5\\,p^{n-1} + \\varepsilon^{n+1}\nS^n = (x^n, p^n, p^{n-1}) — the policy becomes x(p^n, p^{n-1}) (or parametric in both), and the state grows with every lag the price process needs"
+  },
+  {
+    "objectID": "slides/03.html#adding-inventory-turns-it-into-a-traditional-inventory-problem",
+    "href": "slides/03.html#adding-inventory-turns-it-into-a-traditional-inventory-problem",
+    "title": "Adaptive market planning",
+    "section": "3.12 Adding inventory turns it into a traditional inventory problem",
+    "text": "3.12 Adding inventory turns it into a traditional inventory problem\n\nR^{n+1} = \\max\\{0,\\, R^n + x^n - W^{n+1}\\}, with p^n revealed before the decision\nS^n = (R^n, p^n) and the decision x^n \\le R^n — the policy x(p^n, R^n) now balances price against on-hand stock"
+  },
+  {
+    "objectID": "slides/03.html#fsa-allocation-a-kesten-style-stepsize-learns-the-critical-fractile",
+    "href": "slides/03.html#fsa-allocation-a-kesten-style-stepsize-learns-the-critical-fractile",
+    "title": "Adaptive market planning",
+    "section": "3.13 FSA allocation: a Kesten-style stepsize learns the critical fractile",
+    "text": "3.13 FSA allocation: a Kesten-style stepsize learns the critical fractile\n\n\nCode\nr.tax &lt;- 0.3; mu.m &lt;- 6\nxstar13 &lt;- qpois(r.tax, mu.m)\ntheta.st &lt;- 10; eta &lt;- 0.3; Nt &lt;- 300\nset.seed(1948)\nx &lt;- 5; gbar &lt;- 0; k &lt;- 1; gprev &lt;- NA; path &lt;- numeric(Nt)\nfor (n in 1:Nt) {\n  M &lt;- rpois(1, mu.m)\n  g &lt;- if (M &lt;= x) 1 else 1 - 1 / (1 - r.tax)\n  gbar &lt;- (1 - eta) * gbar + eta * g\n  a &lt;- theta.st / (theta.st + k - 1)\n  path[n] &lt;- x\n  if (!is.na(gprev) && g * gprev &lt; 0) k &lt;- k + 1\n  x &lt;- max(0, x - a * gbar)\n  gprev &lt;- g\n}\nggplot(data.frame(n = 1:Nt, x = path), aes(n, x)) +\n  geom_hline(yintercept = xstar13, linetype = \"dashed\", linewidth = 0.4) +\n  geom_line(color = \"#D7301F\", alpha = 0.3, linewidth = 0.6) +\n  geom_smooth(se = FALSE, color = \"#D7301F\", method = \"loess\") +\n  labs(x = \"Iteration\", y = \"Allocation x\") +\n  theme_bw()"
+  },
+  {
+    "objectID": "slides/03.html#a-price-ladder-turns-the-scalar-search-into-a-function-search",
+    "href": "slides/03.html#a-price-ladder-turns-the-scalar-search-into-a-function-search",
+    "title": "Adaptive market planning",
+    "section": "3.14 A price ladder turns the scalar search into a function search",
+    "text": "3.14 A price ladder turns the scalar search into a function search\n\np^{n+1} \\in \\{p^n - 1,\\, p^n,\\, p^n + 1\\} with probabilities 0.2, 0.6, 0.1 — we now seek x_t(p_t)\nLookup table: discretize p into \\{0, 1, \\ldots, 50\\} and run a stochastic gradient per price level — 51 order quantities to learn instead of one\nParametric: x_t(p_t \\mid \\theta) = \\theta_0 + \\theta_1 p + \\theta_2 \\ln p + \\theta_3 e^{\\theta_4 p} — four parameters updated through the chain rule"
+  },
+  {
+    "objectID": "slides/03.html#programming-searching-thetatextstep-for-the-gas-contract-problem",
+    "href": "slides/03.html#programming-searching-thetatextstep-for-the-gas-contract-problem",
+    "title": "Adaptive market planning",
+    "section": "3.15 Programming: searching \\theta^{\\text{step}} for the gas contract problem",
+    "text": "3.15 Programming: searching \\theta^{\\text{step}} for the gas contract problem\n\n\nCode\n# An R replication of parts (b) and (d): mean profit by theta under both objectives\np &lt;- 26; c &lt;- 20; N &lt;- 24; reps &lt;- 2000\nres15 &lt;- do.call(rbind, lapply(c(2, 5, 10, 20, 50), function(th) {\n  cum &lt;- fin &lt;- numeric(reps)\n  for (r in 1:reps) {\n    W &lt;- rpois(N, 100); x &lt;- 0; k &lt;- 1; gprev &lt;- NA; Fv &lt;- numeric(N)\n    for (n in 1:N) {\n      g &lt;- if (x &lt;= W[n]) p - c else -c\n      a &lt;- th / (th + k - 1)\n      Fv[n] &lt;- p * min(x, W[n]) - c * x\n      if (n &lt; N) {\n        x &lt;- max(0, x + a * g)\n        if (!is.na(gprev) && g * gprev &lt; 0) k &lt;- k + 1\n      }\n      gprev &lt;- g\n    }\n    cum[r] &lt;- mean(Fv); fin[r] &lt;- Fv[N]\n  }\n  data.frame(theta = th, cumulative = mean(cum), final = mean(fin))\n}))\nknitr::kable(res15, digits = 0,\n             col.names = c(\"theta_step\", \"cumulative reward\", \"final reward\"))\n\n\n\n\n\ntheta_step\ncumulative reward\nfinal reward\n\n\n\n\n2\n342\n502\n\n\n5\n341\n491\n\n\n10\n341\n485\n\n\n20\n340\n487\n\n\n50\n339\n486"
   },
   {
     "objectID": "slides/01.html#learning-objectives",
@@ -1158,7 +1403,7 @@
     "href": "slides/02.html#b-cont.-6",
     "title": "An asset selling problem",
     "section": "2.9 B (Cont.)",
-    "text": "2.9 B (Cont.)\n\ndef payoff(theta, path, T):\n    # Pad with two copies of p0 for the missing lags p_{-1}, p_{-2}.\n    ext = np.concatenate([[path[0], path[0]], path])\n    for t in range(T):\n        pt = ext[t + 2]\n        pbar = 0.7 * ext[t + 2] + 0.2 * ext[t + 1] + 0.1 * ext[t]\n        if pt &lt; pbar - theta or pt &gt; pbar + theta or t == T - 1:\n            return pt\n\nN, T = 200, 20\npaths = generate_paths(N, T)\nthetas = np.arange(0.0, 10.5, 0.5)\n\nstart = time.time()\nmeans = [np.mean([payoff(th, p, T) for p in paths]) for th in thetas]\nelapsed = time.time() - start\n\nprint(f\"Best theta: {thetas[int(np.argmax(means))]}, mean contribution {max(means):.4f}\")\nprint(f\"Elapsed (21 thetas x {N} paths): {elapsed:.3f}s\")\n\nBest theta: 2.5, mean contribution 13.7363\nElapsed (21 thetas x 200 paths): 0.035s"
+    "text": "2.9 B (Cont.)\n\ndef payoff(theta, path, T):\n    # Pad with two copies of p0 for the missing lags p_{-1}, p_{-2}.\n    ext = np.concatenate([[path[0], path[0]], path])\n    for t in range(T):\n        pt = ext[t + 2]\n        pbar = 0.7 * ext[t + 2] + 0.2 * ext[t + 1] + 0.1 * ext[t]\n        if pt &lt; pbar - theta or pt &gt; pbar + theta or t == T - 1:\n            return pt\n\nN, T = 200, 20\npaths = generate_paths(N, T)\nthetas = np.arange(0.0, 10.5, 0.5)\n\nstart = time.time()\nmeans = [np.mean([payoff(th, p, T) for p in paths]) for th in thetas]\nelapsed = time.time() - start\n\nprint(f\"Best theta: {thetas[int(np.argmax(means))]}, mean contribution {max(means):.4f}\")\nprint(f\"Elapsed (21 thetas x {N} paths): {elapsed:.3f}s\")\n\nBest theta: 2.5, mean contribution 13.7363\nElapsed (21 thetas x 200 paths): 0.062s"
   },
   {
     "objectID": "slides/02.html#b-cont.-7",
@@ -1217,13 +1462,23 @@
     "text": "2.11 B\nSuggest a parametric form for \\(\\theta(\\bar p_t)\\) capturing “larger \\(\\theta\\) for larger \\(\\bar p_t\\)”. What parameters do you now search over?\n\nA simple choice is a linear threshold in the price level:\n\n\\[\n\\theta(\\bar p_t) = \\theta_0 + \\theta_1 \\bar p_t, \\qquad \\theta_1 &gt; 0,\n\\]\n\nor a proportional form \\(\\theta(\\bar p_t) = \\theta_0 \\bar p_t\\). This collapses the 10-table entries into just two parameters, \\((\\theta_0, \\theta_1)\\), keeping the search low-dimensional (a small 2-D grid or a coordinate search) while still capturing the intuition that deviations must be larger at higher price levels."
   },
   {
-    "objectID": "02.html",
-    "href": "02.html",
-    "title": "2. An asset selling problem",
+    "objectID": "01.html",
+    "href": "01.html",
+    "title": "1. Modeling sequential decision problems",
     "section": "",
-    "text": "An asset selling problem\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
+    "text": "Modeling sequential decision problems\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
     "crumbs": [
-      "2. An asset selling problem"
+      "1. Modeling sequential decision problems"
+    ]
+  },
+  {
+    "objectID": "03.html",
+    "href": "03.html",
+    "title": "3. Adaptive market planning",
+    "section": "",
+    "text": "Adaptive market planning\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
+    "crumbs": [
+      "3. Adaptive market planning"
     ]
   }
 ]
