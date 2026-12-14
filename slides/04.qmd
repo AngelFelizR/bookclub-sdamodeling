@@ -1,0 +1,278 @@
+# Learning the best diabetes medication
+
+## Objetive
+
+To learn the best of a **set of diabetes medications** for a particular patient to maximize the **reduction in blood sugar**.
+
+We want to use what we learn from one patient for other patients with similar attributes.
+
+## Narrative
+
+**Process**
+
+1.  Try a medication
+2.  Observe a noisy response
+3.  Update our beliefs
+4.  Decide what to try next
+
+## Narrative
+
+- What we observe from one medication does not tell us anything about the performance of other medications (**independent beliefs**)
+- The **dosage** is determined by the *type* of medication and the *weight* of the patient.
+- Successive time periods are linked by **what we believe** about unknown parameters
+
+## Narrative
+
+- The attributes of a patient introduced as state variables (*contextual bandit problem*)
+- Experimenting with different drugs is a slow process (several *weeks* before it is possible to *assess the effect* a drug)
+- The characteristics of the patient do not change our belief about the performance of each drug for an individual patient
+
+## Narrative *(assumed)*
+
+A natural starting point is to measure A1c before treatment and then observe it during follow-up.
+
+$$
+\widehat A_0=\frac{A_{0,1}+A_{0,2}+A_{0,3}}{3}.
+$$
+
+We then define the observed reduction as
+
+$$
+Y_t=\widehat A_0-A_t.
+$$
+
+For example, if the baseline is 7.40% and the later A1c is 7.10%, the observed reduction is **0.30 percentage points**, not a 0.30% relative reduction.
+
+
+## Narrative
+
+- Drugs to evaluate:
+    - ***Sensitizers***
+        - Target liver, muscle, and fat cells to directly increase insulin **sensitivity**
+        - May cause fluid retention (*bad if history of kidney failure*)
+        - ***Metformin*** is the most common drug and works for *70% of patients*, so it's the first choice to try.
+
+## Narrative
+
+- Drugs to evaluate:
+    - ***Secretagogues***
+        -  Increase insulin **sensitivity** by targeting
+the pancreas
+        - May cause hypoglycemia and weight gain
+    - ***Alpha-glucosidase inhibitor***
+        -  **Slow the rate** of starch meta-bolism in the intestine
+        -  May cause digestive problem
+    - ***Peptide analogs***
+        - Mimic natural hormones in the body that stimulate insulin production.
+
+## Framing the problem
+
+- **Metrics:** A1c down to a target level
+- **Decisions:** Type of medication to administer
+- **Uncertainties:** Patient might not tolerate a medication.
+
+## Mathematical model
+
+**State variables $S_t$**
+
+$$
+S^0 = (\bar{\mu}^0_x, \bar{\sigma}^0_x)_{x \in \chi}
+$$
+
+Where:
+
+$\bar{\mu}^0_x$ is the mean reduction in the A1c for drug choice $x$ across the population
+
+$\bar{\sigma}^0_x$ is the standard deviation in the reduction in A1c for drug $x$
+
+$\chi$ represents the five drug choices $\{x_1, x_2, x_3, x_4, x_5\}$
+
+## Mathematical model
+
+**State variables $S_t$**
+
+$$
+\beta_x^n=\frac{1}{\left( \sigma_{x}^n \right)^2 }.
+$$
+
+$$
+S^n = (\bar{\mu}^n_x, \beta_x^n)_{x \in \chi}
+$$
+
+Where:
+
+$\bar{\mu}^0_x$ is the mean reduction in the A1c for drug choice $x$ across the population
+
+$\bar{\sigma}^0_x$ is the precision of our belief
+
+$\chi$ represents the five drug choices $\{x_1, x_2, x_3, x_4, x_5\}$
+
+## Mathematical mode
+
+**Decision variables $x_t$**
+
+$$
+x^n = X^\pi \left( S^n \right)_{\in \chi}  
+$$
+
+
+## Mathematical mode
+
+**Exogenous information $W_{t+1}$**
+
+Patient’s response to a medication *(random variable)*
+
+$$
+\mu_x \sim N\left(\bar{\mu}_x^{n}, (\bar{\sigma}_x^{n})^2\right)
+$$
+
+Where $N\left(\bar{\mu}_x^{n}, (\bar{\sigma}_x^{n})^2\right)$ is the *prior distribution of belief*
+
+The reduction in the A1c level resulting from the drug:
+
+$$
+W^{t+1}_{x^n} = \bar{\mu}_x^{n} + \varepsilon^{n+1}
+$$
+
+
+## Mathematical mode
+
+**Transition function $S^M(S_t, x_t, W_{t+1})$** *(assumed)*
+
+After an adaptation period, suppose the observed reductions **fluctuate around a roughly constant level** and the relevant conditions remain comparable. We can write
+
+$$
+Y_t=\mu_x+e_t.
+$$
+
+The sample mean estimates the average reduction during that period, while deviations around the mean estimate within-period variability:
+
+$$
+\widehat\mu_x=\overline Y,
+\qquad
+\widehat\sigma_W^2=\frac{1}{N-1}\sum_{t=1}^{N}(Y_t-\overline Y)^2,
+\qquad
+\widehat\beta_x^W=\frac{1}{\widehat\sigma_W^2}.
+$$
+
+## Mathematical mode
+
+**Transition function $S^M(S_t, x_t, W_{t+1})$**
+
+A more **precise** observation receives more weight when updating beliefs about the medication's effect.
+
+$$
+\bar{\mu}_x^{n+1} = \frac{\beta_x^n \bar{\mu}_x^n + \widehat\beta_x^W W_{x^n}^{n+1}}{\beta_x^n + \widehat\beta_x^W}, \tag{4.1}
+$$
+
+The more meditions we have of one treament in a particular patien then we have more condifent in our prior belive.
+
+$$
+\beta_x^{n+1} = \beta_x^n + \widehat\beta_x^W. \tag{4.2}
+$$
+
+## Mathematical mode
+
+**Objective function $C \left( S_t, x_t, W_{t+1} \right)$**
+
+1. Cost function
+
+$$
+C \left( S^n, x^n, W^{n+1} \right) = W_{x^n}^{n+1}
+$$
+
+2. Objective function
+
+$$
+\max_{\pi} \mathbb{E} \left\{ \sum_{n=0}^{N-1} W_{x^n}^{n+1} \middle| S_0 \right\}, \tag{4.3}
+$$
+
+## Uncertainty model
+
+$$
+W^{t+1}_{x^n} = \bar{\mu}_x^{n} + \varepsilon^{n+1}
+$$
+
+Where:
+
+$$
+\mu_x | S^n \sim N(\bar{\mu}_x^n, \beta_x^n) , \tag{4.4}
+$$
+
+$$
+W^{n+1} | \mu_x \sim N(\mu_x, \beta_x^W).
+$$
+
+
+
+## Designing policies
+
+**Cost Function Approximation (CFA) policies**
+
+- **Exploitation ($\bar{\mu}_x^n$):** Favors medications with the highest estimated A1c reduction so far.
+
+- **Upper Confidence Bounding (UCB)** *(count-based exploration)*
+
+$$
+X^{\text{UCB}}(S^n \mid \theta^{\text{UCB}}) = \arg\max_{x \in \mathcal{X}} \left( \bar{\mu}_x^n + \theta^{\text{UCB}} \sqrt{\frac{\log n}{N_x^n}} \right) \tag{4.6}
+$$
+
+Where:
+
+$N^n_x$ is the number of times we have tried drug $x$
+
+$n$ is the total number of experiments
+
+**UCB bonus ($\sqrt{\log n / N_x^n}$):** Driven by concentration bounds; decays as $\sim 1/\sqrt{N_x^n}$ (standard error rate) while $\log n$ prevents abandoning untested drugs, yielding $O(\log T)$ cumulative regret.
+
+## Designing policies
+
+**Cost Function Approximation (CFA) policies**
+
+- **Interval Estimation (IE)** *(posterior uncertainty exploration)*
+
+$$
+X^{\text{IE}}(S^n \mid \theta^{\text{IE}}) = \arg\max_{x \in \mathcal{X}} \left( \bar{\mu}_x^n + \theta^{\text{IE}} \bar{\sigma}_x^n \right) \tag{4.7}
+$$
+
+Where:
+
+**IE bonus ($\bar{\sigma}_x^n$):** Uses posterior belief dispersion ($\bar{\sigma}_x^n = 1/\sqrt{\beta_x^n}$) directly from the Bayesian update.
+
+## Designing policies
+
+**When does UCB vs. IE perform better?**
+
+- **When UCB ($X^{\text{UCB}}$) has an edge:**
+
+  - Priors/precisions are fairly symmetric across drugs and exploration is mainly driven by **visit counts ($N_x^n$)** and horizon progress ($\log n$).
+  - You want a simple count-based bonus tied to standard concentration/regret bounds without relying heavily on posterior variance estimates.
+
+- **When IE ($X^{\text{IE}}$) has an edge:**
+
+  - Drugs have **heterogeneous prior uncertainties or observation precisions** ($\beta_x^n$, $\widehat\beta_x^W$), so posterior dispersion ($\bar{\sigma}_x^n$) captures genuine belief uncertainty better than counts alone.
+  - Bayesian updating quickly sharpens $\bar{\sigma}_x^n$ for well-measured drugs while keeping wider intervals on noisier or less-informed ones.
+
+- **In practice (CFA):** Both depend on tuning $\theta^{\text{UCB}}$ or $\theta^{\text{IE}}$ via simulation under the actual objective and budget.
+
+## Evaluating policies
+
+**Simulating policies across sample paths ($\omega$) given $S^0$**
+
+- Fix an initial belief state $S^0$ representing the target patient profile/type.
+- Simulate $M$ sample paths $\omega^1, \dots, \omega^M$ of patient responses and noise, where $M$ is the total number of simulated sample paths (Monte Carlo trials).
+- Track state transitions ($S^n \to S^{n+1}$)
+- Track medication choices ($x^n$)
+- Track observed A1c reductions ($W_{x^n}^{n+1}$) across the horizon $N$.
+
+$$
+\widehat{F}^\pi(\theta \mid S^0) = \frac{1}{M} \sum_{m=1}^{M} \sum_{n=0}^{N-1} W_{x^{n,m}}^{n+1,m}(\theta, S^0)
+$$
+
+## Evaluating policies
+
+**Tuning $\theta$ and comparing candidate policies**
+
+- **Parameter tuning (CFA):** Search over $\theta^{\text{UCB}}$ or $\theta^{\text{IE}}$ in simulation for a given $S^0$ to maximize expected cumulative A1c reduction (avoiding overly aggressive or overly timid exploration).
+- **Policy comparison:** Compare tuned $X^{\text{UCB}}$, tuned $X^{\text{IE}}$, and simpler baselines (such as pure exploitation or fixed schedules) on the **same simulated sample paths** to reduce variance in comparisons.
+- **Practical check:** Inspect how optimal $\theta$ and cumulative gains **shift across different initial states $S^0$** (patient profiles), alongside experiment budget and tolerability.

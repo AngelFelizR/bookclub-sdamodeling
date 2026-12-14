@@ -6,6 +6,7 @@
 
 # Ignore things generated during render.
 *.html
+*.pdf
 *.rmarkdown
 /.quarto/
 /_site/
@@ -38,3 +39,8 @@ __pycache__/
 /Rprofile.site
 /.github/workflows/check.yml
 /dev-container.md
+.env
+.envspec/
+.vscode/settings.json
+build.sh
+envs/
