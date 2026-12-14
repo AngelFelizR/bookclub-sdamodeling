@@ -10,13 +10,23 @@
     ]
   },
   {
-    "objectID": "02.html",
-    "href": "02.html",
-    "title": "2. An asset selling problem",
+    "objectID": "03.html",
+    "href": "03.html",
+    "title": "3. Adaptive market planning",
     "section": "",
-    "text": "An asset selling problem\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
+    "text": "Adaptive market planning\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
     "crumbs": [
-      "2. An asset selling problem"
+      "3. Adaptive market planning"
+    ]
+  },
+  {
+    "objectID": "01.html",
+    "href": "01.html",
+    "title": "1. Modeling sequential decision problems",
+    "section": "",
+    "text": "Modeling sequential decision problems\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
+    "crumbs": [
+      "1. Modeling sequential decision problems"
     ]
   },
   {
@@ -1403,7 +1413,7 @@
     "href": "slides/02.html#b-cont.-6",
     "title": "An asset selling problem",
     "section": "2.9 B (Cont.)",
-    "text": "2.9 B (Cont.)\n\ndef payoff(theta, path, T):\n    # Pad with two copies of p0 for the missing lags p_{-1}, p_{-2}.\n    ext = np.concatenate([[path[0], path[0]], path])\n    for t in range(T):\n        pt = ext[t + 2]\n        pbar = 0.7 * ext[t + 2] + 0.2 * ext[t + 1] + 0.1 * ext[t]\n        if pt &lt; pbar - theta or pt &gt; pbar + theta or t == T - 1:\n            return pt\n\nN, T = 200, 20\npaths = generate_paths(N, T)\nthetas = np.arange(0.0, 10.5, 0.5)\n\nstart = time.time()\nmeans = [np.mean([payoff(th, p, T) for p in paths]) for th in thetas]\nelapsed = time.time() - start\n\nprint(f\"Best theta: {thetas[int(np.argmax(means))]}, mean contribution {max(means):.4f}\")\nprint(f\"Elapsed (21 thetas x {N} paths): {elapsed:.3f}s\")\n\nBest theta: 2.5, mean contribution 13.7363\nElapsed (21 thetas x 200 paths): 0.062s"
+    "text": "2.9 B (Cont.)\n\ndef payoff(theta, path, T):\n    # Pad with two copies of p0 for the missing lags p_{-1}, p_{-2}.\n    ext = np.concatenate([[path[0], path[0]], path])\n    for t in range(T):\n        pt = ext[t + 2]\n        pbar = 0.7 * ext[t + 2] + 0.2 * ext[t + 1] + 0.1 * ext[t]\n        if pt &lt; pbar - theta or pt &gt; pbar + theta or t == T - 1:\n            return pt\n\nN, T = 200, 20\npaths = generate_paths(N, T)\nthetas = np.arange(0.0, 10.5, 0.5)\n\nstart = time.time()\nmeans = [np.mean([payoff(th, p, T) for p in paths]) for th in thetas]\nelapsed = time.time() - start\n\nprint(f\"Best theta: {thetas[int(np.argmax(means))]}, mean contribution {max(means):.4f}\")\nprint(f\"Elapsed (21 thetas x {N} paths): {elapsed:.3f}s\")\n\nBest theta: 2.5, mean contribution 13.7363\nElapsed (21 thetas x 200 paths): 0.049s"
   },
   {
     "objectID": "slides/02.html#b-cont.-7",
@@ -1462,23 +1472,170 @@
     "text": "2.11 B\nSuggest a parametric form for \\(\\theta(\\bar p_t)\\) capturing “larger \\(\\theta\\) for larger \\(\\bar p_t\\)”. What parameters do you now search over?\n\nA simple choice is a linear threshold in the price level:\n\n\\[\n\\theta(\\bar p_t) = \\theta_0 + \\theta_1 \\bar p_t, \\qquad \\theta_1 &gt; 0,\n\\]\n\nor a proportional form \\(\\theta(\\bar p_t) = \\theta_0 \\bar p_t\\). This collapses the 10-table entries into just two parameters, \\((\\theta_0, \\theta_1)\\), keeping the search low-dimensional (a small 2-D grid or a coordinate search) while still capturing the intuition that deviations must be larger at higher price levels."
   },
   {
-    "objectID": "01.html",
-    "href": "01.html",
-    "title": "1. Modeling sequential decision problems",
+    "objectID": "slides/04.html#objetive",
+    "href": "slides/04.html#objetive",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Objetive",
+    "text": "Objetive\nTo learn the best of a set of diabetes medications for a particular patient to maximize the reduction in blood sugar.\nWe want to use what we learn from one patient for other patients with similar attributes."
+  },
+  {
+    "objectID": "slides/04.html#narrative",
+    "href": "slides/04.html#narrative",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Narrative",
+    "text": "Narrative\nProcess\n\nTry a medication\nObserve a noisy response\nUpdate our beliefs\nDecide what to try next"
+  },
+  {
+    "objectID": "slides/04.html#narrative-1",
+    "href": "slides/04.html#narrative-1",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Narrative",
+    "text": "Narrative\n\nWhat we observe from one medication does not tell us anything about the performance of other medications (independent beliefs)\nThe dosage is determined by the type of medication and the weight of the patient.\nSuccessive time periods are linked by what we believe about unknown parameters"
+  },
+  {
+    "objectID": "slides/04.html#narrative-2",
+    "href": "slides/04.html#narrative-2",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Narrative",
+    "text": "Narrative\n\nThe attributes of a patient introduced as state variables (contextual bandit problem)\nExperimenting with different drugs is a slow process (several weeks before it is possible to assess the effect a drug)\nThe characteristics of the patient do not change our belief about the performance of each drug for an individual patient"
+  },
+  {
+    "objectID": "slides/04.html#narrative-assumed",
+    "href": "slides/04.html#narrative-assumed",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Narrative (assumed)",
+    "text": "Narrative (assumed)\nA natural starting point is to measure A1c before treatment and then observe it during follow-up.\n\\[\n\\widehat A_0=\\frac{A_{0,1}+A_{0,2}+A_{0,3}}{3}.\n\\]\nWe then define the observed reduction as\n\\[\nY_t=\\widehat A_0-A_t.\n\\]\nFor example, if the baseline is 7.40% and the later A1c is 7.10%, the observed reduction is 0.30 percentage points, not a 0.30% relative reduction."
+  },
+  {
+    "objectID": "slides/04.html#narrative-3",
+    "href": "slides/04.html#narrative-3",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Narrative",
+    "text": "Narrative\n\nDrugs to evaluate:\n\nSensitizers\n\nTarget liver, muscle, and fat cells to directly increase insulin sensitivity\nMay cause fluid retention (bad if history of kidney failure)\nMetformin is the most common drug and works for 70% of patients, so it’s the first choice to try."
+  },
+  {
+    "objectID": "slides/04.html#narrative-4",
+    "href": "slides/04.html#narrative-4",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Narrative",
+    "text": "Narrative\n\nDrugs to evaluate:\n\nSecretagogues\n\nIncrease insulin sensitivity by targeting the pancreas\nMay cause hypoglycemia and weight gain\n\nAlpha-glucosidase inhibitor\n\nSlow the rate of starch meta-bolism in the intestine\nMay cause digestive problem\n\nPeptide analogs\n\nMimic natural hormones in the body that stimulate insulin production."
+  },
+  {
+    "objectID": "slides/04.html#framing-the-problem",
+    "href": "slides/04.html#framing-the-problem",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Framing the problem",
+    "text": "Framing the problem\n\nMetrics: A1c down to a target level\nDecisions: Type of medication to administer\nUncertainties: Patient might not tolerate a medication."
+  },
+  {
+    "objectID": "slides/04.html#mathematical-model",
+    "href": "slides/04.html#mathematical-model",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Mathematical model",
+    "text": "Mathematical model\nState variables \\(S_t\\)\n\\[\nS^0 = (\\bar{\\mu}^0_x, \\bar{\\sigma}^0_x)_{x \\in \\chi}\n\\]\nWhere:\n\\(\\bar{\\mu}^0_x\\) is the mean reduction in the A1c for drug choice \\(x\\) across the population\n\\(\\bar{\\sigma}^0_x\\) is the standard deviation in the reduction in A1c for drug \\(x\\)\n\\(\\chi\\) represents the five drug choices \\(\\{x_1, x_2, x_3, x_4, x_5\\}\\)"
+  },
+  {
+    "objectID": "slides/04.html#mathematical-model-1",
+    "href": "slides/04.html#mathematical-model-1",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Mathematical model",
+    "text": "Mathematical model\nState variables \\(S_t\\)\n\\[\n\\beta_x^n=\\frac{1}{\\left( \\sigma_{x}^n \\right)^2 }.\n\\]\n\\[\nS^n = (\\bar{\\mu}^n_x, \\beta_x^n)_{x \\in \\chi}\n\\]\nWhere:\n\\(\\bar{\\mu}^0_x\\) is the mean reduction in the A1c for drug choice \\(x\\) across the population\n\\(\\bar{\\sigma}^0_x\\) is the precision of our belief\n\\(\\chi\\) represents the five drug choices \\(\\{x_1, x_2, x_3, x_4, x_5\\}\\)"
+  },
+  {
+    "objectID": "slides/04.html#mathematical-mode",
+    "href": "slides/04.html#mathematical-mode",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Mathematical mode",
+    "text": "Mathematical mode\nDecision variables \\(x_t\\)\n\\[\nx^n = X^\\pi \\left( S^n \\right)_{\\in \\chi}  \n\\]"
+  },
+  {
+    "objectID": "slides/04.html#mathematical-mode-1",
+    "href": "slides/04.html#mathematical-mode-1",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Mathematical mode",
+    "text": "Mathematical mode\nExogenous information \\(W_{t+1}\\)\nPatient’s response to a medication (random variable)\n\\[\n\\mu_x \\sim N\\left(\\bar{\\mu}_x^{n}, (\\bar{\\sigma}_x^{n})^2\\right)\n\\]\nWhere \\(N\\left(\\bar{\\mu}_x^{n}, (\\bar{\\sigma}_x^{n})^2\\right)\\) is the prior distribution of belief\nThe reduction in the A1c level resulting from the drug:\n\\[\nW^{t+1}_{x^n} = \\bar{\\mu}_x^{n} + \\varepsilon^{n+1}\n\\]"
+  },
+  {
+    "objectID": "slides/04.html#mathematical-mode-2",
+    "href": "slides/04.html#mathematical-mode-2",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Mathematical mode",
+    "text": "Mathematical mode\nTransition function \\(S^M(S_t, x_t, W_{t+1})\\) (assumed)\nAfter an adaptation period, suppose the observed reductions fluctuate around a roughly constant level and the relevant conditions remain comparable. We can write\n\\[\nY_t=\\mu_x+e_t.\n\\]\nThe sample mean estimates the average reduction during that period, while deviations around the mean estimate within-period variability:\n\\[\n\\widehat\\mu_x=\\overline Y,\n\\qquad\n\\widehat\\sigma_W^2=\\frac{1}{N-1}\\sum_{t=1}^{N}(Y_t-\\overline Y)^2,\n\\qquad\n\\widehat\\beta_x^W=\\frac{1}{\\widehat\\sigma_W^2}.\n\\]"
+  },
+  {
+    "objectID": "slides/04.html#mathematical-mode-3",
+    "href": "slides/04.html#mathematical-mode-3",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Mathematical mode",
+    "text": "Mathematical mode\nTransition function \\(S^M(S_t, x_t, W_{t+1})\\)\nA more precise observation receives more weight when updating beliefs about the medication’s effect.\n\\[\n\\bar{\\mu}_x^{n+1} = \\frac{\\beta_x^n \\bar{\\mu}_x^n + \\widehat\\beta_x^W W_{x^n}^{n+1}}{\\beta_x^n + \\widehat\\beta_x^W}, \\tag{4.1}\n\\]\nThe more meditions we have of one treament in a particular patien then we have more condifent in our prior belive.\n\\[\n\\beta_x^{n+1} = \\beta_x^n + \\widehat\\beta_x^W. \\tag{4.2}\n\\]"
+  },
+  {
+    "objectID": "slides/04.html#mathematical-mode-4",
+    "href": "slides/04.html#mathematical-mode-4",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Mathematical mode",
+    "text": "Mathematical mode\nObjective function \\(C \\left( S_t, x_t, W_{t+1} \\right)\\)\n\nCost function\n\n\\[\nC \\left( S^n, x^n, W^{n+1} \\right) = W_{x^n}^{n+1}\n\\]\n\nObjective function\n\n\\[\n\\max_{\\pi} \\mathbb{E} \\left\\{ \\sum_{n=0}^{N-1} W_{x^n}^{n+1} \\middle| S_0 \\right\\}, \\tag{4.3}\n\\]"
+  },
+  {
+    "objectID": "slides/04.html#uncertainty-model",
+    "href": "slides/04.html#uncertainty-model",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Uncertainty model",
+    "text": "Uncertainty model\n\\[\nW^{t+1}_{x^n} = \\bar{\\mu}_x^{n} + \\varepsilon^{n+1}\n\\]\nWhere:\n\\[\n\\mu_x | S^n \\sim N(\\bar{\\mu}_x^n, \\beta_x^n) , \\tag{4.4}\n\\]\n\\[\nW^{n+1} | \\mu_x \\sim N(\\mu_x, \\beta_x^W).\n\\]"
+  },
+  {
+    "objectID": "slides/04.html#designing-policies",
+    "href": "slides/04.html#designing-policies",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Designing policies",
+    "text": "Designing policies\nCost Function Approximation (CFA) policies\n\nExploitation (\\(\\bar{\\mu}_x^n\\)): Favors medications with the highest estimated A1c reduction so far.\nUpper Confidence Bounding (UCB) (count-based exploration)\n\n\\[\nX^{\\text{UCB}}(S^n \\mid \\theta^{\\text{UCB}}) = \\arg\\max_{x \\in \\mathcal{X}} \\left( \\bar{\\mu}_x^n + \\theta^{\\text{UCB}} \\sqrt{\\frac{\\log n}{N_x^n}} \\right) \\tag{4.6}\n\\]\nWhere:\n\\(N^n_x\\) is the number of times we have tried drug \\(x\\)\n\\(n\\) is the total number of experiments\nUCB bonus (\\(\\sqrt{\\log n / N_x^n}\\)): Driven by concentration bounds; decays as \\(\\sim 1/\\sqrt{N_x^n}\\) (standard error rate) while \\(\\log n\\) prevents abandoning untested drugs, yielding \\(O(\\log T)\\) cumulative regret."
+  },
+  {
+    "objectID": "slides/04.html#designing-policies-1",
+    "href": "slides/04.html#designing-policies-1",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Designing policies",
+    "text": "Designing policies\nCost Function Approximation (CFA) policies\n\nInterval Estimation (IE) (posterior uncertainty exploration)\n\n\\[\nX^{\\text{IE}}(S^n \\mid \\theta^{\\text{IE}}) = \\arg\\max_{x \\in \\mathcal{X}} \\left( \\bar{\\mu}_x^n + \\theta^{\\text{IE}} \\bar{\\sigma}_x^n \\right) \\tag{4.7}\n\\]\nWhere:\nIE bonus (\\(\\bar{\\sigma}_x^n\\)): Uses posterior belief dispersion (\\(\\bar{\\sigma}_x^n = 1/\\sqrt{\\beta_x^n}\\)) directly from the Bayesian update."
+  },
+  {
+    "objectID": "slides/04.html#designing-policies-2",
+    "href": "slides/04.html#designing-policies-2",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Designing policies",
+    "text": "Designing policies\nWhen does UCB vs. IE perform better?\n\nWhen UCB (\\(X^{\\text{UCB}}\\)) has an edge:\n\nPriors/precisions are fairly symmetric across drugs and exploration is mainly driven by visit counts (\\(N_x^n\\)) and horizon progress (\\(\\log n\\)).\nYou want a simple count-based bonus tied to standard concentration/regret bounds without relying heavily on posterior variance estimates.\n\nWhen IE (\\(X^{\\text{IE}}\\)) has an edge:\n\nDrugs have heterogeneous prior uncertainties or observation precisions (\\(\\beta_x^n\\), \\(\\widehat\\beta_x^W\\)), so posterior dispersion (\\(\\bar{\\sigma}_x^n\\)) captures genuine belief uncertainty better than counts alone.\nBayesian updating quickly sharpens \\(\\bar{\\sigma}_x^n\\) for well-measured drugs while keeping wider intervals on noisier or less-informed ones.\n\nIn practice (CFA): Both depend on tuning \\(\\theta^{\\text{UCB}}\\) or \\(\\theta^{\\text{IE}}\\) via simulation under the actual objective and budget."
+  },
+  {
+    "objectID": "slides/04.html#evaluating-policies",
+    "href": "slides/04.html#evaluating-policies",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Evaluating policies",
+    "text": "Evaluating policies\nSimulating policies across sample paths (\\(\\omega\\)) given \\(S^0\\)\n\nFix an initial belief state \\(S^0\\) representing the target patient profile/type.\nSimulate \\(M\\) sample paths \\(\\omega^1, \\dots, \\omega^M\\) of patient responses and noise, where \\(M\\) is the total number of simulated sample paths (Monte Carlo trials).\nTrack state transitions (\\(S^n \\to S^{n+1}\\))\nTrack medication choices (\\(x^n\\))\nTrack observed A1c reductions (\\(W_{x^n}^{n+1}\\)) across the horizon \\(N\\).\n\n\\[\n\\widehat{F}^\\pi(\\theta \\mid S^0) = \\frac{1}{M} \\sum_{m=1}^{M} \\sum_{n=0}^{N-1} W_{x^{n,m}}^{n+1,m}(\\theta, S^0)\n\\]"
+  },
+  {
+    "objectID": "slides/04.html#evaluating-policies-1",
+    "href": "slides/04.html#evaluating-policies-1",
+    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "section": "Evaluating policies",
+    "text": "Evaluating policies\nTuning \\(\\theta\\) and comparing candidate policies\n\nParameter tuning (CFA): Search over \\(\\theta^{\\text{UCB}}\\) or \\(\\theta^{\\text{IE}}\\) in simulation for a given \\(S^0\\) to maximize expected cumulative A1c reduction (avoiding overly aggressive or overly timid exploration).\nPolicy comparison: Compare tuned \\(X^{\\text{UCB}}\\), tuned \\(X^{\\text{IE}}\\), and simpler baselines (such as pure exploitation or fixed schedules) on the same simulated sample paths to reduce variance in comparisons.\nPractical check: Inspect how optimal \\(\\theta\\) and cumulative gains shift across different initial states \\(S^0\\) (patient profiles), alongside experiment budget and tolerability."
+  },
+  {
+    "objectID": "02.html",
+    "href": "02.html",
+    "title": "2. An asset selling problem",
     "section": "",
-    "text": "Modeling sequential decision problems\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
+    "text": "An asset selling problem\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
     "crumbs": [
-      "1. Modeling sequential decision problems"
+      "2. An asset selling problem"
     ]
   },
   {
-    "objectID": "03.html",
-    "href": "03.html",
-    "title": "3. Adaptive market planning",
+    "objectID": "04.html",
+    "href": "04.html",
+    "title": "4. Learning the best diabetes medication",
     "section": "",
-    "text": "Adaptive market planning\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
+    "text": "Learning the best diabetes medication\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items",
     "crumbs": [
-      "3. Adaptive market planning"
+      "4. Learning the best diabetes medication"
     ]
   }
 ]
