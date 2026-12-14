@@ -6,6 +6,7 @@
 
 # Ignore things generated during render.
 *.html
+*.pdf
 *.rmarkdown
 /.quarto/
 /_site/
