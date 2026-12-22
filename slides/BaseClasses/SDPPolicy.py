@@ -69,7 +69,7 @@ class SDPPolicy(ABC):
             }
             if state_t_plus_1 is not None:
                 results_dict.update(state_t_plus_1._asdict())
-                results_dict["medication"] = decision_t.medication
+                results_dict.update(decision_t._asdict())
             result_list.append(results_dict)
 
         # Logging
