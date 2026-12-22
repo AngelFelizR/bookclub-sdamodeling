@@ -1,3 +1,11 @@
+---
+title: "Learning the best diabetes medication"
+format:
+  revealjs:
+    html-math-method: katex
+    auto-stretch: false
+---
+
 # Learning the best diabetes medication
 
 ## Objetive
@@ -276,3 +284,604 @@ $$
 - **Parameter tuning (CFA):** Search over $\theta^{\text{UCB}}$ or $\theta^{\text{IE}}$ in simulation for a given $S^0$ to maximize expected cumulative A1c reduction (avoiding overly aggressive or overly timid exploration).
 - **Policy comparison:** Compare tuned $X^{\text{UCB}}$, tuned $X^{\text{IE}}$, and simpler baselines (such as pure exploitation or fixed schedules) on the **same simulated sample paths** to reduce variance in comparisons.
 - **Practical check:** Inspect how optimal $\theta$ and cumulative gains **shift across different initial states $S^0$** (patient profiles), alongside experiment budget and tolerability.
+
+
+# Practicing the problem
+
+The next slides build the experiment one piece at a time. The code is shown for
+explanation and is executed together in the final comparison slide.
+
+## Robust comparison of the policies
+
+- **25 models per policy and $\theta$:** five rotations of $[0.1, 0.2, 0.3, 0.4, 0.5]$ across the medications, each replicated five times with a different seed.
+- **Three iterations per model**, reusing the same seeds across policies and $\theta$ for a fair comparison.
+- **Three $\theta$ values per policy** and a horizon of at most 500 steps to keep the grid tractable; raise these for a final run.
+- TS $\theta$ scales the posterior standard deviation (`TsPolicy`), so its grid differs from UCB and IE.
+
+## Experimental configuration
+
+```{python}
+#| eval: false
+import polars as pl
+from plotnine import (
+    aes,
+    element_blank,
+    element_rect,
+    element_text,
+    facet_wrap,
+    geom_line,
+    geom_point,
+    geom_text,
+    ggplot,
+    labs,
+    scale_y_continuous,
+    theme,
+    theme_minimal,
+)
+
+from DiabetesMedication.DiabetesMedicationModel import DiabetesMedicationModel
+from DiabetesMedication.DiabetesMedicationPolicy import (
+    IePolicy,
+    TsPolicy,
+    UcbPolicy,
+)
+
+N_ITERATIONS = 3
+REPLICATES_PER_ROTATION = 5
+BASE_SEED = 20_000
+MAX_T = 500
+
+initial_means = {
+    "Metformin": 0.32,
+    "Sensitizers": 0.28,
+    "Secretagogues": 0.30,
+    "Alpha-glucosidase": 0.26,
+    "Peptide": 0.21,
+}
+real_precision = {
+    "Metformin": 0.12 ** -2,
+    "Sensitizers": 0.09 ** -2,
+    "Secretagogues": 0.17 ** -2,
+    "Alpha-glucosidase": 0.15 ** -2,
+    "Peptide": 0.11 ** -2,
+}
+medications = list(initial_means)
+possible_means = [0.1, 0.2, 0.3, 0.4, 0.5]
+BEST_MEAN = max(possible_means)
+
+policy_grid = {
+    "UCB": (UcbPolicy, [0.25, 0.5, 1.0]),
+    "IE": (IePolicy, [1.0, 2.0, 4.0]),
+    "TS": (TsPolicy, [0.5, 1.0, 2.0]),
+}
+
+
+def build_model(true_means, seed):
+    return DiabetesMedicationModel(
+        state_names=["mean", "precision"],
+        S0={
+            "mean": dict(initial_means),
+            "precision": dict(real_precision),
+        },
+        S_real={
+            "mean": dict(true_means),
+            "precision": dict(real_precision),
+        },
+        assumed_precision={drug: 0.06 ** -2 for drug in medications},
+        T=MAX_T,
+        seed=seed,
+    )
+```
+
+## Generate the 25 model scenarios
+
+```{python}
+#| eval: false
+scenarios = []
+for rotation in range(len(possible_means)):
+    rotated_means = possible_means[rotation:] + possible_means[:rotation]
+    true_means = dict(zip(medications, rotated_means))
+
+    for replicate in range(REPLICATES_PER_ROTATION):
+        model_id = rotation * REPLICATES_PER_ROTATION + replicate
+        scenarios.append({
+            "model_id": model_id,
+            "rotation": rotation,
+            "replicate": replicate,
+            "true_means": true_means,
+        })
+```
+
+## Run the simulations
+
+```{python}
+#| eval: false
+run_rows = []
+for scenario in scenarios:
+    true_means = scenario["true_means"]
+    best_medication = max(true_means, key=true_means.get)
+
+    for policy_name, (policy_class, theta_values) in policy_grid.items():
+        for theta in theta_values:
+            for iteration in range(N_ITERATIONS):
+                run_seed = (
+                    BASE_SEED
+                    + scenario["model_id"] * N_ITERATIONS
+                    + iteration
+                )
+                iteration_model = build_model(true_means, seed=run_seed)
+
+                policy_kwargs = {
+                    "model": iteration_model,
+                    "theta": theta,
+                }
+                if policy_name == "TS":
+                    policy_kwargs["seed"] = run_seed
+
+                iteration_policy = policy_class(**policy_kwargs)
+                performance = iteration_policy.run_policy(n_iterations=1)
+                iteration_results = iteration_policy.results
+                terminal = iteration_results.filter(
+                    pl.col("is_terminal")
+                ).row(0, named=True)
+                decisions = iteration_results.filter(
+                    ~pl.col("is_terminal")
+                )
+
+                estimated_best = max(
+                    terminal["mean"],
+                    key=terminal["mean"].get,
+                )
+                best_choice_rate = decisions.select(
+                    (pl.col("medication") == best_medication)
+                    .mean()
+                    .alias("best_choice_rate")
+                ).item()
+
+                run_rows.append({
+                    "model_id": scenario["model_id"],
+                    "rotation": scenario["rotation"],
+                    "replicate": scenario["replicate"],
+                    "iteration": iteration,
+                    "policy": policy_name,
+                    "theta": theta,
+                    "performance": performance,
+                    "n_steps": terminal["t"],
+                    "reward_per_step": performance / terminal["t"],
+                    "selected_best": terminal["medication"] == best_medication,
+                    "identified_best": estimated_best == best_medication,
+                    "best_choice_rate": best_choice_rate,
+                })
+```
+
+## Aggregate performance and identification metrics
+
+```{python}
+#| eval: false
+simulation_results = pl.DataFrame(run_rows)
+
+# First average the iterations within each of the 25 models.
+model_results = simulation_results.group_by(
+    ["model_id", "rotation", "replicate", "policy", "theta"]
+).agg([
+    pl.col("reward_per_step").mean().alias("performance_per_step"),
+    pl.col("n_steps").mean(),
+    pl.col("identified_best").mean(),
+    pl.col("selected_best").mean(),
+    pl.col("best_choice_rate").mean(),
+])
+
+performance_by_theta = model_results.group_by(["policy", "theta"]).agg([
+    pl.col("performance_per_step").mean().alias("mean_performance"),
+    pl.col("performance_per_step").std().alias("sd_performance"),
+    pl.col("performance_per_step").min().alias("min_performance"),
+    (100 * pl.col("identified_best").mean()).alias("best_identification_pct"),
+    pl.col("selected_best").mean().alias("correct_medicine_prop"),
+    (100 * pl.col("best_choice_rate").mean()).alias("best_choice_pct"),
+    pl.col("n_steps").mean().alias("avg_iterations"),
+])
+performance_by_theta = performance_by_theta.with_columns(
+    (pl.lit(BEST_MEAN) - pl.col("mean_performance")).alias("regret_per_step")
+)
+
+best_theta = performance_by_theta.filter(
+    pl.col("mean_performance")
+    == pl.col("mean_performance").max().over("policy")
+).select(["policy", "theta"])
+
+policy_summary = (
+    performance_by_theta
+    .join(best_theta, on=["policy", "theta"])
+    .with_columns(
+        (pl.col("sd_performance") / pl.col("mean_performance"))
+        .alias("cv_performance")
+    )
+    .sort("mean_performance", descending=True)
+)
+
+comparison_table = (
+    policy_summary
+    .select([
+        "policy",
+        "theta",
+        pl.col("avg_iterations").alias("steps"),
+        pl.col("mean_performance").alias("performance"),
+        pl.col("correct_medicine_prop"),
+    ])
+    .with_columns(pl.col(pl.Float64).round(3))
+)
+
+comparison_table
+
+comparison_plot = (
+    ggplot(
+        performance_by_theta.to_pandas(),
+        aes(
+            x="theta",
+            y="regret_per_step",
+            color="policy",
+            group="policy",
+        ),
+    )
+    + geom_line()
+    + geom_point(size=2)
+    + facet_wrap("~policy", scales="free_x")
+    + theme_minimal()
+    + labs(
+        x="Theta",
+        y="Average regret per step (0.5 - reward/step)",
+        color="Policy",
+    )
+)
+
+behavior_long = (
+    performance_by_theta
+    .unpivot(
+        on=["avg_iterations", "best_identification_pct", "best_choice_pct"],
+        index=["policy", "theta"],
+        variable_name="metric",
+        value_name="value",
+    )
+    .with_columns(
+        pl.col("theta").cast(pl.Utf8),
+        pl.when(pl.col("metric") == "avg_iterations")
+        .then(pl.col("value").round(0).cast(pl.Int64).cast(pl.Utf8))
+        .otherwise(pl.col("value").round(1).cast(pl.Utf8))
+        .alias("label"),
+        (
+            pl.col("value")
+            + 0.08
+            * (
+                pl.col("value").max().over(["metric", "policy"])
+                - pl.col("value").min().over(["metric", "policy"])
+            )
+        ).alias("label_y"),
+    )
+)
+
+behavior_plot = (
+    ggplot(
+        behavior_long.to_pandas(),
+        aes(x="theta", y="value", color="policy", group="policy"),
+    )
+    + geom_line()
+    + geom_point(size=2)
+    + geom_text(aes(y="label_y", label="label"), va="bottom", size=9, color="white", show_legend=False)
+    + expand_limits(y=0)
+    + facet_wrap(["metric", "policy"], ncol=3, scales="free")
+    + scale_y_continuous(expand=(0, 0, 0.35, 0))
+    + theme_minimal()
+    + theme(
+        plot_background=element_rect(fill="#191919", color="#191919"),
+        legend_position="bottom",
+        figure_size=(10, 7),
+        panel_background=element_rect(fill="#191919"),
+        panel_grid_major=element_blank(),
+        panel_grid_minor=element_blank(),
+        axis_text_y=element_blank(),
+        axis_ticks_y=element_blank(),
+        axis_title_y=element_blank(),
+        axis_text_x=element_text(color="white"),
+        axis_title_x=element_text(color="white"),
+        strip_background=element_rect(fill="#191919"),
+        strip_text=element_text(color="white"),
+        legend_text=element_text(color="white"),
+        legend_title=element_text(color="white"),
+        legend_key=element_rect(fill="#191919"),
+        text=element_text(color="white"),
+    )
+    + labs(x="Theta", y=None, color="Policy")
+)
+```
+
+## Policy comparison
+
+The table reports the best $\theta$ for each policy. The $\theta$ sensitivity
+plot shows the average regret per step ($0.5$ minus reward per step) using
+independent horizontal axes because $\theta$ has a different scale in each
+policy. Because reward per step is divided by the episode length, which grows
+with exploration, it compresses the effect of $\theta$; the behavior plot shows
+the metrics that actually move: steps, identification and best-choice rate.
+
+```{python}
+#| eval: true
+#| echo: false
+import os
+import sys
+from pathlib import Path
+
+import polars as pl
+from plotnine import (
+    aes,
+    element_blank,
+    element_rect,
+    element_text,
+    expand_limits,
+    facet_wrap,
+    geom_line,
+    geom_point,
+    geom_text,
+    ggplot,
+    labs,
+    scale_y_continuous,
+    theme,
+    theme_minimal,
+)
+
+# Resolve the slides directory when rendering interactively or with Quarto.
+doc_dir = os.environ.get("QUARTO_DOCUMENT_PATH")
+if doc_dir is None:
+    doc_dir = Path.cwd()
+    if (doc_dir / "slides").is_dir():
+        doc_dir = doc_dir / "slides"
+else:
+    doc_dir = Path(doc_dir)
+    if doc_dir.is_file():
+        doc_dir = doc_dir.parent
+sys.path.insert(0, str(doc_dir))
+
+from DiabetesMedication.DiabetesMedicationModel import DiabetesMedicationModel
+from DiabetesMedication.DiabetesMedicationPolicy import (
+    IePolicy,
+    TsPolicy,
+    UcbPolicy,
+)
+
+N_ITERATIONS = 3
+REPLICATES_PER_ROTATION = 5
+BASE_SEED = 20_000
+MAX_T = 500
+
+initial_means = {
+    "Metformin": 0.32,
+    "Sensitizers": 0.28,
+    "Secretagogues": 0.30,
+    "Alpha-glucosidase": 0.26,
+    "Peptide": 0.21,
+}
+real_precision = {
+    "Metformin": 0.12 ** -2,
+    "Sensitizers": 0.09 ** -2,
+    "Secretagogues": 0.17 ** -2,
+    "Alpha-glucosidase": 0.15 ** -2,
+    "Peptide": 0.11 ** -2,
+}
+medications = list(initial_means)
+possible_means = [0.1, 0.2, 0.3, 0.4, 0.5]
+BEST_MEAN = max(possible_means)
+policy_grid = {
+    "UCB": (UcbPolicy, [0.25, 0.5, 1.0]),
+    "IE": (IePolicy, [1.0, 2.0, 4.0]),
+    "TS": (TsPolicy, [0.5, 1.0, 2.0]),
+}
+
+
+def build_model(true_means, seed):
+    return DiabetesMedicationModel(
+        state_names=["mean", "precision"],
+        S0={
+            "mean": dict(initial_means),
+            "precision": dict(real_precision),
+        },
+        S_real={
+            "mean": dict(true_means),
+            "precision": dict(real_precision),
+        },
+        assumed_precision={drug: 0.06 ** -2 for drug in medications},
+        T=MAX_T,
+        seed=seed,
+    )
+
+
+scenarios = []
+for rotation in range(len(possible_means)):
+    rotated_means = possible_means[rotation:] + possible_means[:rotation]
+    true_means = dict(zip(medications, rotated_means))
+    for replicate in range(REPLICATES_PER_ROTATION):
+        scenarios.append({
+            "model_id": rotation * REPLICATES_PER_ROTATION + replicate,
+            "rotation": rotation,
+            "replicate": replicate,
+            "true_means": true_means,
+        })
+
+run_rows = []
+for scenario in scenarios:
+    true_means = scenario["true_means"]
+    best_medication = max(true_means, key=true_means.get)
+    for policy_name, (policy_class, theta_values) in policy_grid.items():
+        for theta in theta_values:
+            for iteration in range(N_ITERATIONS):
+                run_seed = (
+                    BASE_SEED
+                    + scenario["model_id"] * N_ITERATIONS
+                    + iteration
+                )
+                iteration_model = build_model(true_means, seed=run_seed)
+                policy_kwargs = {"model": iteration_model, "theta": theta}
+                if policy_name == "TS":
+                    policy_kwargs["seed"] = run_seed
+
+                iteration_policy = policy_class(**policy_kwargs)
+                performance = iteration_policy.run_policy(n_iterations=1)
+                iteration_results = iteration_policy.results
+                terminal = iteration_results.filter(
+                    pl.col("is_terminal")
+                ).row(0, named=True)
+                decisions = iteration_results.filter(~pl.col("is_terminal"))
+                estimated_best = max(
+                    terminal["mean"],
+                    key=terminal["mean"].get,
+                )
+                best_choice_rate = decisions.select(
+                    (pl.col("medication") == best_medication)
+                    .mean()
+                    .alias("best_choice_rate")
+                ).item()
+
+                run_rows.append({
+                    "model_id": scenario["model_id"],
+                    "rotation": scenario["rotation"],
+                    "replicate": scenario["replicate"],
+                    "policy": policy_name,
+                    "theta": theta,
+                    "performance": performance,
+                    "n_steps": terminal["t"],
+                    "reward_per_step": performance / terminal["t"],
+                    "selected_best": terminal["medication"] == best_medication,
+                    "identified_best": estimated_best == best_medication,
+                    "best_choice_rate": best_choice_rate,
+                })
+
+simulation_results = pl.DataFrame(run_rows)
+model_results = simulation_results.group_by(
+    ["model_id", "rotation", "replicate", "policy", "theta"]
+).agg([
+    pl.col("reward_per_step").mean().alias("performance_per_step"),
+    pl.col("n_steps").mean(),
+    pl.col("identified_best").mean(),
+    pl.col("selected_best").mean(),
+    pl.col("best_choice_rate").mean(),
+])
+performance_by_theta = model_results.group_by(["policy", "theta"]).agg([
+    pl.col("performance_per_step").mean().alias("mean_performance"),
+    pl.col("performance_per_step").std().alias("sd_performance"),
+    pl.col("performance_per_step").min().alias("min_performance"),
+    (100 * pl.col("identified_best").mean()).alias("best_identification_pct"),
+    pl.col("selected_best").mean().alias("correct_medicine_prop"),
+    (100 * pl.col("best_choice_rate").mean()).alias("best_choice_pct"),
+    pl.col("n_steps").mean().alias("avg_iterations"),
+])
+performance_by_theta = performance_by_theta.with_columns(
+    (pl.lit(BEST_MEAN) - pl.col("mean_performance")).alias("regret_per_step")
+)
+best_theta = performance_by_theta.filter(
+    pl.col("mean_performance")
+    == pl.col("mean_performance").max().over("policy")
+).select(["policy", "theta"])
+policy_summary = (
+    performance_by_theta
+    .join(best_theta, on=["policy", "theta"])
+    .with_columns(
+        (pl.col("sd_performance") / pl.col("mean_performance"))
+        .alias("cv_performance")
+    )
+    .sort("mean_performance", descending=True)
+)
+comparison_table = (
+    policy_summary
+    .select([
+        "policy",
+        "theta",
+        pl.col("avg_iterations").alias("steps"),
+        pl.col("mean_performance").alias("performance"),
+        pl.col("correct_medicine_prop"),
+    ])
+    .with_columns(pl.col(pl.Float64).round(3))
+)
+
+comparison_table
+
+
+behavior_long = (
+    performance_by_theta
+    .unpivot(
+        on=["avg_iterations", "best_identification_pct", "best_choice_pct"],
+        index=["policy", "theta"],
+        variable_name="metric",
+        value_name="value",
+    )
+    .with_columns(
+        pl.col("theta").cast(pl.Utf8),
+        pl.when(pl.col("metric") == "avg_iterations")
+        .then(pl.col("value").round(0).cast(pl.Int64).cast(pl.Utf8))
+        .otherwise(pl.col("value").round(1).cast(pl.Utf8))
+        .alias("label"),
+        (
+            pl.col("value")
+            + 0.08
+            * (
+                pl.col("value").max().over(["metric", "policy"])
+                - pl.col("value").min().over(["metric", "policy"])
+            )
+        ).alias("label_y"),
+    )
+)
+
+behavior_plot = (
+    ggplot(
+        behavior_long.to_pandas(),
+        aes(x="theta", y="value", color="policy", group="policy"),
+    )
+    + geom_line()
+    + geom_point(size=2)
+    + geom_text(aes(y="label_y", label="label"), va="bottom", size=9, color="white", show_legend=False)
+    + expand_limits(y=0)
+    + facet_wrap(["metric", "policy"], ncol=3, scales="free")
+    + scale_y_continuous(expand=(0, 0, 0.35, 0))
+    + theme_minimal()
+    + theme(
+        plot_background=element_rect(fill="#191919", color="#191919"),
+        legend_position="bottom",
+        figure_size=(10, 7),
+        panel_background=element_rect(fill="#191919"),
+        panel_grid_major=element_blank(),
+        panel_grid_minor=element_blank(),
+        axis_text_y=element_blank(),
+        axis_ticks_y=element_blank(),
+        axis_title_y=element_blank(),
+        axis_text_x=element_text(color="white"),
+        axis_title_x=element_text(color="white"),
+        strip_background=element_rect(fill="#191919"),
+        strip_text=element_text(color="white"),
+        legend_text=element_text(color="white"),
+        legend_title=element_text(color="white"),
+        legend_key=element_rect(fill="#191919"),
+        text=element_text(color="white"),
+    )
+    + labs(x="Theta", y=None, color="Policy")
+)
+```
+
+## Policy performance
+
+```{python}
+#| echo: false
+comparison_table
+```
+
+## Theta sensitivity: behavior
+
+```{python}
+#| echo: false
+behavior_plot
+```
+
+## Policy comparison
+
+**Decision: use IE with $\theta=4.0$.**
+
+- It picks the true best medication in **0.987 of the 25 models** (98.7% identification), the highest reliability of the three.
+- It needs the **fewest steps (~22)**, i.e., fewer weeks of trials per patient, at a per-step reward only ~2% below the best (0.430 vs 0.438 for TS).
+- TS ($\theta=2.0$) maximizes reward per step, but it ends on the wrong drug 6.7% of the time; UCB ($\theta=0.25$) matches IE's reward but takes ~2× the steps (42).
+- We accept that small efficiency loss in exchange for the most reliable and shortest treatment search.

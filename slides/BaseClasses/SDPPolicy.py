@@ -1,6 +1,6 @@
 from copy import copy
 from abc import ABC, abstractmethod
-import pandas as pd
+import polars as pl
 from . import SDPModel
 
 
@@ -8,8 +8,8 @@ class SDPPolicy(ABC):
     def __init__(self, model: SDPModel, policy_name: str = ""):
         self.model = model
         self.policy_name = policy_name
-        self.results = pd.DataFrame()
-        self.performance = pd.NA
+        self.results = pl.DataFrame()
+        self.performance = None
 
     @abstractmethod
     def get_decision(self, state, t, T):
@@ -49,31 +49,52 @@ class SDPPolicy(ABC):
                 decision_t = model_copy.build_decision(self.get_decision(state_t, model_copy.t, model_copy.T))
 
                 # Logging
-                results_dict = {"N": i, "t": model_copy.t, "C_t sum": model_copy.objective}
+                results_dict = {
+                    "N": i,
+                    "t": model_copy.t,
+                    "C_t sum": model_copy.objective,
+                    "is_terminal": False,
+                }
                 results_dict.update(state_t._asdict())
                 results_dict.update(decision_t._asdict())
                 result_list.append(results_dict)
 
                 state_t_plus_1 = model_copy.step(decision_t)
 
-            results_dict = {"N": i, "t": model_copy.t, "C_t sum": model_copy.objective}
+            results_dict = {
+                "N": i,
+                "t": model_copy.t,
+                "C_t sum": model_copy.objective,
+                "is_terminal": True,
+            }
             if state_t_plus_1 is not None:
                 results_dict.update(state_t_plus_1._asdict())
+                results_dict["medication"] = decision_t.medication
             result_list.append(results_dict)
 
         # Logging
-        self.results = pd.DataFrame.from_dict(result_list)
+        self.results = pl.DataFrame(result_list)
+
         # t_end per iteration
-        self.results["t_end"] = self.results.groupby("N")["t"].transform("max")
+        self.results = self.results.with_columns(
+            pl.col("t").max().over("N").alias("t_end")
+        )
 
         # performance of one iteration is the cumulative objective at t_end
-        self.performance = self.results.loc[self.results["t"] == self.results["t_end"], ["N", "C_t sum"]]
-        self.performance = self.performance.set_index("N")
+        self.performance = (
+            self.results
+            .filter(pl.col("t") == pl.col("t_end"))
+            .select(["N", "C_t sum"])
+            .sort("N")
+        )
 
         # For reporting, convert cumulative objective to contribution per time
-        self.results["C_t"] = self.results.groupby("N")["C_t sum"].diff().shift(-1)
+        self.results = self.results.with_columns(
+            pl.col("C_t sum").diff().shift(-1).over("N").alias("C_t")
+        )
 
-        if self.results["C_t sum"].isna().sum() > 0:
-            print(f"Warning! For {self.results['C_t sum'].isna().sum()} iterations the performance was NaN.")
+        n_nulls = self.results["C_t sum"].is_null().sum()
+        if n_nulls > 0:
+            print(f"Warning! For {n_nulls} rows the performance was null.")
 
-        return self.performance.mean().iloc[0]
+        return self.performance["C_t sum"].mean()
