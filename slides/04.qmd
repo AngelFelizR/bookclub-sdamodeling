@@ -484,6 +484,17 @@ print(f"UCB max identification change across precision beliefs: {ucb_delta:.2f} 
 make_sensitivity_plot(sensitivity_summary, list(PRECISION_CONFIGS))
 ```
 
+## Why the $\beta^W$ prior moves UCB and IE but not TS
+
+- **IE** (4.7): $\bar{\sigma}_x^n = 1/\sqrt{\beta_x^n}$, and $\beta_x^{n+1} = \beta_x^n + \widehat\beta_x^W$.
+  Scaling $\beta^W$ rescales the bonus directly → the tuned $\theta^{\text{IE}}$ is miscalibrated.
+
+- **UCB** (4.6): bonus is count-based, but $\bar{\mu}_x^n$ moves with $\beta^W$.
+  A fixed exploration pressure against shifting means → the argmax changes.
+
+- **TS** (4.8): self-regulating. Higher $\beta^W$ → tighter $\bar{\sigma}_x^n$ → more concentrated
+  samples → less exploration automatically. The mechanism absorbs the prior change without re-tuning $\theta$.
+
 ## Policy performance
 
 - Best $\theta$ per policy: highest share of profiles settling on the correct medicine, then fewest steps (ties broken by performance).
@@ -558,3 +569,12 @@ Markdown(
     f"vs {best['mean_performance']:.3f}."
 )
 ```
+
+## Which policy for the real world?
+
+- **TS** wins on reliability but tolerates a wrong $\beta^W$: the prior washes out over time.
+- **IE** finds the optimal medication in fewer steps, **but** its bonus $\bar{\sigma}_x^n$ is only
+  correct when $\beta^W$ reflects the patient's actual observation noise.
+- **In practice:** estimate $\beta^W$ per patient (e.g., from a run-in period) before deploying IE;
+  otherwise fall back to TS, which degrades gracefully.
+- **Takeaway:** robustness (TS) vs efficiency (IE) is a prior-estimation problem, not an algorithmic one.
