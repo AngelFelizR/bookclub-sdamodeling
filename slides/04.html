@@ -6,10 +6,10 @@
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.11.9">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-76fa0636f8f0471db87466b1bb44c0ae.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
 
-  <title>Sequential Decision Analytics and Modeling (2e) Book Club – quarto-input52a1affd5b55b80e</title>
+  <title>Sequential Decision Analytics and Modeling (2e) Book Club – Learning the best diabetes medication</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,8 +33,90 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #f8f8f2;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #f8f8f2; } /* Normal */
+    code span.al { color: #f07178; } /* Alert */
+    code span.an { color: #d4d0ab; } /* Annotation */
+    code span.at { color: #00e0e0; } /* Attribute */
+    code span.bn { color: #d4d0ab; } /* BaseN */
+    code span.bu { color: #abe338; } /* BuiltIn */
+    code span.cf { color: #ffa07a; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #abe338; } /* Char */
+    code span.cn { color: #ffd700; } /* Constant */
+    code span.co { color: #f8f8f2; font-style: italic; } /* Comment */
+    code span.cv { color: #ffd700; } /* CommentVar */
+    code span.do { color: #f8f8f2; } /* Documentation */
+    code span.dt { color: #ffa07a; } /* DataType */
+    code span.dv { color: #d4d0ab; } /* DecVal */
+    code span.er { color: #f07178; text-decoration: underline; } /* Error */
+    code span.ex { color: #00e0e0; font-weight: bold; } /* Extension */
+    code span.fl { color: #d4d0ab; } /* Float */
+    code span.fu { color: #ffa07a; } /* Function */
+    code span.im { color: #abe338; } /* Import */
+    code span.in { color: #d4d0ab; } /* Information */
+    code span.kw { color: #ffa07a; font-weight: bold; } /* Keyword */
+    code span.op { color: #ffa07a; } /* Operator */
+    code span.ot { color: #00e0e0; } /* Other */
+    code span.pp { color: #dcc6e0; } /* Preprocessor */
+    code span.re { color: #00e0e0; background-color: #f8f8f2; } /* RegionMarker */
+    code span.sc { color: #abe338; } /* SpecialChar */
+    code span.ss { color: #abe338; } /* SpecialString */
+    code span.st { color: #abe338; } /* String */
+    code span.va { color: #00e0e0; } /* Variable */
+    code span.vs { color: #abe338; } /* VerbatimString */
+    code span.wa { color: #dcc6e0; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-6fe26c85694a77611e9cbbf24c7ce9e0.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-540316814a0b0c1d922962fd3a2999d9.css">
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
   <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -131,19 +213,22 @@
   <div class="reveal">
     <div class="slides">
 
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Learning the best diabetes medication</h1>
 
-<section>
-<section id="learning-the-best-diabetes-medication" class="title-slide slide level1 center">
-<h1>Learning the best diabetes medication</h1>
+<div class="quarto-title-authors">
+</div>
 
 </section>
-<section id="objetive" class="slide level2">
-<h2>Objetive</h2>
-<p>To learn the best of a <strong>set of diabetes medications</strong> for a particular patient to maximize the <strong>reduction in blood sugar</strong>.</p>
-<p>We want to use what we learn from one patient for other patients with similar attributes.</p>
+<section id="objective" class="slide level2">
+<h2>Objective</h2>
+<ul>
+<li>Learn the best <strong>diabetes medication</strong> for a patient to maximize <strong>blood-sugar reduction</strong>.</li>
+<li>Transfer what we learn to patients with similar attributes.</li>
+</ul>
 </section>
-<section id="narrative" class="slide level2">
-<h2>Narrative</h2>
+<section id="the-decision-process" class="slide level2">
+<h2>The decision process</h2>
 <p><strong>Process</strong></p>
 <ol type="1">
 <li>Try a medication</li>
@@ -152,68 +237,51 @@
 <li>Decide what to try next</li>
 </ol>
 </section>
-<section id="narrative-1" class="slide level2">
-<h2>Narrative</h2>
+<section id="what-we-believe" class="slide level2">
+<h2>What we believe</h2>
 <ul>
 <li>What we observe from one medication does not tell us anything about the performance of other medications (<strong>independent beliefs</strong>)</li>
 <li>The <strong>dosage</strong> is determined by the <em>type</em> of medication and the <em>weight</em> of the patient.</li>
 <li>Successive time periods are linked by <strong>what we believe</strong> about unknown parameters</li>
 </ul>
 </section>
-<section id="narrative-2" class="slide level2">
-<h2>Narrative</h2>
+<section id="patient-attributes" class="slide level2">
+<h2>Patient attributes</h2>
 <ul>
-<li>The attributes of a patient introduced as state variables (<em>contextual bandit problem</em>)</li>
-<li>Experimenting with different drugs is a slow process (several <em>weeks</em> before it is possible to <em>assess the effect</em> a drug)</li>
-<li>The characteristics of the patient do not change our belief about the performance of each drug for an individual patient</li>
+<li>Patient attributes enter as state variables (<em>contextual bandit problem</em>).</li>
+<li>Experimenting with different drugs is slow (several <em>weeks</em> before the effect of a drug can be assessed).</li>
+<li>The attributes are context: they do not change our belief about each drug’s effect for that patient.</li>
 </ul>
 </section>
-<section id="narrative-assumed" class="slide level2">
-<h2>Narrative <em>(assumed)</em></h2>
-<p>A natural starting point is to measure A1c before treatment and then observe it during follow-up.</p>
-<p><span class="math display">\[
-\widehat A_0=\frac{A_{0,1}+A_{0,2}+A_{0,3}}{3}.
-\]</span></p>
-<p>We then define the observed reduction as</p>
-<p><span class="math display">\[
+<section id="measuring-a1c-assumed" class="slide level2">
+<h2>Measuring A1c <em>(assumed)</em></h2>
+<ul>
+<li>Baseline A1c: average of three readings before treatment.</li>
+<li>Observed reduction: baseline minus current A1c.</li>
+<li>Example: 7.40% → 7.10% is <strong>0.30 points</strong>, not 0.30%.</li>
+</ul>
+<p><span class="math display">
+\widehat A_0=\frac{A_{0,1}+A_{0,2}+A_{0,3}}{3},
+\qquad
 Y_t=\widehat A_0-A_t.
-\]</span></p>
-<p>For example, if the baseline is 7.40% and the later A1c is 7.10%, the observed reduction is <strong>0.30 percentage points</strong>, not a 0.30% relative reduction.</p>
+</span></p>
 </section>
-<section id="narrative-3" class="slide level2">
-<h2>Narrative</h2>
+<section id="drug-families-sensitizers" class="slide level2">
+<h2>Drug families: sensitizers</h2>
 <ul>
-<li>Drugs to evaluate:
+<li><strong><em>Sensitizers</em></strong>: raise insulin <strong>sensitivity</strong> (liver, muscle, fat).
 <ul>
-<li><strong><em>Sensitizers</em></strong>
-<ul>
-<li>Target liver, muscle, and fat cells to directly increase insulin <strong>sensitivity</strong></li>
-<li>May cause fluid retention (<em>bad if history of kidney failure</em>)</li>
-<li><strong><em>Metformin</em></strong> is the most common drug and works for <em>70% of patients</em>, so it’s the first choice to try.</li>
-</ul></li>
+<li>Fluid retention risk (<em>worse with kidney failure</em>).</li>
+<li><strong><em>Metformin</em></strong>: most common drug, works for <em>70% of patients</em> → try it first.</li>
 </ul></li>
 </ul>
 </section>
-<section id="narrative-4" class="slide level2">
-<h2>Narrative</h2>
+<section id="drug-families-others" class="slide level2">
+<h2>Drug families: others</h2>
 <ul>
-<li>Drugs to evaluate:
-<ul>
-<li><strong><em>Secretagogues</em></strong>
-<ul>
-<li>Increase insulin <strong>sensitivity</strong> by targeting the pancreas</li>
-<li>May cause hypoglycemia and weight gain</li>
-</ul></li>
-<li><strong><em>Alpha-glucosidase inhibitor</em></strong>
-<ul>
-<li><strong>Slow the rate</strong> of starch meta-bolism in the intestine</li>
-<li>May cause digestive problem</li>
-</ul></li>
-<li><strong><em>Peptide analogs</em></strong>
-<ul>
-<li>Mimic natural hormones in the body that stimulate insulin production.</li>
-</ul></li>
-</ul></li>
+<li><strong><em>Secretagogues</em></strong>: target the pancreas to raise insulin <strong>sensitivity</strong>; risk of hypoglycemia and weight gain.</li>
+<li><strong><em>Alpha-glucosidase inhibitor</em></strong>: <strong>slows</strong> intestinal starch breakdown; may cause digestive issues.</li>
+<li><strong><em>Peptide analogs</em></strong>: mimic hormones that stimulate insulin production.</li>
 </ul>
 </section>
 <section id="framing-the-problem" class="slide level2">
@@ -224,173 +292,1159 @@ Y_t=\widehat A_0-A_t.
 <li><strong>Uncertainties:</strong> Patient might not tolerate a medication.</li>
 </ul>
 </section>
-<section id="mathematical-model" class="slide level2">
-<h2>Mathematical model</h2>
-<p><strong>State variables <span class="math inline">\(S_t\)</span></strong></p>
-<p><span class="math display">\[
+<section id="state-variables-s0" class="slide level2">
+<h2>State variables <span class="math inline">S^0</span></h2>
+<p><span class="math display">
 S^0 = (\bar{\mu}^0_x, \bar{\sigma}^0_x)_{x \in \chi}
-\]</span></p>
+</span></p>
 <p>Where:</p>
-<p><span class="math inline">\(\bar{\mu}^0_x\)</span> is the mean reduction in the A1c for drug choice <span class="math inline">\(x\)</span> across the population</p>
-<p><span class="math inline">\(\bar{\sigma}^0_x\)</span> is the standard deviation in the reduction in A1c for drug <span class="math inline">\(x\)</span></p>
-<p><span class="math inline">\(\chi\)</span> represents the five drug choices <span class="math inline">\(\{x_1, x_2, x_3, x_4, x_5\}\)</span></p>
+<p><span class="math inline">\bar{\mu}^0_x</span> is the mean reduction in the A1c for drug choice <span class="math inline">x</span> across the population</p>
+<p><span class="math inline">\bar{\sigma}^0_x</span> is the standard deviation in the reduction in A1c for drug <span class="math inline">x</span></p>
+<p><span class="math inline">\chi</span> represents the five drug choices <span class="math inline">\{x_1, x_2, x_3, x_4, x_5\}</span></p>
 </section>
-<section id="mathematical-model-1" class="slide level2">
-<h2>Mathematical model</h2>
-<p><strong>State variables <span class="math inline">\(S_t\)</span></strong></p>
-<p><span class="math display">\[
-\beta_x^n=\frac{1}{\left( \sigma_{x}^n \right)^2 }.
-\]</span></p>
-<p><span class="math display">\[
-S^n = (\bar{\mu}^n_x, \beta_x^n)_{x \in \chi}
-\]</span></p>
+<section id="state-variables-sn" class="slide level2">
+<h2>State variables <span class="math inline">S^n</span></h2>
+<p><span class="math display">
+\beta_x^n=\frac{1}{\left( \sigma_{x}^n \right)^2 },
+\qquad
+S^n = (\bar{\mu}^n_x, \beta_x^n, n_x^n, \bar Y_x^n, M_{2,x}^n)_{x \in \chi}
+</span></p>
 <p>Where:</p>
-<p><span class="math inline">\(\bar{\mu}^0_x\)</span> is the mean reduction in the A1c for drug choice <span class="math inline">\(x\)</span> across the population</p>
-<p><span class="math inline">\(\bar{\sigma}^0_x\)</span> is the precision of our belief</p>
-<p><span class="math inline">\(\chi\)</span> represents the five drug choices <span class="math inline">\(\{x_1, x_2, x_3, x_4, x_5\}\)</span></p>
+<p><span class="math inline">\bar{\mu}^0_x</span> is the mean A1c reduction for drug <span class="math inline">x</span> across the population</p>
+<p><span class="math inline">\beta^0_x</span> is the precision of our belief</p>
+<p><span class="math inline">n_x^n</span> observations of drug <span class="math inline">x</span>, with mean <span class="math inline">\bar Y_x^n</span> and sum of squared deviations <span class="math inline">M_{2,x}^n</span> (sufficient statistics for <span class="math inline">\widehat\beta_x^W</span>)</p>
+<p><span class="math inline">\chi</span> represents the five drug choices <span class="math inline">\{x_1, x_2, x_3, x_4, x_5\}</span></p>
 </section>
-<section id="mathematical-mode" class="slide level2">
-<h2>Mathematical mode</h2>
-<p><strong>Decision variables <span class="math inline">\(x_t\)</span></strong></p>
-<p><span class="math display">\[
-x^n = X^\pi \left( S^n \right)_{\in \chi}  
-\]</span></p>
+<section id="decision-variables-xn" class="slide level2">
+<h2>Decision variables <span class="math inline">x^n</span></h2>
+<p><span class="math display">
+x^n = X^\pi \left( S^n \right) \in \chi
+</span></p>
 </section>
-<section id="mathematical-mode-1" class="slide level2">
-<h2>Mathematical mode</h2>
-<p><strong>Exogenous information <span class="math inline">\(W_{t+1}\)</span></strong></p>
+<section id="exogenous-information-wn1" class="slide level2">
+<h2>Exogenous information <span class="math inline">W^{n+1}</span></h2>
 <p>Patient’s response to a medication <em>(random variable)</em></p>
-<p><span class="math display">\[
+<p><span class="math display">
 \mu_x \sim N\left(\bar{\mu}_x^{n}, (\bar{\sigma}_x^{n})^2\right)
-\]</span></p>
-<p>Where <span class="math inline">\(N\left(\bar{\mu}_x^{n}, (\bar{\sigma}_x^{n})^2\right)\)</span> is the <em>prior distribution of belief</em></p>
+</span></p>
+<p>Where <span class="math inline">N\left(\bar{\mu}_x^{n}, (\bar{\sigma}_x^{n})^2\right)</span> is the <em>prior distribution of belief</em></p>
 <p>The reduction in the A1c level resulting from the drug:</p>
-<p><span class="math display">\[
+<p><span class="math display">
 W^{t+1}_{x^n} = \bar{\mu}_x^{n} + \varepsilon^{n+1}
-\]</span></p>
+</span></p>
 </section>
-<section id="mathematical-mode-2" class="slide level2">
-<h2>Mathematical mode</h2>
-<p><strong>Transition function <span class="math inline">\(S^M(S_t, x_t, W_{t+1})\)</span></strong> <em>(assumed)</em></p>
-<p>After an adaptation period, suppose the observed reductions <strong>fluctuate around a roughly constant level</strong> and the relevant conditions remain comparable. We can write</p>
-<p><span class="math display">\[
-Y_t=\mu_x+e_t.
-\]</span></p>
-<p>The sample mean estimates the average reduction during that period, while deviations around the mean estimate within-period variability:</p>
-<p><span class="math display">\[
-\widehat\mu_x=\overline Y,
-\qquad
-\widehat\sigma_W^2=\frac{1}{N-1}\sum_{t=1}^{N}(Y_t-\overline Y)^2,
-\qquad
-\widehat\beta_x^W=\frac{1}{\widehat\sigma_W^2}.
-\]</span></p>
+<section id="transition-function-sn1smsnxnwn1" class="slide level2">
+<h2>Transition function <span class="math inline">S^{n+1}=S^M(S^n,x^n,W^{n+1})</span></h2>
+<p>Only the selected drug <span class="math inline">x = x^n</span> is updated; all other drugs keep their state.</p>
+<p><span class="math display">
+S^{n+1} = (\bar{\mu}^{n+1}_x, \beta_x^{n+1}, n_x^{n+1}, \bar Y_x^{n+1}, M_{2,x}^{n+1})_{x \in \chi}
+</span></p>
 </section>
-<section id="mathematical-mode-3" class="slide level2">
-<h2>Mathematical mode</h2>
-<p><strong>Transition function <span class="math inline">\(S^M(S_t, x_t, W_{t+1})\)</span></strong></p>
-<p>A more <strong>precise</strong> observation receives more weight when updating beliefs about the medication’s effect.</p>
-<p><span class="math display">\[
-\bar{\mu}_x^{n+1} = \frac{\beta_x^n \bar{\mu}_x^n + \widehat\beta_x^W W_{x^n}^{n+1}}{\beta_x^n + \widehat\beta_x^W}, \tag{4.1}
-\]</span></p>
-<p>The more meditions we have of one treament in a particular patien then we have more condifent in our prior belive.</p>
-<p><span class="math display">\[
+<section id="transition-function-sufficient-statistics" class="slide level2">
+<h2>Transition function: sufficient statistics</h2>
+<p>For <span class="math inline">x=x^n</span> and observation <span class="math inline">W = W_{x}^{n+1}</span>, update the running statistics (Welford):</p>
+<p><span class="math display">
+n_x^{n+1}=n_x^n+1,\qquad \delta = W-\bar Y_x^n
+</span></p>
+<p><span class="math display">
+\bar Y_x^{n+1}=\bar Y_x^n+\frac{\delta}{n_x^{n+1}},\qquad
+M_{2,x}^{n+1}=M_{2,x}^{n}+\delta\,(W-\bar Y_x^{n+1}).
+</span></p>
+</section>
+<section id="transition-function-observation-precision" class="slide level2">
+<h2>Transition function: observation precision</h2>
+<ul>
+<li>Stable-period estimator (no trend), shrunk toward the typical patient (<span class="math inline">\sigma_0</span>, <span class="math inline">k_0</span>).</li>
+<li>The prior rules at <span class="math inline">n_x=1</span> and the patient’s data dominate as <span class="math inline">n_x</span> grows.</li>
+</ul>
+<p><span class="math display">
+\widehat\sigma_x^2=\frac{k_0\,\sigma_0^2+M_{2,x}^{n+1}}{k_0+n_x^{n+1}-1},
+\qquad
+\widehat\beta_x^W=\frac{1}{\widehat\sigma_x^2}.
+</span></p>
+</section>
+<section id="transition-function-bayesian-update" class="slide level2">
+<h2>Transition function: Bayesian update</h2>
+<ul>
+<li>A more <strong>precise</strong> observation gets more weight in the update.</li>
+<li>More measurements of a treatment → more confidence in the prior.</li>
+</ul>
+<p><span class="math display">
+\bar{\mu}_x^{n+1} = \frac{\beta_x^n \bar{\mu}_x^n + \widehat\beta_x^W W_{x}^{n+1}}{\beta_x^n + \widehat\beta_x^W}, \tag{4.1}
+</span></p>
+<p><span class="math display">
 \beta_x^{n+1} = \beta_x^n + \widehat\beta_x^W. \tag{4.2}
-\]</span></p>
+</span></p>
 </section>
-<section id="mathematical-mode-4" class="slide level2">
-<h2>Mathematical mode</h2>
-<p><strong>Objective function <span class="math inline">\(C \left( S_t, x_t, W_{t+1} \right)\)</span></strong></p>
+<section id="objective-function" class="slide level2">
+<h2>Objective function</h2>
 <ol type="1">
 <li>Cost function</li>
 </ol>
-<p><span class="math display">\[
+<p><span class="math display">
 C \left( S^n, x^n, W^{n+1} \right) = W_{x^n}^{n+1}
-\]</span></p>
+</span></p>
 <ol start="2" type="1">
 <li>Objective function</li>
 </ol>
-<p><span class="math display">\[
+<p><span class="math display">
 \max_{\pi} \mathbb{E} \left\{ \sum_{n=0}^{N-1} W_{x^n}^{n+1} \middle| S_0 \right\}, \tag{4.3}
-\]</span></p>
+</span></p>
 </section>
 <section id="uncertainty-model" class="slide level2">
 <h2>Uncertainty model</h2>
-<p><span class="math display">\[
+<p><span class="math display">
 W^{t+1}_{x^n} = \bar{\mu}_x^{n} + \varepsilon^{n+1}
-\]</span></p>
+</span></p>
 <p>Where:</p>
-<p><span class="math display">\[
+<p><span class="math display">
 \mu_x | S^n \sim N(\bar{\mu}_x^n, \beta_x^n) , \tag{4.4}
-\]</span></p>
-<p><span class="math display">\[
+</span></p>
+<p><span class="math display">
 W^{n+1} | \mu_x \sim N(\mu_x, \beta_x^W).
-\]</span></p>
+</span></p>
 </section>
-<section id="designing-policies" class="slide level2">
-<h2>Designing policies</h2>
+<section id="designing-policies-ucb" class="slide level2">
+<h2>Designing policies: UCB</h2>
 <p><strong>Cost Function Approximation (CFA) policies</strong></p>
-<ul>
-<li><p><strong>Exploitation (<span class="math inline">\(\bar{\mu}_x^n\)</span>):</strong> Favors medications with the highest estimated A1c reduction so far.</p></li>
-<li><p><strong>Upper Confidence Bounding (UCB)</strong> <em>(count-based exploration)</em></p></li>
-</ul>
-<p><span class="math display">\[
+<p><span class="math display">
 X^{\text{UCB}}(S^n \mid \theta^{\text{UCB}}) = \arg\max_{x \in \mathcal{X}} \left( \bar{\mu}_x^n + \theta^{\text{UCB}} \sqrt{\frac{\log n}{N_x^n}} \right) \tag{4.6}
-\]</span></p>
-<p>Where:</p>
-<p><span class="math inline">\(N^n_x\)</span> is the number of times we have tried drug <span class="math inline">\(x\)</span></p>
-<p><span class="math inline">\(n\)</span> is the total number of experiments</p>
-<p><strong>UCB bonus (<span class="math inline">\(\sqrt{\log n / N_x^n}\)</span>):</strong> Driven by concentration bounds; decays as <span class="math inline">\(\sim 1/\sqrt{N_x^n}\)</span> (standard error rate) while <span class="math inline">\(\log n\)</span> prevents abandoning untested drugs, yielding <span class="math inline">\(O(\log T)\)</span> cumulative regret.</p>
-</section>
-<section id="designing-policies-1" class="slide level2">
-<h2>Designing policies</h2>
-<p><strong>Cost Function Approximation (CFA) policies</strong></p>
+</span></p>
 <ul>
-<li><strong>Interval Estimation (IE)</strong> <em>(posterior uncertainty exploration)</em></li>
+<li><strong>Exploration:</strong> count-based; <span class="math inline">N^n_x</span> counts trials of drug <span class="math inline">x</span> and <span class="math inline">n</span> is the total.</li>
+<li><strong>Bonus:</strong> a concentration bound decaying as <span class="math inline">1/\sqrt{N_x^n}</span>; <span class="math inline">\log n</span> keeps untested drugs alive → <span class="math inline">O(\log T)</span> regret.</li>
 </ul>
-<p><span class="math display">\[
+</section>
+<section id="designing-policies-ie" class="slide level2">
+<h2>Designing policies: IE</h2>
+<p><span class="math display">
 X^{\text{IE}}(S^n \mid \theta^{\text{IE}}) = \arg\max_{x \in \mathcal{X}} \left( \bar{\mu}_x^n + \theta^{\text{IE}} \bar{\sigma}_x^n \right) \tag{4.7}
-\]</span></p>
-<p>Where:</p>
-<p><strong>IE bonus (<span class="math inline">\(\bar{\sigma}_x^n\)</span>):</strong> Uses posterior belief dispersion (<span class="math inline">\(\bar{\sigma}_x^n = 1/\sqrt{\beta_x^n}\)</span>) directly from the Bayesian update.</p>
-</section>
-<section id="designing-policies-2" class="slide level2">
-<h2>Designing policies</h2>
-<p><strong>When does UCB vs.&nbsp;IE perform better?</strong></p>
+</span></p>
 <ul>
-<li><p><strong>When UCB (<span class="math inline">\(X^{\text{UCB}}\)</span>) has an edge:</strong></p>
-<ul>
-<li>Priors/precisions are fairly symmetric across drugs and exploration is mainly driven by <strong>visit counts (<span class="math inline">\(N_x^n\)</span>)</strong> and horizon progress (<span class="math inline">\(\log n\)</span>).</li>
-<li>You want a simple count-based bonus tied to standard concentration/regret bounds without relying heavily on posterior variance estimates.</li>
-</ul></li>
-<li><p><strong>When IE (<span class="math inline">\(X^{\text{IE}}\)</span>) has an edge:</strong></p>
-<ul>
-<li>Drugs have <strong>heterogeneous prior uncertainties or observation precisions</strong> (<span class="math inline">\(\beta_x^n\)</span>, <span class="math inline">\(\widehat\beta_x^W\)</span>), so posterior dispersion (<span class="math inline">\(\bar{\sigma}_x^n\)</span>) captures genuine belief uncertainty better than counts alone.</li>
-<li>Bayesian updating quickly sharpens <span class="math inline">\(\bar{\sigma}_x^n\)</span> for well-measured drugs while keeping wider intervals on noisier or less-informed ones.</li>
-</ul></li>
-<li><p><strong>In practice (CFA):</strong> Both depend on tuning <span class="math inline">\(\theta^{\text{UCB}}\)</span> or <span class="math inline">\(\theta^{\text{IE}}\)</span> via simulation under the actual objective and budget.</p></li>
+<li><strong>Exploration:</strong> posterior uncertainty, with <span class="math inline">\bar{\sigma}_x^n = 1/\sqrt{\beta_x^n}</span> straight from the Bayesian update.</li>
+<li><strong>Bonus:</strong> wider posterior dispersion gets more weight than counts alone.</li>
 </ul>
 </section>
-<section id="evaluating-policies" class="slide level2">
-<h2>Evaluating policies</h2>
-<p><strong>Simulating policies across sample paths (<span class="math inline">\(\omega\)</span>) given <span class="math inline">\(S^0\)</span></strong></p>
+<section id="designing-policies-ts" class="slide level2">
+<h2>Designing policies: TS</h2>
+<p><span class="math display">
+\hat{\mu}_x^n \sim N(\bar{\mu}_x^n, \theta^{TS}\bar{\sigma}_x^n)
+</span></p>
+<p><span class="math display">
+X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{4.8}
+</span></p>
 <ul>
-<li>Fix an initial belief state <span class="math inline">\(S^0\)</span> representing the target patient profile/type.</li>
-<li>Simulate <span class="math inline">\(M\)</span> sample paths <span class="math inline">\(\omega^1, \dots, \omega^M\)</span> of patient responses and noise, where <span class="math inline">\(M\)</span> is the total number of simulated sample paths (Monte Carlo trials).</li>
-<li>Track state transitions (<span class="math inline">\(S^n \to S^{n+1}\)</span>)</li>
-<li>Track medication choices (<span class="math inline">\(x^n\)</span>)</li>
-<li>Track observed A1c reductions (<span class="math inline">\(W_{x^n}^{n+1}\)</span>) across the horizon <span class="math inline">\(N\)</span>.</li>
+<li><strong>Exploration:</strong> randomized; sample one plausible mean per drug and pick the best sample.</li>
+<li><strong><span class="math inline">\theta^{\text{TS}}</span>:</strong> multiplies the posterior standard deviation <span class="math inline">\bar{\sigma}_x^n=1/\sqrt{\beta_x^n}</span>; <span class="math inline">\theta^{\text{TS}}=1</span> samples the posterior itself.</li>
+<li><strong>Notation:</strong> <span class="math inline">N(\mu,\sigma)</span> here means mean and standard deviation, matching the code’s <code>scale</code>.</li>
 </ul>
-<p><span class="math display">\[
+</section>
+<section id="designing-policies-when-to-use-each" class="slide level2">
+<h2>Designing policies: when to use each</h2>
+<ul>
+<li><strong>UCB:</strong> symmetric priors/precisions; exploration driven by <strong>counts</strong> <span class="math inline">N_x^n</span> and horizon <span class="math inline">\log n</span>.</li>
+<li><strong>IE:</strong> drugs differ in prior uncertainty or observation precision, so <span class="math inline">\bar{\sigma}_x^n</span> carries real information.</li>
+<li><strong>TS:</strong> posterior sampling; balances exploration and exploitation naturally, at the cost of randomness.</li>
+<li><strong>In practice:</strong> tune each <span class="math inline">\theta</span> by simulation under the actual objective and budget.</li>
+</ul>
+</section>
+<section id="evaluating-policies-simulation" class="slide level2">
+<h2>Evaluating policies: simulation</h2>
+<p><strong>Simulating policies across sample paths (<span class="math inline">\omega</span>) given <span class="math inline">S^0</span></strong></p>
+<ul>
+<li>Fix the population prior <span class="math inline">S^0</span> and a patient profile.</li>
+<li>Simulate <span class="math inline">M</span> sample paths of responses and noise (Monte Carlo trials).</li>
+<li>Track transitions <span class="math inline">S^n \to S^{n+1}</span>, choices <span class="math inline">x^n</span> and reductions <span class="math inline">W_{x^n}^{n+1}</span> over horizon <span class="math inline">N</span>.</li>
+</ul>
+<p><span class="math display">
 \widehat{F}^\pi(\theta \mid S^0) = \frac{1}{M} \sum_{m=1}^{M} \sum_{n=0}^{N-1} W_{x^{n,m}}^{n+1,m}(\theta, S^0)
-\]</span></p>
+</span></p>
 </section>
-<section id="evaluating-policies-1" class="slide level2">
-<h2>Evaluating policies</h2>
-<p><strong>Tuning <span class="math inline">\(\theta\)</span> and comparing candidate policies</strong></p>
+<section id="evaluating-policies-tuning-and-comparison" class="slide level2">
+<h2>Evaluating policies: tuning and comparison</h2>
+<p><strong>Tuning <span class="math inline">\theta</span> and comparing candidate policies</strong></p>
 <ul>
-<li><strong>Parameter tuning (CFA):</strong> Search over <span class="math inline">\(\theta^{\text{UCB}}\)</span> or <span class="math inline">\(\theta^{\text{IE}}\)</span> in simulation for a given <span class="math inline">\(S^0\)</span> to maximize expected cumulative A1c reduction (avoiding overly aggressive or overly timid exploration).</li>
-<li><strong>Policy comparison:</strong> Compare tuned <span class="math inline">\(X^{\text{UCB}}\)</span>, tuned <span class="math inline">\(X^{\text{IE}}\)</span>, and simpler baselines (such as pure exploitation or fixed schedules) on the <strong>same simulated sample paths</strong> to reduce variance in comparisons.</li>
-<li><strong>Practical check:</strong> Inspect how optimal <span class="math inline">\(\theta\)</span> and cumulative gains <strong>shift across different initial states <span class="math inline">\(S^0\)</span></strong> (patient profiles), alongside experiment budget and tolerability.</li>
+<li><strong>Tune:</strong> search <span class="math inline">\theta</span> for the highest correct identification, then the fewest steps.</li>
+<li><strong>Compare:</strong> tuned UCB, IE and TS on the <strong>same sample paths</strong> (lower variance).</li>
+<li><strong>Check:</strong> how the optimal <span class="math inline">\theta</span> and gains shift across patient profiles, budget and tolerability.</li>
+</ul>
+</section>
+<section>
+<section id="practicing-the-problem" class="title-slide slide level1 center">
+<h1>Practicing the problem</h1>
+<ul>
+<li>Build the experiment piece by piece.</li>
+<li>Code is shown for explanation; it runs together in the final comparison.</li>
+</ul>
+</section>
+<section id="robust-comparison-patient-profiles" class="slide level2">
+<h2>Robust comparison: patient profiles</h2>
+<ul>
+<li><strong><span class="math inline">n^2</span> profiles</strong> shared by every policy and <span class="math inline">\theta</span>: <span class="math inline">n</span> rotations of the true means, each replicated <span class="math inline">n</span> times (<span class="math inline">n=5</span> → 25).</li>
+<li><strong>Means and precisions rotate independently:</strong> every medication sees every mean, every precision, and every (mean, precision) pair exactly once.</li>
+<li><strong>The agent keeps its population prior <span class="math inline">S^0</span>:</strong> only the patient’s true distribution changes; the belief is corrected from the observations.</li>
+</ul>
+</section>
+<section id="robust-comparison-runs-and-grid" class="slide level2">
+<h2>Robust comparison: runs and grid</h2>
+<ul>
+<li><strong>Three iterations per profile</strong>, each with a different seed: <span class="math inline">3n^2</span> runs per policy and <span class="math inline">\theta</span> (<span class="math inline">n=5</span> → 75).</li>
+<li><strong>Common random numbers:</strong> the same seeds across policies and <span class="math inline">\theta</span>, so differences come from the policy, not the noise.</li>
+<li><strong>Grid:</strong> three <span class="math inline">\theta</span> per policy and at most 500 steps; TS scales the posterior standard deviation, so its grid differs.</li>
+<li><strong>UCB is the control:</strong> its bonus ignores <span class="math inline">\beta^W</span>, so its metrics should barely move with the <span class="math inline">\beta^W</span> prior.</li>
+</ul>
+</section>
+<section id="experimental-configuration-beliefs-and-budget" class="slide level2">
+<h2>Experimental configuration: beliefs and budget</h2>
+<div id="8f57719a" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-label="1"></a><span class="im">from</span> DiabetesMedication.DiabetesMedicationPolicy <span class="im">import</span> IePolicy, TsPolicy, UcbPolicy</span>
+<span id="cb1-2"><a aria-label="2"></a></span>
+<span id="cb1-3"><a aria-label="3"></a><span class="co"># Simulation budget and horizon.</span></span>
+<span id="cb1-4"><a aria-label="4"></a>N_ITERATIONS <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb1-5"><a aria-label="5"></a>BASE_SEED <span class="op">=</span> <span class="dv">20_000</span></span>
+<span id="cb1-6"><a aria-label="6"></a>MAX_T <span class="op">=</span> <span class="dv">500</span></span>
+<span id="cb1-7"><a aria-label="7"></a></span>
+<span id="cb1-8"><a aria-label="8"></a><span class="co"># Prior for the typical patient's observation noise and its weight,</span></span>
+<span id="cb1-9"><a aria-label="9"></a><span class="co"># measured in equivalent observations.</span></span>
+<span id="cb1-10"><a aria-label="10"></a>TYPICAL_SD <span class="op">=</span> <span class="fl">0.15</span></span>
+<span id="cb1-11"><a aria-label="11"></a>PRIOR_WEIGHT <span class="op">=</span> <span class="fl">3.0</span></span>
+<span id="cb1-12"><a aria-label="12"></a></span>
+<span id="cb1-13"><a aria-label="13"></a><span class="co"># Population beliefs: initial means, initial precisions and the pool of</span></span>
+<span id="cb1-14"><a aria-label="14"></a><span class="co"># means the simulated patients can have.</span></span>
+<span id="cb1-15"><a aria-label="15"></a>INITIAL_MEANS <span class="op">=</span> {</span>
+<span id="cb1-16"><a aria-label="16"></a>    <span class="st">"Metformin"</span>: <span class="fl">0.32</span>,</span>
+<span id="cb1-17"><a aria-label="17"></a>    <span class="st">"Sensitizers"</span>: <span class="fl">0.28</span>,</span>
+<span id="cb1-18"><a aria-label="18"></a>    <span class="st">"Secretagogues"</span>: <span class="fl">0.30</span>,</span>
+<span id="cb1-19"><a aria-label="19"></a>    <span class="st">"Alpha-glucosidase"</span>: <span class="fl">0.26</span>,</span>
+<span id="cb1-20"><a aria-label="20"></a>    <span class="st">"Peptide"</span>: <span class="fl">0.21</span>,</span>
+<span id="cb1-21"><a aria-label="21"></a>}</span>
+<span id="cb1-22"><a aria-label="22"></a></span>
+<span id="cb1-23"><a aria-label="23"></a>INITIAL_PRECISION <span class="op">=</span> {</span>
+<span id="cb1-24"><a aria-label="24"></a>    <span class="st">"Metformin"</span>: <span class="fl">0.07</span> <span class="op">**</span> <span class="op">-</span><span class="dv">2</span>,</span>
+<span id="cb1-25"><a aria-label="25"></a>    <span class="st">"Sensitizers"</span>: <span class="fl">0.10</span> <span class="op">**</span> <span class="op">-</span><span class="dv">2</span>,</span>
+<span id="cb1-26"><a aria-label="26"></a>    <span class="st">"Secretagogues"</span>: <span class="fl">0.14</span> <span class="op">**</span> <span class="op">-</span><span class="dv">2</span>,</span>
+<span id="cb1-27"><a aria-label="27"></a>    <span class="st">"Alpha-glucosidase"</span>: <span class="fl">0.18</span> <span class="op">**</span> <span class="op">-</span><span class="dv">2</span>,</span>
+<span id="cb1-28"><a aria-label="28"></a>    <span class="st">"Peptide"</span>: <span class="fl">0.22</span> <span class="op">**</span> <span class="op">-</span><span class="dv">2</span>,</span>
+<span id="cb1-29"><a aria-label="29"></a>}</span>
+<span id="cb1-30"><a aria-label="30"></a></span>
+<span id="cb1-31"><a aria-label="31"></a>POSSIBLE_MEANS <span class="op">=</span> [<span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="fl">0.5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="experimental-configuration-policy-grid" class="slide level2">
+<h2>Experimental configuration: policy grid</h2>
+<div id="129dbe65" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-label="1"></a><span class="co"># Baseline precision belief and the scales used in the sensitivity study.</span></span>
+<span id="cb2-2"><a aria-label="2"></a><span class="co"># Every run estimates β^W online, starting from the scaled prior.</span></span>
+<span id="cb2-3"><a aria-label="3"></a>BASELINE_CONFIG <span class="op">=</span> <span class="st">"1x"</span></span>
+<span id="cb2-4"><a aria-label="4"></a>PRECISION_CONFIGS <span class="op">=</span> {</span>
+<span id="cb2-5"><a aria-label="5"></a>    <span class="st">"0.5x"</span>: <span class="fl">0.5</span>,</span>
+<span id="cb2-6"><a aria-label="6"></a>    <span class="st">"1x"</span>: <span class="fl">1.0</span>,</span>
+<span id="cb2-7"><a aria-label="7"></a>    <span class="st">"2x"</span>: <span class="fl">2.0</span>,</span>
+<span id="cb2-8"><a aria-label="8"></a>}</span>
+<span id="cb2-9"><a aria-label="9"></a></span>
+<span id="cb2-10"><a aria-label="10"></a>POLICY_GRID <span class="op">=</span> {</span>
+<span id="cb2-11"><a aria-label="11"></a>    <span class="st">"UCB"</span>: (UcbPolicy, [<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>]),</span>
+<span id="cb2-12"><a aria-label="12"></a>    <span class="st">"IE"</span>: (IePolicy, [<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">4.0</span>]),</span>
+<span id="cb2-13"><a aria-label="13"></a>    <span class="st">"TS"</span>: (TsPolicy, [<span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">2.0</span>]),</span>
+<span id="cb2-14"><a aria-label="14"></a>}</span>
+<span id="cb2-15"><a aria-label="15"></a></span>
+<span id="cb2-16"><a aria-label="16"></a><span class="co"># Derived from the configuration above.</span></span>
+<span id="cb2-17"><a aria-label="17"></a>POSSIBLE_PRECISIONS <span class="op">=</span> <span class="bu">list</span>(INITIAL_PRECISION.values())</span>
+<span id="cb2-18"><a aria-label="18"></a>MEDICATIONS <span class="op">=</span> <span class="bu">list</span>(INITIAL_MEANS)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="model-script" class="slide level2">
+<h2>Model Script</h2>
+<div id="7ceb8fec" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="4">
+<div class="code-slide">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a aria-label="1"></a><span class="im">from</span> collections <span class="im">import</span> namedtuple</span>
+<span id="cb3-2"><a aria-label="2"></a><span class="im">from</span> BaseClasses.SDPModel <span class="im">import</span> SDPModel</span>
+<span id="cb3-3"><a aria-label="3"></a></span>
+<span id="cb3-4"><a aria-label="4"></a><span class="kw">class</span> DiabetesMedicationModel(SDPModel):</span>
+<span id="cb3-5"><a aria-label="5"></a>    <span class="co">"""</span></span>
+<span id="cb3-6"><a aria-label="6"></a><span class="co">    Sequential decision problem base class</span></span>
+<span id="cb3-7"><a aria-label="7"></a></span>
+<span id="cb3-8"><a aria-label="8"></a><span class="co">    This class represents a base class for sequential decision problems.</span></span>
+<span id="cb3-9"><a aria-label="9"></a><span class="co">    It provides methods for initializing the problem, resetting the state,</span></span>
+<span id="cb3-10"><a aria-label="10"></a><span class="co">    performing a single step in the problem, and updating the time index.</span></span>
+<span id="cb3-11"><a aria-label="11"></a></span>
+<span id="cb3-12"><a aria-label="12"></a><span class="co">    Attributes:</span></span>
+<span id="cb3-13"><a aria-label="13"></a><span class="co">        State (namedtuple): Named tuple representing the state variables.</span></span>
+<span id="cb3-14"><a aria-label="14"></a><span class="co">        Decision (namedtuple): Named tuple representing the decision variables.</span></span>
+<span id="cb3-15"><a aria-label="15"></a><span class="co">        state_names (list): List of state variable names.</span></span>
+<span id="cb3-16"><a aria-label="16"></a><span class="co">        decision_names (list): List of decision variable names.</span></span>
+<span id="cb3-17"><a aria-label="17"></a><span class="co">        initial_state (State): Initial state of the problem.</span></span>
+<span id="cb3-18"><a aria-label="18"></a><span class="co">        state (State): Current state of the problem.</span></span>
+<span id="cb3-19"><a aria-label="19"></a><span class="co">        patient_distribution (State): The real distritubion of the patient.</span></span>
+<span id="cb3-20"><a aria-label="20"></a><span class="co">        objective (float): Objective value of the problem.</span></span>
+<span id="cb3-21"><a aria-label="21"></a><span class="co">        t (float): Current time index.</span></span>
+<span id="cb3-22"><a aria-label="22"></a><span class="co">        T (float): Terminal time.</span></span>
+<span id="cb3-23"><a aria-label="23"></a><span class="co">        prng (RandomState): Random number generator.</span></span>
+<span id="cb3-24"><a aria-label="24"></a><span class="co">        episode_counter (int): Which set of historical data (episode) to be used.</span></span>
+<span id="cb3-25"><a aria-label="25"></a></span>
+<span id="cb3-26"><a aria-label="26"></a><span class="co">    Methods:</span></span>
+<span id="cb3-27"><a aria-label="27"></a><span class="co">        __init__: Initializes an instance of the SDPModel class.</span></span>
+<span id="cb3-28"><a aria-label="28"></a><span class="co">        reset: Resets the SDPModel to its initial state.</span></span>
+<span id="cb3-29"><a aria-label="29"></a><span class="co">        build_state: Sets the new state values using the provided information.</span></span>
+<span id="cb3-30"><a aria-label="30"></a><span class="co">        build_decision: Builds a decision object using the provided information.</span></span>
+<span id="cb3-31"><a aria-label="31"></a><span class="co">        exog_info_fn: Abstract method for generating exogenous information.</span></span>
+<span id="cb3-32"><a aria-label="32"></a><span class="co">        transition_fn: Abstract method for computing the state transition.</span></span>
+<span id="cb3-33"><a aria-label="33"></a><span class="co">        objective_fn: Abstract method for computing the objective value.</span></span>
+<span id="cb3-34"><a aria-label="34"></a><span class="co">        update_t: Updates the value of the time index.</span></span>
+<span id="cb3-35"><a aria-label="35"></a><span class="co">        step: Performs a single step in the sequential decision problem.</span></span>
+<span id="cb3-36"><a aria-label="36"></a><span class="co">    """</span></span>
+<span id="cb3-37"><a aria-label="37"></a></span>
+<span id="cb3-38"><a aria-label="38"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(</span>
+<span id="cb3-39"><a aria-label="39"></a>        <span class="va">self</span>,</span>
+<span id="cb3-40"><a aria-label="40"></a>        state_names: <span class="bu">list</span>,</span>
+<span id="cb3-41"><a aria-label="41"></a>        S0: <span class="bu">dict</span>,</span>
+<span id="cb3-42"><a aria-label="42"></a>        S_real: <span class="bu">dict</span>,</span>
+<span id="cb3-43"><a aria-label="43"></a>        assumed_precision: <span class="bu">dict</span>,</span>
+<span id="cb3-44"><a aria-label="44"></a>        prior_weight: <span class="bu">float</span> <span class="op">=</span> <span class="fl">3.0</span>,</span>
+<span id="cb3-45"><a aria-label="45"></a>        t0: <span class="bu">float</span> <span class="op">=</span> <span class="dv">0</span>,</span>
+<span id="cb3-46"><a aria-label="46"></a>        T: <span class="bu">float</span> <span class="op">=</span> <span class="dv">5000</span>,</span>
+<span id="cb3-47"><a aria-label="47"></a>        seed: <span class="bu">int</span> <span class="op">=</span> <span class="dv">42</span>,</span>
+<span id="cb3-48"><a aria-label="48"></a>    ) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb3-49"><a aria-label="49"></a>        <span class="co">"""</span></span>
+<span id="cb3-50"><a aria-label="50"></a><span class="co">        Initializes an instance of the SDPModel class.</span></span>
+<span id="cb3-51"><a aria-label="51"></a></span>
+<span id="cb3-52"><a aria-label="52"></a><span class="co">        Args:</span></span>
+<span id="cb3-53"><a aria-label="53"></a><span class="co">            state_names (list): List of state variable names.</span></span>
+<span id="cb3-54"><a aria-label="54"></a><span class="co">            S0 (dict): Initial state values.</span></span>
+<span id="cb3-55"><a aria-label="55"></a><span class="co">            S_real (dict): Represent the real effect of the patient.</span></span>
+<span id="cb3-56"><a aria-label="56"></a><span class="co">            assumed_precision (dict): Defines the expected presion by drug.</span></span>
+<span id="cb3-57"><a aria-label="57"></a><span class="co">            prior_weight (float, optional): Pseudo-observations given to the prior</span></span>
+<span id="cb3-58"><a aria-label="58"></a><span class="co">                precision when estimating. Defaults to 3.</span></span>
+<span id="cb3-59"><a aria-label="59"></a><span class="co">            t0 (float, optional): Initial time. Defaults to 0.</span></span>
+<span id="cb3-60"><a aria-label="60"></a><span class="co">            T (float, optional): Terminal time. Defaults to 5_000.</span></span>
+<span id="cb3-61"><a aria-label="61"></a><span class="co">            seed (int, optional): Seed for random number generation. Defaults to 42.</span></span>
+<span id="cb3-62"><a aria-label="62"></a><span class="co">            exog_params (dict, optional): (Static) parameters to be used by the exogenuous information process.</span></span>
+<span id="cb3-63"><a aria-label="63"></a><span class="co">            state_params (dict, optional): (Static) parameters to be used by the state transition function.</span></span>
+<span id="cb3-64"><a aria-label="64"></a><span class="co">        """</span></span>
+<span id="cb3-65"><a aria-label="65"></a>        <span class="va">self</span>.assumed_precision <span class="op">=</span> assumed_precision</span>
+<span id="cb3-66"><a aria-label="66"></a>        <span class="va">self</span>.prior_weight <span class="op">=</span> prior_weight</span>
+<span id="cb3-67"><a aria-label="67"></a></span>
+<span id="cb3-68"><a aria-label="68"></a>        <span class="va">self</span>.medication_history <span class="op">=</span> []</span>
+<span id="cb3-69"><a aria-label="69"></a></span>
+<span id="cb3-70"><a aria-label="70"></a>        PatientDistribution <span class="op">=</span> namedtuple(<span class="st">"PatientDistribution"</span>, state_names)</span>
+<span id="cb3-71"><a aria-label="71"></a>        <span class="va">self</span>.patient_distribution <span class="op">=</span> PatientDistribution(<span class="op">*</span>[S_real[k] <span class="cf">for</span> k <span class="kw">in</span> state_names])</span>
+<span id="cb3-72"><a aria-label="72"></a></span>
+<span id="cb3-73"><a aria-label="73"></a>        state_names.append(<span class="st">"n"</span>)</span>
+<span id="cb3-74"><a aria-label="74"></a>        S0[<span class="st">"n"</span>] <span class="op">=</span> {k:<span class="dv">0</span> <span class="cf">for</span> k <span class="kw">in</span> S0[<span class="st">"mean"</span>]}</span>
+<span id="cb3-75"><a aria-label="75"></a>        state_names.append(<span class="st">"obs_mean"</span>)</span>
+<span id="cb3-76"><a aria-label="76"></a>        S0[<span class="st">"obs_mean"</span>] <span class="op">=</span> {k: <span class="fl">0.0</span> <span class="cf">for</span> k <span class="kw">in</span> S0[<span class="st">"mean"</span>]}</span>
+<span id="cb3-77"><a aria-label="77"></a>        state_names.append(<span class="st">"obs_m2"</span>)</span>
+<span id="cb3-78"><a aria-label="78"></a>        S0[<span class="st">"obs_m2"</span>] <span class="op">=</span> {k: <span class="fl">0.0</span> <span class="cf">for</span> k <span class="kw">in</span> S0[<span class="st">"mean"</span>]}</span>
+<span id="cb3-79"><a aria-label="79"></a></span>
+<span id="cb3-80"><a aria-label="80"></a>        decision_names <span class="op">=</span> [<span class="st">"medication"</span>]</span>
+<span id="cb3-81"><a aria-label="81"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(state_names, decision_names, S0, t0, T, seed)</span>
+<span id="cb3-82"><a aria-label="82"></a></span>
+<span id="cb3-83"><a aria-label="83"></a></span>
+<span id="cb3-84"><a aria-label="84"></a></span>
+<span id="cb3-85"><a aria-label="85"></a>    <span class="kw">def</span> reset(<span class="va">self</span>, reset_prng: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span>):</span>
+<span id="cb3-86"><a aria-label="86"></a>        <span class="co">"""</span></span>
+<span id="cb3-87"><a aria-label="87"></a><span class="co">        Resets the SDPModel to its initial state.</span></span>
+<span id="cb3-88"><a aria-label="88"></a></span>
+<span id="cb3-89"><a aria-label="89"></a><span class="co">        This method resets the state, objective, and time variables of the SDPModel</span></span>
+<span id="cb3-90"><a aria-label="90"></a><span class="co">        to their initial values.</span></span>
+<span id="cb3-91"><a aria-label="91"></a></span>
+<span id="cb3-92"><a aria-label="92"></a><span class="co">        Parameters:</span></span>
+<span id="cb3-93"><a aria-label="93"></a><span class="co">            None</span></span>
+<span id="cb3-94"><a aria-label="94"></a></span>
+<span id="cb3-95"><a aria-label="95"></a><span class="co">        Returns:</span></span>
+<span id="cb3-96"><a aria-label="96"></a><span class="co">            None</span></span>
+<span id="cb3-97"><a aria-label="97"></a><span class="co">        """</span></span>
+<span id="cb3-98"><a aria-label="98"></a>        <span class="va">self</span>.medication_history <span class="op">=</span> []</span>
+<span id="cb3-99"><a aria-label="99"></a>        <span class="bu">super</span>().reset(reset_prng)</span>
+<span id="cb3-100"><a aria-label="100"></a></span>
+<span id="cb3-101"><a aria-label="101"></a>    <span class="kw">def</span> exog_info_fn(<span class="va">self</span>, decision):</span>
+<span id="cb3-102"><a aria-label="102"></a>        <span class="co">"""</span></span>
+<span id="cb3-103"><a aria-label="103"></a><span class="co">        Abstract method for generating exogenous information.</span></span>
+<span id="cb3-104"><a aria-label="104"></a></span>
+<span id="cb3-105"><a aria-label="105"></a><span class="co">        This method should be implemented in the derived classes to generate</span></span>
+<span id="cb3-106"><a aria-label="106"></a><span class="co">        the exogenous information based on the current decision.</span></span>
+<span id="cb3-107"><a aria-label="107"></a></span>
+<span id="cb3-108"><a aria-label="108"></a><span class="co">        Args:</span></span>
+<span id="cb3-109"><a aria-label="109"></a><span class="co">            decision (namedtuple): The current decision.</span></span>
+<span id="cb3-110"><a aria-label="110"></a></span>
+<span id="cb3-111"><a aria-label="111"></a><span class="co">        Returns:</span></span>
+<span id="cb3-112"><a aria-label="112"></a><span class="co">            dict: A dictionary containing the exogenous information.</span></span>
+<span id="cb3-113"><a aria-label="113"></a><span class="co">        """</span></span>
+<span id="cb3-114"><a aria-label="114"></a>        drug <span class="op">=</span> decision.medication</span>
+<span id="cb3-115"><a aria-label="115"></a>        valor <span class="op">=</span> <span class="va">self</span>.prng.normal(loc<span class="op">=</span><span class="va">self</span>.patient_distribution.mean[drug],</span>
+<span id="cb3-116"><a aria-label="116"></a>                                 scale<span class="op">=</span><span class="va">self</span>.patient_distribution.precision[drug] <span class="op">**</span> <span class="op">-</span><span class="fl">0.5</span>)</span>
+<span id="cb3-117"><a aria-label="117"></a>        <span class="cf">return</span> {<span class="st">"sugar_reduction"</span>: valor}</span>
+<span id="cb3-118"><a aria-label="118"></a></span>
+<span id="cb3-119"><a aria-label="119"></a>    <span class="kw">def</span> transition_fn(<span class="va">self</span>, decision, exog_info: <span class="bu">dict</span>):</span>
+<span id="cb3-120"><a aria-label="120"></a>        <span class="co">"""</span></span>
+<span id="cb3-121"><a aria-label="121"></a><span class="co">        Computes the state transition.</span></span>
+<span id="cb3-122"><a aria-label="122"></a></span>
+<span id="cb3-123"><a aria-label="123"></a><span class="co">        Args:</span></span>
+<span id="cb3-124"><a aria-label="124"></a><span class="co">            decision (namedtuple): The current decision.</span></span>
+<span id="cb3-125"><a aria-label="125"></a><span class="co">            exog_info (dict): The exogenous information.</span></span>
+<span id="cb3-126"><a aria-label="126"></a></span>
+<span id="cb3-127"><a aria-label="127"></a><span class="co">        Returns:</span></span>
+<span id="cb3-128"><a aria-label="128"></a><span class="co">            dict: A dictionary containing the updated state variables.</span></span>
+<span id="cb3-129"><a aria-label="129"></a><span class="co">        """</span></span>
+<span id="cb3-130"><a aria-label="130"></a>        drug <span class="op">=</span> decision.medication</span>
+<span id="cb3-131"><a aria-label="131"></a>        w <span class="op">=</span> exog_info[<span class="st">"sugar_reduction"</span>]</span>
+<span id="cb3-132"><a aria-label="132"></a></span>
+<span id="cb3-133"><a aria-label="133"></a>        mean <span class="op">=</span> <span class="bu">dict</span>(<span class="va">self</span>.state.mean)</span>
+<span id="cb3-134"><a aria-label="134"></a>        precision <span class="op">=</span> <span class="bu">dict</span>(<span class="va">self</span>.state.precision)</span>
+<span id="cb3-135"><a aria-label="135"></a>        n <span class="op">=</span> <span class="bu">dict</span>(<span class="va">self</span>.state.n)</span>
+<span id="cb3-136"><a aria-label="136"></a>        obs_mean <span class="op">=</span> <span class="bu">dict</span>(<span class="va">self</span>.state.obs_mean)</span>
+<span id="cb3-137"><a aria-label="137"></a>        obs_m2 <span class="op">=</span> <span class="bu">dict</span>(<span class="va">self</span>.state.obs_m2)</span>
+<span id="cb3-138"><a aria-label="138"></a></span>
+<span id="cb3-139"><a aria-label="139"></a>        n_obs <span class="op">=</span> n[drug] <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb3-140"><a aria-label="140"></a>        delta <span class="op">=</span> w <span class="op">-</span> obs_mean[drug]</span>
+<span id="cb3-141"><a aria-label="141"></a>        new_obs_mean <span class="op">=</span> obs_mean[drug] <span class="op">+</span> delta <span class="op">/</span> n_obs</span>
+<span id="cb3-142"><a aria-label="142"></a>        new_obs_m2 <span class="op">=</span> obs_m2[drug] <span class="op">+</span> delta <span class="op">*</span> (w <span class="op">-</span> new_obs_mean)</span>
+<span id="cb3-143"><a aria-label="143"></a></span>
+<span id="cb3-144"><a aria-label="144"></a>        k0 <span class="op">=</span> <span class="va">self</span>.prior_weight</span>
+<span id="cb3-145"><a aria-label="145"></a>        sigma0_sq <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> <span class="va">self</span>.assumed_precision[drug]</span>
+<span id="cb3-146"><a aria-label="146"></a>        sigma_hat_sq <span class="op">=</span> (k0 <span class="op">*</span> sigma0_sq <span class="op">+</span> new_obs_m2) <span class="op">/</span> (k0 <span class="op">+</span> n_obs <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb3-147"><a aria-label="147"></a>        obs_precision <span class="op">=</span> <span class="va">self</span>.assumed_precision[drug] <span class="cf">if</span> sigma_hat_sq <span class="op">&lt;=</span> <span class="dv">0</span> <span class="cf">else</span> <span class="fl">1.0</span> <span class="op">/</span> sigma_hat_sq</span>
+<span id="cb3-148"><a aria-label="148"></a></span>
+<span id="cb3-149"><a aria-label="149"></a>        new_precision <span class="op">=</span> precision[drug] <span class="op">+</span> obs_precision</span>
+<span id="cb3-150"><a aria-label="150"></a>        mean[drug] <span class="op">=</span> (precision[drug] <span class="op">*</span> mean[drug] <span class="op">+</span> obs_precision <span class="op">*</span> w) <span class="op">/</span> new_precision</span>
+<span id="cb3-151"><a aria-label="151"></a>        precision[drug] <span class="op">=</span> new_precision</span>
+<span id="cb3-152"><a aria-label="152"></a>        n[drug] <span class="op">=</span> n_obs</span>
+<span id="cb3-153"><a aria-label="153"></a>        obs_mean[drug] <span class="op">=</span> new_obs_mean</span>
+<span id="cb3-154"><a aria-label="154"></a>        obs_m2[drug] <span class="op">=</span> new_obs_m2</span>
+<span id="cb3-155"><a aria-label="155"></a></span>
+<span id="cb3-156"><a aria-label="156"></a>        <span class="cf">return</span> {</span>
+<span id="cb3-157"><a aria-label="157"></a>            <span class="st">"mean"</span>: mean,</span>
+<span id="cb3-158"><a aria-label="158"></a>            <span class="st">"precision"</span>: precision,</span>
+<span id="cb3-159"><a aria-label="159"></a>            <span class="st">"n"</span>: n,</span>
+<span id="cb3-160"><a aria-label="160"></a>            <span class="st">"obs_mean"</span>: obs_mean,</span>
+<span id="cb3-161"><a aria-label="161"></a>            <span class="st">"obs_m2"</span>: obs_m2,</span>
+<span id="cb3-162"><a aria-label="162"></a>        }</span>
+<span id="cb3-163"><a aria-label="163"></a></span>
+<span id="cb3-164"><a aria-label="164"></a>    <span class="kw">def</span> objective_fn(<span class="va">self</span>, decision, exog_info: <span class="bu">dict</span>):</span>
+<span id="cb3-165"><a aria-label="165"></a>        <span class="co">"""</span></span>
+<span id="cb3-166"><a aria-label="166"></a><span class="co">        Abstract method for computing the objective value.</span></span>
+<span id="cb3-167"><a aria-label="167"></a></span>
+<span id="cb3-168"><a aria-label="168"></a><span class="co">        This method should be implemented in the derived classes to compute</span></span>
+<span id="cb3-169"><a aria-label="169"></a><span class="co">        the objective value contribution based on the current state, decision,</span></span>
+<span id="cb3-170"><a aria-label="170"></a><span class="co">        and exogenous information.</span></span>
+<span id="cb3-171"><a aria-label="171"></a></span>
+<span id="cb3-172"><a aria-label="172"></a><span class="co">        Args:</span></span>
+<span id="cb3-173"><a aria-label="173"></a><span class="co">            decision (namedtuple): The current decision.</span></span>
+<span id="cb3-174"><a aria-label="174"></a><span class="co">            exog_info (dict): The exogenous information.</span></span>
+<span id="cb3-175"><a aria-label="175"></a></span>
+<span id="cb3-176"><a aria-label="176"></a><span class="co">        Returns:</span></span>
+<span id="cb3-177"><a aria-label="177"></a><span class="co">            float: The contribution to the objective.</span></span>
+<span id="cb3-178"><a aria-label="178"></a><span class="co">        """</span></span>
+<span id="cb3-179"><a aria-label="179"></a>        <span class="cf">return</span> exog_info[<span class="st">"sugar_reduction"</span>]</span>
+<span id="cb3-180"><a aria-label="180"></a></span>
+<span id="cb3-181"><a aria-label="181"></a>    <span class="kw">def</span> is_finished(<span class="va">self</span>):</span>
+<span id="cb3-182"><a aria-label="182"></a>        <span class="co">"""</span></span>
+<span id="cb3-183"><a aria-label="183"></a><span class="co">        Check if the model is finished. By default, the model runs until the end of the time horizon</span></span>
+<span id="cb3-184"><a aria-label="184"></a><span class="co">        but the method can be overwritten to model episodic tasks where the time horizon ends earlier.</span></span>
+<span id="cb3-185"><a aria-label="185"></a></span>
+<span id="cb3-186"><a aria-label="186"></a><span class="co">        Returns:</span></span>
+<span id="cb3-187"><a aria-label="187"></a><span class="co">            bool: True if the run is finished, False otherwise.</span></span>
+<span id="cb3-188"><a aria-label="188"></a><span class="co">        """</span></span>
+<span id="cb3-189"><a aria-label="189"></a>        <span class="cf">if</span> <span class="va">self</span>.t <span class="op">&gt;=</span> <span class="va">self</span>.T:</span>
+<span id="cb3-190"><a aria-label="190"></a>            <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb3-191"><a aria-label="191"></a>        <span class="cf">if</span> <span class="va">self</span>.t <span class="op">&lt;</span> <span class="dv">10</span>:</span>
+<span id="cb3-192"><a aria-label="192"></a>            <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb3-193"><a aria-label="193"></a>        <span class="cf">return</span> <span class="bu">len</span>(<span class="bu">set</span>(<span class="va">self</span>.medication_history[<span class="op">-</span><span class="dv">10</span>:])) <span class="op">==</span> <span class="dv">1</span></span>
+<span id="cb3-194"><a aria-label="194"></a></span>
+<span id="cb3-195"><a aria-label="195"></a>    <span class="kw">def</span> update_t(<span class="va">self</span>):</span>
+<span id="cb3-196"><a aria-label="196"></a>        <span class="co">"""</span></span>
+<span id="cb3-197"><a aria-label="197"></a><span class="co">        Update the value of the time index t.</span></span>
+<span id="cb3-198"><a aria-label="198"></a><span class="co">        """</span></span>
+<span id="cb3-199"><a aria-label="199"></a>        <span class="va">self</span>.t <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb3-200"><a aria-label="200"></a>        <span class="cf">return</span> <span class="va">self</span>.t</span>
+<span id="cb3-201"><a aria-label="201"></a></span>
+<span id="cb3-202"><a aria-label="202"></a>    <span class="kw">def</span> step(<span class="va">self</span>, decision):</span>
+<span id="cb3-203"><a aria-label="203"></a>        <span class="co">"""</span></span>
+<span id="cb3-204"><a aria-label="204"></a><span class="co">        Performs a single step in the sequential decision problem.</span></span>
+<span id="cb3-205"><a aria-label="205"></a></span>
+<span id="cb3-206"><a aria-label="206"></a><span class="co">        Args:</span></span>
+<span id="cb3-207"><a aria-label="207"></a><span class="co">            decision (namedtuple): The decision made at the current state.</span></span>
+<span id="cb3-208"><a aria-label="208"></a></span>
+<span id="cb3-209"><a aria-label="209"></a><span class="co">        Returns:</span></span>
+<span id="cb3-210"><a aria-label="210"></a><span class="co">            The new state after the step and a flag indicating if the episode is finished.</span></span>
+<span id="cb3-211"><a aria-label="211"></a><span class="co">        """</span></span>
+<span id="cb3-212"><a aria-label="212"></a>        <span class="co"># Saving the result history</span></span>
+<span id="cb3-213"><a aria-label="213"></a>        <span class="va">self</span>.medication_history.append(decision.medication)</span>
+<span id="cb3-214"><a aria-label="214"></a>        <span class="cf">return</span> <span class="bu">super</span>().step(decision)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="policy-script" class="slide level2">
+<h2>Policy Script</h2>
+<div id="dfc11dc3" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="5">
+<div class="code-slide">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-label="1"></a><span class="im">from</span> math <span class="im">import</span> log</span>
+<span id="cb4-2"><a aria-label="2"></a></span>
+<span id="cb4-3"><a aria-label="3"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb4-4"><a aria-label="4"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb4-5"><a aria-label="5"></a><span class="im">from</span> BaseClasses.SDPModel <span class="im">import</span> SDPModel</span>
+<span id="cb4-6"><a aria-label="6"></a><span class="im">from</span> BaseClasses.SDPPolicy <span class="im">import</span> SDPPolicy</span>
+<span id="cb4-7"><a aria-label="7"></a></span>
+<span id="cb4-8"><a aria-label="8"></a></span>
+<span id="cb4-9"><a aria-label="9"></a><span class="kw">class</span> UcbPolicy(SDPPolicy):</span>
+<span id="cb4-10"><a aria-label="10"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, model: SDPModel, theta:<span class="bu">float</span>, policy_name: <span class="bu">str</span> <span class="op">=</span> <span class="st">"UCB"</span>):</span>
+<span id="cb4-11"><a aria-label="11"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(model, policy_name)</span>
+<span id="cb4-12"><a aria-label="12"></a>        <span class="va">self</span>.theta <span class="op">=</span> theta</span>
+<span id="cb4-13"><a aria-label="13"></a></span>
+<span id="cb4-14"><a aria-label="14"></a>    <span class="kw">def</span> get_decision(<span class="va">self</span>, state, t, T):</span>
+<span id="cb4-15"><a aria-label="15"></a>        <span class="co">"""</span></span>
+<span id="cb4-16"><a aria-label="16"></a><span class="co">        Returns the decision made by the policy based on the given state.</span></span>
+<span id="cb4-17"><a aria-label="17"></a></span>
+<span id="cb4-18"><a aria-label="18"></a><span class="co">        Args:</span></span>
+<span id="cb4-19"><a aria-label="19"></a><span class="co">            state (namedtuple): The current state of the system.</span></span>
+<span id="cb4-20"><a aria-label="20"></a><span class="co">            t (float): The current time step.</span></span>
+<span id="cb4-21"><a aria-label="21"></a><span class="co">            T (float): The end of the time horizon / total number of time steps.</span></span>
+<span id="cb4-22"><a aria-label="22"></a></span>
+<span id="cb4-23"><a aria-label="23"></a><span class="co">        Returns:</span></span>
+<span id="cb4-24"><a aria-label="24"></a><span class="co">            dict: The decision made by the policy.</span></span>
+<span id="cb4-25"><a aria-label="25"></a><span class="co">        """</span></span>
+<span id="cb4-26"><a aria-label="26"></a>        total_n_log <span class="op">=</span> log(<span class="bu">max</span>(<span class="bu">sum</span>(state.n.values()), <span class="dv">1</span>))</span>
+<span id="cb4-27"><a aria-label="27"></a></span>
+<span id="cb4-28"><a aria-label="28"></a>        medication <span class="op">=</span> (pl.DataFrame({</span>
+<span id="cb4-29"><a aria-label="29"></a>            <span class="st">"medication"</span>: state.mean.keys(),</span>
+<span id="cb4-30"><a aria-label="30"></a>            <span class="st">"mean_value"</span>: state.mean.values(),</span>
+<span id="cb4-31"><a aria-label="31"></a>            <span class="st">"n"</span>: [state.n[d] <span class="cf">for</span> d <span class="kw">in</span> state.mean],</span>
+<span id="cb4-32"><a aria-label="32"></a>        })</span>
+<span id="cb4-33"><a aria-label="33"></a>        .with_columns(</span>
+<span id="cb4-34"><a aria-label="34"></a>            pl.when(pl.col(<span class="st">"n"</span>) <span class="op">==</span> <span class="dv">0</span>)</span>
+<span id="cb4-35"><a aria-label="35"></a>            .then(<span class="bu">float</span>(<span class="st">"inf"</span>))</span>
+<span id="cb4-36"><a aria-label="36"></a>            .otherwise(</span>
+<span id="cb4-37"><a aria-label="37"></a>                pl.col(<span class="st">"mean_value"</span>)</span>
+<span id="cb4-38"><a aria-label="38"></a>                <span class="op">+</span> <span class="va">self</span>.theta <span class="op">*</span> (pl.lit(total_n_log) <span class="op">/</span> pl.col(<span class="st">"n"</span>)) <span class="op">**</span> <span class="fl">0.5</span></span>
+<span id="cb4-39"><a aria-label="39"></a>            ).alias(<span class="st">"decision_value"</span>)</span>
+<span id="cb4-40"><a aria-label="40"></a>        )</span>
+<span id="cb4-41"><a aria-label="41"></a>        .sort([<span class="st">"decision_value"</span>], descending<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-42"><a aria-label="42"></a>        .head(<span class="dv">1</span>)</span>
+<span id="cb4-43"><a aria-label="43"></a>        .item(<span class="dv">0</span>, <span class="st">"medication"</span>)</span>
+<span id="cb4-44"><a aria-label="44"></a>        )</span>
+<span id="cb4-45"><a aria-label="45"></a></span>
+<span id="cb4-46"><a aria-label="46"></a>        <span class="cf">return</span> {<span class="st">"medication"</span>: medication}</span>
+<span id="cb4-47"><a aria-label="47"></a></span>
+<span id="cb4-48"><a aria-label="48"></a></span>
+<span id="cb4-49"><a aria-label="49"></a><span class="kw">class</span> IePolicy(SDPPolicy):</span>
+<span id="cb4-50"><a aria-label="50"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, model: SDPModel, theta:<span class="bu">float</span>, policy_name: <span class="bu">str</span> <span class="op">=</span> <span class="st">"IE"</span>):</span>
+<span id="cb4-51"><a aria-label="51"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(model, policy_name)</span>
+<span id="cb4-52"><a aria-label="52"></a>        <span class="va">self</span>.theta <span class="op">=</span> theta</span>
+<span id="cb4-53"><a aria-label="53"></a></span>
+<span id="cb4-54"><a aria-label="54"></a>    <span class="kw">def</span> get_decision(<span class="va">self</span>, state, t, T):</span>
+<span id="cb4-55"><a aria-label="55"></a>        <span class="co">"""</span></span>
+<span id="cb4-56"><a aria-label="56"></a><span class="co">        Returns the decision made by the policy based on the given state.</span></span>
+<span id="cb4-57"><a aria-label="57"></a></span>
+<span id="cb4-58"><a aria-label="58"></a><span class="co">        Args:</span></span>
+<span id="cb4-59"><a aria-label="59"></a><span class="co">            state (namedtuple): The current state of the system.</span></span>
+<span id="cb4-60"><a aria-label="60"></a><span class="co">            t (float): The current time step.</span></span>
+<span id="cb4-61"><a aria-label="61"></a><span class="co">            T (float): The end of the time horizon / total number of time steps.</span></span>
+<span id="cb4-62"><a aria-label="62"></a></span>
+<span id="cb4-63"><a aria-label="63"></a><span class="co">        Returns:</span></span>
+<span id="cb4-64"><a aria-label="64"></a><span class="co">            dict: The decision made by the policy.</span></span>
+<span id="cb4-65"><a aria-label="65"></a><span class="co">        """</span></span>
+<span id="cb4-66"><a aria-label="66"></a>        medication <span class="op">=</span> (pl.DataFrame({</span>
+<span id="cb4-67"><a aria-label="67"></a>            <span class="st">"medication"</span>: state.mean.keys(),</span>
+<span id="cb4-68"><a aria-label="68"></a>            <span class="st">"mean_value"</span>: state.mean.values(),</span>
+<span id="cb4-69"><a aria-label="69"></a>            <span class="st">"n"</span>: [state.n[d] <span class="cf">for</span> d <span class="kw">in</span> state.mean],</span>
+<span id="cb4-70"><a aria-label="70"></a>            <span class="st">"precision"</span>: state.precision.values(),</span>
+<span id="cb4-71"><a aria-label="71"></a>        })</span>
+<span id="cb4-72"><a aria-label="72"></a>        .with_columns((pl.col(<span class="st">"precision"</span>) <span class="op">**</span> <span class="op">-</span><span class="fl">0.5</span>).alias(<span class="st">"sd"</span>))</span>
+<span id="cb4-73"><a aria-label="73"></a>        .with_columns(</span>
+<span id="cb4-74"><a aria-label="74"></a>            pl.when(pl.col(<span class="st">"n"</span>) <span class="op">==</span> <span class="dv">0</span>)</span>
+<span id="cb4-75"><a aria-label="75"></a>            .then(<span class="bu">float</span>(<span class="st">"inf"</span>))</span>
+<span id="cb4-76"><a aria-label="76"></a>            .otherwise(</span>
+<span id="cb4-77"><a aria-label="77"></a>                pl.col(<span class="st">"mean_value"</span>)</span>
+<span id="cb4-78"><a aria-label="78"></a>                <span class="op">+</span> <span class="va">self</span>.theta <span class="op">*</span> pl.col(<span class="st">"sd"</span>)</span>
+<span id="cb4-79"><a aria-label="79"></a>            ).alias(<span class="st">"decision_value"</span>)</span>
+<span id="cb4-80"><a aria-label="80"></a>        )</span>
+<span id="cb4-81"><a aria-label="81"></a>        .sort([<span class="st">"decision_value"</span>], descending<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-82"><a aria-label="82"></a>        .head(<span class="dv">1</span>)</span>
+<span id="cb4-83"><a aria-label="83"></a>        .item(<span class="dv">0</span>, <span class="st">"medication"</span>)</span>
+<span id="cb4-84"><a aria-label="84"></a>        )</span>
+<span id="cb4-85"><a aria-label="85"></a></span>
+<span id="cb4-86"><a aria-label="86"></a>        <span class="cf">return</span> {<span class="st">"medication"</span>: medication}</span>
+<span id="cb4-87"><a aria-label="87"></a></span>
+<span id="cb4-88"><a aria-label="88"></a><span class="kw">class</span> TsPolicy(SDPPolicy):</span>
+<span id="cb4-89"><a aria-label="89"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, model: SDPModel, theta:<span class="bu">float</span>, policy_name: <span class="bu">str</span> <span class="op">=</span> <span class="st">"TS"</span>, seed: <span class="bu">float</span> <span class="op">=</span> <span class="dv">42</span>):</span>
+<span id="cb4-90"><a aria-label="90"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(model, policy_name)</span>
+<span id="cb4-91"><a aria-label="91"></a>        <span class="va">self</span>.theta <span class="op">=</span> theta</span>
+<span id="cb4-92"><a aria-label="92"></a>        <span class="va">self</span>.prng <span class="op">=</span> np.random.RandomState(seed)</span>
+<span id="cb4-93"><a aria-label="93"></a></span>
+<span id="cb4-94"><a aria-label="94"></a>    <span class="kw">def</span> get_decision(<span class="va">self</span>, state, t, T):</span>
+<span id="cb4-95"><a aria-label="95"></a>        <span class="co">"""</span></span>
+<span id="cb4-96"><a aria-label="96"></a><span class="co">        Returns the decision made by the policy based on the given state.</span></span>
+<span id="cb4-97"><a aria-label="97"></a></span>
+<span id="cb4-98"><a aria-label="98"></a><span class="co">        Args:</span></span>
+<span id="cb4-99"><a aria-label="99"></a><span class="co">            state (namedtuple): The current state of the system.</span></span>
+<span id="cb4-100"><a aria-label="100"></a><span class="co">            t (float): The current time step.</span></span>
+<span id="cb4-101"><a aria-label="101"></a><span class="co">            T (float): The end of the time horizon / total number of time steps.</span></span>
+<span id="cb4-102"><a aria-label="102"></a></span>
+<span id="cb4-103"><a aria-label="103"></a><span class="co">        Returns:</span></span>
+<span id="cb4-104"><a aria-label="104"></a><span class="co">            dict: The decision made by the policy.</span></span>
+<span id="cb4-105"><a aria-label="105"></a><span class="co">        """</span></span>
+<span id="cb4-106"><a aria-label="106"></a>        sampled_values <span class="op">=</span> {</span>
+<span id="cb4-107"><a aria-label="107"></a>            drug: <span class="va">self</span>.prng.normal(</span>
+<span id="cb4-108"><a aria-label="108"></a>                loc<span class="op">=</span>mean_value,</span>
+<span id="cb4-109"><a aria-label="109"></a>                scale<span class="op">=</span> <span class="va">self</span>.theta <span class="op">*</span> state.precision[drug] <span class="op">**</span> <span class="op">-</span><span class="fl">0.5</span></span>
+<span id="cb4-110"><a aria-label="110"></a>            )</span>
+<span id="cb4-111"><a aria-label="111"></a>            <span class="cf">for</span> drug, mean_value <span class="kw">in</span> state.mean.items()</span>
+<span id="cb4-112"><a aria-label="112"></a>        }</span>
+<span id="cb4-113"><a aria-label="113"></a>        </span>
+<span id="cb4-114"><a aria-label="114"></a>        medication <span class="op">=</span> <span class="bu">max</span>(sampled_values, key<span class="op">=</span>sampled_values.get)</span>
+<span id="cb4-115"><a aria-label="115"></a></span>
+<span id="cb4-116"><a aria-label="116"></a>        <span class="cf">return</span> {<span class="st">"medication"</span>: medication}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="experiment-script" class="slide level2">
+<h2>Experiment Script</h2>
+<div id="986e59f3" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="6">
+<div class="code-slide">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a aria-label="1"></a><span class="co">"""Simulation functions for the diabetes medication example.</span></span>
+<span id="cb5-2"><a aria-label="2"></a></span>
+<span id="cb5-3"><a aria-label="3"></a><span class="co">Every function is pure: the configuration (patient profiles, grids, seeds)</span></span>
+<span id="cb5-4"><a aria-label="4"></a><span class="co">is defined in the slides and passed in explicitly.</span></span>
+<span id="cb5-5"><a aria-label="5"></a><span class="co">"""</span></span>
+<span id="cb5-6"><a aria-label="6"></a></span>
+<span id="cb5-7"><a aria-label="7"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb5-8"><a aria-label="8"></a></span>
+<span id="cb5-9"><a aria-label="9"></a><span class="im">from</span> DiabetesMedication.DiabetesMedicationModel <span class="im">import</span> DiabetesMedicationModel</span>
+<span id="cb5-10"><a aria-label="10"></a></span>
+<span id="cb5-11"><a aria-label="11"></a></span>
+<span id="cb5-12"><a aria-label="12"></a><span class="kw">def</span> typical_precision(medications, typical_sd, scale<span class="op">=</span><span class="fl">1.0</span>):</span>
+<span id="cb5-13"><a aria-label="13"></a>    <span class="co">"""Precision the agent assumes for one observation of the typical patient."""</span></span>
+<span id="cb5-14"><a aria-label="14"></a>    <span class="cf">return</span> {drug: scale <span class="op">*</span> typical_sd <span class="op">**</span> <span class="op">-</span><span class="dv">2</span> <span class="cf">for</span> drug <span class="kw">in</span> medications}</span>
+<span id="cb5-15"><a aria-label="15"></a></span>
+<span id="cb5-16"><a aria-label="16"></a></span>
+<span id="cb5-17"><a aria-label="17"></a><span class="kw">def</span> make_scenarios(</span>
+<span id="cb5-18"><a aria-label="18"></a>    medications,</span>
+<span id="cb5-19"><a aria-label="19"></a>    possible_means,</span>
+<span id="cb5-20"><a aria-label="20"></a>    possible_precisions,</span>
+<span id="cb5-21"><a aria-label="21"></a>):</span>
+<span id="cb5-22"><a aria-label="22"></a>    <span class="co">"""Patient profiles with the true means and precisions rotated.</span></span>
+<span id="cb5-23"><a aria-label="23"></a></span>
+<span id="cb5-24"><a aria-label="24"></a><span class="co">    The number of replicates equals the number of medications, so the design</span></span>
+<span id="cb5-25"><a aria-label="25"></a><span class="co">    scales with the drug set and across all profiles every medication sees</span></span>
+<span id="cb5-26"><a aria-label="26"></a><span class="co">    every (mean, precision) pair exactly once. The agent keeps the same</span></span>
+<span id="cb5-27"><a aria-label="27"></a><span class="co">    population prior in every profile; the heterogeneity is in the patient.</span></span>
+<span id="cb5-28"><a aria-label="28"></a><span class="co">    """</span></span>
+<span id="cb5-29"><a aria-label="29"></a>    n_drugs <span class="op">=</span> <span class="bu">len</span>(medications)</span>
+<span id="cb5-30"><a aria-label="30"></a>    <span class="cf">if</span> <span class="kw">not</span> (<span class="bu">len</span>(possible_means) <span class="op">==</span> <span class="bu">len</span>(possible_precisions) <span class="op">==</span> n_drugs):</span>
+<span id="cb5-31"><a aria-label="31"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(</span>
+<span id="cb5-32"><a aria-label="32"></a>            <span class="st">"medications, possible_means and possible_precisions "</span></span>
+<span id="cb5-33"><a aria-label="33"></a>            <span class="st">"must have the same length"</span></span>
+<span id="cb5-34"><a aria-label="34"></a>        )</span>
+<span id="cb5-35"><a aria-label="35"></a>    scenarios <span class="op">=</span> []</span>
+<span id="cb5-36"><a aria-label="36"></a>    <span class="cf">for</span> rotation <span class="kw">in</span> <span class="bu">range</span>(n_drugs):</span>
+<span id="cb5-37"><a aria-label="37"></a>        rotated_means <span class="op">=</span> possible_means[rotation:] <span class="op">+</span> possible_means[:rotation]</span>
+<span id="cb5-38"><a aria-label="38"></a>        true_means <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>(medications, rotated_means))</span>
+<span id="cb5-39"><a aria-label="39"></a>        <span class="cf">for</span> replicate <span class="kw">in</span> <span class="bu">range</span>(n_drugs):</span>
+<span id="cb5-40"><a aria-label="40"></a>            rotated_precision <span class="op">=</span> (</span>
+<span id="cb5-41"><a aria-label="41"></a>                possible_precisions[replicate:] <span class="op">+</span> possible_precisions[:replicate]</span>
+<span id="cb5-42"><a aria-label="42"></a>            )</span>
+<span id="cb5-43"><a aria-label="43"></a>            scenarios.append({</span>
+<span id="cb5-44"><a aria-label="44"></a>                <span class="st">"model_id"</span>: rotation <span class="op">*</span> n_drugs <span class="op">+</span> replicate,</span>
+<span id="cb5-45"><a aria-label="45"></a>                <span class="st">"rotation"</span>: rotation,</span>
+<span id="cb5-46"><a aria-label="46"></a>                <span class="st">"replicate"</span>: replicate,</span>
+<span id="cb5-47"><a aria-label="47"></a>                <span class="st">"true_means"</span>: true_means,</span>
+<span id="cb5-48"><a aria-label="48"></a>                <span class="st">"true_precision"</span>: <span class="bu">dict</span>(<span class="bu">zip</span>(medications, rotated_precision)),</span>
+<span id="cb5-49"><a aria-label="49"></a>            })</span>
+<span id="cb5-50"><a aria-label="50"></a>    <span class="cf">return</span> scenarios</span>
+<span id="cb5-51"><a aria-label="51"></a></span>
+<span id="cb5-52"><a aria-label="52"></a></span>
+<span id="cb5-53"><a aria-label="53"></a><span class="kw">def</span> run_experiment(</span>
+<span id="cb5-54"><a aria-label="54"></a>    scenarios,</span>
+<span id="cb5-55"><a aria-label="55"></a>    policy_grid,</span>
+<span id="cb5-56"><a aria-label="56"></a>    prior_means,</span>
+<span id="cb5-57"><a aria-label="57"></a>    prior_precision,</span>
+<span id="cb5-58"><a aria-label="58"></a>    assumed_precision,</span>
+<span id="cb5-59"><a aria-label="59"></a>    n_iterations,</span>
+<span id="cb5-60"><a aria-label="60"></a>    base_seed,</span>
+<span id="cb5-61"><a aria-label="61"></a>    prior_weight,</span>
+<span id="cb5-62"><a aria-label="62"></a>    T,</span>
+<span id="cb5-63"><a aria-label="63"></a>    precision_config<span class="op">=</span><span class="st">"1x"</span>,</span>
+<span id="cb5-64"><a aria-label="64"></a>):</span>
+<span id="cb5-65"><a aria-label="65"></a>    <span class="co">"""Simulate every policy/theta over the patient profiles."""</span></span>
+<span id="cb5-66"><a aria-label="66"></a>    run_rows <span class="op">=</span> []</span>
+<span id="cb5-67"><a aria-label="67"></a>    <span class="cf">for</span> scenario <span class="kw">in</span> scenarios:</span>
+<span id="cb5-68"><a aria-label="68"></a>        true_means <span class="op">=</span> scenario[<span class="st">"true_means"</span>]</span>
+<span id="cb5-69"><a aria-label="69"></a>        best_medication <span class="op">=</span> <span class="bu">max</span>(true_means, key<span class="op">=</span>true_means.get)</span>
+<span id="cb5-70"><a aria-label="70"></a></span>
+<span id="cb5-71"><a aria-label="71"></a>        <span class="cf">for</span> policy_name, (policy_class, theta_values) <span class="kw">in</span> policy_grid.items():</span>
+<span id="cb5-72"><a aria-label="72"></a>            <span class="cf">for</span> theta <span class="kw">in</span> theta_values:</span>
+<span id="cb5-73"><a aria-label="73"></a>                <span class="cf">for</span> iteration <span class="kw">in</span> <span class="bu">range</span>(n_iterations):</span>
+<span id="cb5-74"><a aria-label="74"></a>                    run_seed <span class="op">=</span> (</span>
+<span id="cb5-75"><a aria-label="75"></a>                        base_seed</span>
+<span id="cb5-76"><a aria-label="76"></a>                        <span class="op">+</span> scenario[<span class="st">"model_id"</span>] <span class="op">*</span> n_iterations</span>
+<span id="cb5-77"><a aria-label="77"></a>                        <span class="op">+</span> iteration</span>
+<span id="cb5-78"><a aria-label="78"></a>                    )</span>
+<span id="cb5-79"><a aria-label="79"></a>                    iteration_model <span class="op">=</span> DiabetesMedicationModel(</span>
+<span id="cb5-80"><a aria-label="80"></a>                        state_names<span class="op">=</span>[<span class="st">"mean"</span>, <span class="st">"precision"</span>],</span>
+<span id="cb5-81"><a aria-label="81"></a>                        S0<span class="op">=</span>{</span>
+<span id="cb5-82"><a aria-label="82"></a>                            <span class="st">"mean"</span>: <span class="bu">dict</span>(prior_means),</span>
+<span id="cb5-83"><a aria-label="83"></a>                            <span class="st">"precision"</span>: <span class="bu">dict</span>(prior_precision),</span>
+<span id="cb5-84"><a aria-label="84"></a>                        },</span>
+<span id="cb5-85"><a aria-label="85"></a>                        S_real<span class="op">=</span>{</span>
+<span id="cb5-86"><a aria-label="86"></a>                            <span class="st">"mean"</span>: <span class="bu">dict</span>(true_means),</span>
+<span id="cb5-87"><a aria-label="87"></a>                            <span class="st">"precision"</span>: <span class="bu">dict</span>(scenario[<span class="st">"true_precision"</span>]),</span>
+<span id="cb5-88"><a aria-label="88"></a>                        },</span>
+<span id="cb5-89"><a aria-label="89"></a>                        assumed_precision<span class="op">=</span>assumed_precision,</span>
+<span id="cb5-90"><a aria-label="90"></a>                        prior_weight<span class="op">=</span>prior_weight,</span>
+<span id="cb5-91"><a aria-label="91"></a>                        T<span class="op">=</span>T,</span>
+<span id="cb5-92"><a aria-label="92"></a>                        seed<span class="op">=</span>run_seed,</span>
+<span id="cb5-93"><a aria-label="93"></a>                    )</span>
+<span id="cb5-94"><a aria-label="94"></a></span>
+<span id="cb5-95"><a aria-label="95"></a>                    policy_kwargs <span class="op">=</span> {<span class="st">"model"</span>: iteration_model, <span class="st">"theta"</span>: theta}</span>
+<span id="cb5-96"><a aria-label="96"></a>                    <span class="cf">if</span> policy_name <span class="op">==</span> <span class="st">"TS"</span>:</span>
+<span id="cb5-97"><a aria-label="97"></a>                        policy_kwargs[<span class="st">"seed"</span>] <span class="op">=</span> run_seed</span>
+<span id="cb5-98"><a aria-label="98"></a></span>
+<span id="cb5-99"><a aria-label="99"></a>                    iteration_policy <span class="op">=</span> policy_class(<span class="op">**</span>policy_kwargs)</span>
+<span id="cb5-100"><a aria-label="100"></a>                    performance <span class="op">=</span> iteration_policy.run_policy(n_iterations<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb5-101"><a aria-label="101"></a>                    iteration_results <span class="op">=</span> iteration_policy.results</span>
+<span id="cb5-102"><a aria-label="102"></a>                    terminal <span class="op">=</span> iteration_results.<span class="bu">filter</span>(</span>
+<span id="cb5-103"><a aria-label="103"></a>                        pl.col(<span class="st">"is_terminal"</span>)</span>
+<span id="cb5-104"><a aria-label="104"></a>                    ).row(<span class="dv">0</span>, named<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-105"><a aria-label="105"></a>                    decisions <span class="op">=</span> iteration_results.<span class="bu">filter</span>(</span>
+<span id="cb5-106"><a aria-label="106"></a>                        <span class="op">~</span>pl.col(<span class="st">"is_terminal"</span>)</span>
+<span id="cb5-107"><a aria-label="107"></a>                    )</span>
+<span id="cb5-108"><a aria-label="108"></a></span>
+<span id="cb5-109"><a aria-label="109"></a>                    estimated_best <span class="op">=</span> <span class="bu">max</span>(</span>
+<span id="cb5-110"><a aria-label="110"></a>                        terminal[<span class="st">"mean"</span>],</span>
+<span id="cb5-111"><a aria-label="111"></a>                        key<span class="op">=</span>terminal[<span class="st">"mean"</span>].get,</span>
+<span id="cb5-112"><a aria-label="112"></a>                    )</span>
+<span id="cb5-113"><a aria-label="113"></a>                    best_choice_rate <span class="op">=</span> decisions.select(</span>
+<span id="cb5-114"><a aria-label="114"></a>                        (pl.col(<span class="st">"medication"</span>) <span class="op">==</span> best_medication)</span>
+<span id="cb5-115"><a aria-label="115"></a>                        .mean()</span>
+<span id="cb5-116"><a aria-label="116"></a>                        .alias(<span class="st">"best_choice_rate"</span>)</span>
+<span id="cb5-117"><a aria-label="117"></a>                    ).item()</span>
+<span id="cb5-118"><a aria-label="118"></a>                    n_steps <span class="op">=</span> terminal[<span class="st">"t"</span>]</span>
+<span id="cb5-119"><a aria-label="119"></a>                    selected_best <span class="op">=</span> terminal[<span class="st">"medication"</span>] <span class="op">==</span> best_medication</span>
+<span id="cb5-120"><a aria-label="120"></a></span>
+<span id="cb5-121"><a aria-label="121"></a>                    run_rows.append({</span>
+<span id="cb5-122"><a aria-label="122"></a>                        <span class="st">"precision_config"</span>: precision_config,</span>
+<span id="cb5-123"><a aria-label="123"></a>                        <span class="st">"model_id"</span>: scenario[<span class="st">"model_id"</span>],</span>
+<span id="cb5-124"><a aria-label="124"></a>                        <span class="st">"rotation"</span>: scenario[<span class="st">"rotation"</span>],</span>
+<span id="cb5-125"><a aria-label="125"></a>                        <span class="st">"replicate"</span>: scenario[<span class="st">"replicate"</span>],</span>
+<span id="cb5-126"><a aria-label="126"></a>                        <span class="st">"iteration"</span>: iteration,</span>
+<span id="cb5-127"><a aria-label="127"></a>                        <span class="st">"policy"</span>: policy_name,</span>
+<span id="cb5-128"><a aria-label="128"></a>                        <span class="st">"theta"</span>: theta,</span>
+<span id="cb5-129"><a aria-label="129"></a>                        <span class="st">"performance"</span>: performance,</span>
+<span id="cb5-130"><a aria-label="130"></a>                        <span class="st">"n_steps"</span>: n_steps,</span>
+<span id="cb5-131"><a aria-label="131"></a>                        <span class="st">"reward_per_step"</span>: performance <span class="op">/</span> n_steps,</span>
+<span id="cb5-132"><a aria-label="132"></a>                        <span class="st">"selected_best"</span>: selected_best,</span>
+<span id="cb5-133"><a aria-label="133"></a>                        <span class="st">"identified_best"</span>: estimated_best <span class="op">==</span> best_medication,</span>
+<span id="cb5-134"><a aria-label="134"></a>                        <span class="st">"best_choice_rate"</span>: best_choice_rate,</span>
+<span id="cb5-135"><a aria-label="135"></a>                    })</span>
+<span id="cb5-136"><a aria-label="136"></a></span>
+<span id="cb5-137"><a aria-label="137"></a>    <span class="cf">return</span> pl.DataFrame(run_rows)</span>
+<span id="cb5-138"><a aria-label="138"></a></span>
+<span id="cb5-139"><a aria-label="139"></a></span>
+<span id="cb5-140"><a aria-label="140"></a><span class="kw">def</span> aggregate_results(runs):</span>
+<span id="cb5-141"><a aria-label="141"></a>    <span class="co">"""Average iterations within profiles, then summarize across profiles.</span></span>
+<span id="cb5-142"><a aria-label="142"></a></span>
+<span id="cb5-143"><a aria-label="143"></a><span class="co">    Collapsing the Monte Carlo iterations first makes each patient profile one</span></span>
+<span id="cb5-144"><a aria-label="144"></a><span class="co">    unit, so the shares and the average steps describe profiles rather than</span></span>
+<span id="cb5-145"><a aria-label="145"></a><span class="co">    iteration noise.</span></span>
+<span id="cb5-146"><a aria-label="146"></a><span class="co">    """</span></span>
+<span id="cb5-147"><a aria-label="147"></a>    performance_by_theta <span class="op">=</span> (</span>
+<span id="cb5-148"><a aria-label="148"></a>        runs</span>
+<span id="cb5-149"><a aria-label="149"></a>        .group_by(</span>
+<span id="cb5-150"><a aria-label="150"></a>            [<span class="st">"precision_config"</span>, <span class="st">"model_id"</span>, <span class="st">"rotation"</span>, <span class="st">"replicate"</span>, <span class="st">"policy"</span>, <span class="st">"theta"</span>]</span>
+<span id="cb5-151"><a aria-label="151"></a>        )</span>
+<span id="cb5-152"><a aria-label="152"></a>        .agg([</span>
+<span id="cb5-153"><a aria-label="153"></a>            pl.col(<span class="st">"reward_per_step"</span>).mean().alias(<span class="st">"performance_per_step"</span>),</span>
+<span id="cb5-154"><a aria-label="154"></a>            pl.col(<span class="st">"n_steps"</span>).mean(),</span>
+<span id="cb5-155"><a aria-label="155"></a>            pl.col(<span class="st">"identified_best"</span>).mean(),</span>
+<span id="cb5-156"><a aria-label="156"></a>            pl.col(<span class="st">"selected_best"</span>).mean(),</span>
+<span id="cb5-157"><a aria-label="157"></a>            pl.col(<span class="st">"best_choice_rate"</span>).mean(),</span>
+<span id="cb5-158"><a aria-label="158"></a>        ])</span>
+<span id="cb5-159"><a aria-label="159"></a>        .group_by([<span class="st">"precision_config"</span>, <span class="st">"policy"</span>, <span class="st">"theta"</span>])</span>
+<span id="cb5-160"><a aria-label="160"></a>        .agg([</span>
+<span id="cb5-161"><a aria-label="161"></a>            pl.col(<span class="st">"performance_per_step"</span>).mean().alias(<span class="st">"mean_performance"</span>),</span>
+<span id="cb5-162"><a aria-label="162"></a>            (<span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"identified_best"</span>).mean()).alias(<span class="st">"best_identification_pct"</span>),</span>
+<span id="cb5-163"><a aria-label="163"></a>            pl.col(<span class="st">"selected_best"</span>).mean().alias(<span class="st">"correct_medicine_prop"</span>),</span>
+<span id="cb5-164"><a aria-label="164"></a>            (<span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"selected_best"</span>).mean()).alias(<span class="st">"correct_medicine_pct"</span>),</span>
+<span id="cb5-165"><a aria-label="165"></a>            (<span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"best_choice_rate"</span>).mean()).alias(<span class="st">"best_choice_pct"</span>),</span>
+<span id="cb5-166"><a aria-label="166"></a>            pl.col(<span class="st">"n_steps"</span>).mean().alias(<span class="st">"avg_iterations"</span>),</span>
+<span id="cb5-167"><a aria-label="167"></a>        ])</span>
+<span id="cb5-168"><a aria-label="168"></a>    )</span>
+<span id="cb5-169"><a aria-label="169"></a>    <span class="cf">return</span> performance_by_theta</span>
+<span id="cb5-170"><a aria-label="170"></a></span>
+<span id="cb5-171"><a aria-label="171"></a></span>
+<span id="cb5-172"><a aria-label="172"></a><span class="kw">def</span> summarize_policies(performance_by_theta):</span>
+<span id="cb5-173"><a aria-label="173"></a>    <span class="co">"""Best theta per policy/config.</span></span>
+<span id="cb5-174"><a aria-label="174"></a></span>
+<span id="cb5-175"><a aria-label="175"></a><span class="co">    Reliability comes first: the best theta maximizes the share of profiles</span></span>
+<span id="cb5-176"><a aria-label="176"></a><span class="co">    that settle on the correct medication, then minimizes the average number</span></span>
+<span id="cb5-177"><a aria-label="177"></a><span class="co">    of steps, and finally maximizes the mean performance.</span></span>
+<span id="cb5-178"><a aria-label="178"></a><span class="co">    """</span></span>
+<span id="cb5-179"><a aria-label="179"></a>    ranking_by <span class="op">=</span> [<span class="st">"correct_medicine_prop"</span>, <span class="st">"avg_iterations"</span>, <span class="st">"mean_performance"</span>]</span>
+<span id="cb5-180"><a aria-label="180"></a>    ranking_descending <span class="op">=</span> [<span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>]</span>
+<span id="cb5-181"><a aria-label="181"></a>    best_theta <span class="op">=</span> (</span>
+<span id="cb5-182"><a aria-label="182"></a>        performance_by_theta</span>
+<span id="cb5-183"><a aria-label="183"></a>        .sort(ranking_by, descending<span class="op">=</span>ranking_descending)</span>
+<span id="cb5-184"><a aria-label="184"></a>        .unique(</span>
+<span id="cb5-185"><a aria-label="185"></a>            subset<span class="op">=</span>[<span class="st">"precision_config"</span>, <span class="st">"policy"</span>],</span>
+<span id="cb5-186"><a aria-label="186"></a>            keep<span class="op">=</span><span class="st">"first"</span>,</span>
+<span id="cb5-187"><a aria-label="187"></a>            maintain_order<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb5-188"><a aria-label="188"></a>        )</span>
+<span id="cb5-189"><a aria-label="189"></a>        .select([<span class="st">"precision_config"</span>, <span class="st">"policy"</span>, <span class="st">"theta"</span>])</span>
+<span id="cb5-190"><a aria-label="190"></a>    )</span>
+<span id="cb5-191"><a aria-label="191"></a></span>
+<span id="cb5-192"><a aria-label="192"></a>    policy_summary <span class="op">=</span> (</span>
+<span id="cb5-193"><a aria-label="193"></a>        performance_by_theta</span>
+<span id="cb5-194"><a aria-label="194"></a>        .join(best_theta, on<span class="op">=</span>[<span class="st">"precision_config"</span>, <span class="st">"policy"</span>, <span class="st">"theta"</span>])</span>
+<span id="cb5-195"><a aria-label="195"></a>        .sort(ranking_by, descending<span class="op">=</span>ranking_descending)</span>
+<span id="cb5-196"><a aria-label="196"></a>    )</span>
+<span id="cb5-197"><a aria-label="197"></a></span>
+<span id="cb5-198"><a aria-label="198"></a>    <span class="cf">return</span> policy_summary</span>
+<span id="cb5-199"><a aria-label="199"></a></span>
+<span id="cb5-200"><a aria-label="200"></a></span>
+<span id="cb5-201"><a aria-label="201"></a><span class="kw">def</span> check_ucb_invariance(performance_by_theta, tolerance<span class="op">=</span><span class="fl">10.0</span>):</span>
+<span id="cb5-202"><a aria-label="202"></a>    <span class="co">"""UCB's bonus ignores β^W, so its metrics should barely move.</span></span>
+<span id="cb5-203"><a aria-label="203"></a></span>
+<span id="cb5-204"><a aria-label="204"></a><span class="co">    The posterior mean (and the rotated prior precision) still depend on</span></span>
+<span id="cb5-205"><a aria-label="205"></a><span class="co">    β^W, so exact invariance is not expected; a large change would indicate</span></span>
+<span id="cb5-206"><a aria-label="206"></a><span class="co">    that β^W leaked into UCB.</span></span>
+<span id="cb5-207"><a aria-label="207"></a><span class="co">    """</span></span>
+<span id="cb5-208"><a aria-label="208"></a>    max_delta <span class="op">=</span> (</span>
+<span id="cb5-209"><a aria-label="209"></a>        performance_by_theta</span>
+<span id="cb5-210"><a aria-label="210"></a>        .<span class="bu">filter</span>(pl.col(<span class="st">"policy"</span>) <span class="op">==</span> <span class="st">"UCB"</span>)</span>
+<span id="cb5-211"><a aria-label="211"></a>        .group_by(<span class="st">"theta"</span>)</span>
+<span id="cb5-212"><a aria-label="212"></a>        .agg(</span>
+<span id="cb5-213"><a aria-label="213"></a>            (</span>
+<span id="cb5-214"><a aria-label="214"></a>                pl.col(<span class="st">"best_identification_pct"</span>).<span class="bu">max</span>()</span>
+<span id="cb5-215"><a aria-label="215"></a>                <span class="op">-</span> pl.col(<span class="st">"best_identification_pct"</span>).<span class="bu">min</span>()</span>
+<span id="cb5-216"><a aria-label="216"></a>            ).alias(<span class="st">"delta"</span>)</span>
+<span id="cb5-217"><a aria-label="217"></a>        )[<span class="st">"delta"</span>]</span>
+<span id="cb5-218"><a aria-label="218"></a>        .<span class="bu">max</span>()</span>
+<span id="cb5-219"><a aria-label="219"></a>    )</span>
+<span id="cb5-220"><a aria-label="220"></a>    <span class="cf">assert</span> max_delta <span class="op">&lt;</span> tolerance, (</span>
+<span id="cb5-221"><a aria-label="221"></a>        <span class="ss">f"UCB identification moved </span><span class="sc">{</span>max_delta<span class="sc">:.1f}</span><span class="ss"> pp with β^W "</span></span>
+<span id="cb5-222"><a aria-label="222"></a>        <span class="ss">f"(tolerance </span><span class="sc">{</span>tolerance<span class="sc">}</span><span class="ss">)"</span></span>
+<span id="cb5-223"><a aria-label="223"></a>    )</span>
+<span id="cb5-224"><a aria-label="224"></a>    <span class="cf">return</span> max_delta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="run-the-simulations" class="slide level2">
+<h2>Run the simulations</h2>
+<div id="a4098473" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a aria-label="1"></a><span class="im">from</span> DiabetesMedication.Experiment <span class="im">import</span> (</span>
+<span id="cb6-2"><a aria-label="2"></a>    aggregate_results,</span>
+<span id="cb6-3"><a aria-label="3"></a>    make_scenarios,</span>
+<span id="cb6-4"><a aria-label="4"></a>    run_experiment,</span>
+<span id="cb6-5"><a aria-label="5"></a>    summarize_policies,</span>
+<span id="cb6-6"><a aria-label="6"></a>    typical_precision</span>
+<span id="cb6-7"><a aria-label="7"></a>)</span>
+<span id="cb6-8"><a aria-label="8"></a></span>
+<span id="cb6-9"><a aria-label="9"></a>scenarios <span class="op">=</span> make_scenarios(</span>
+<span id="cb6-10"><a aria-label="10"></a>    MEDICATIONS,</span>
+<span id="cb6-11"><a aria-label="11"></a>    POSSIBLE_MEANS,</span>
+<span id="cb6-12"><a aria-label="12"></a>    POSSIBLE_PRECISIONS,</span>
+<span id="cb6-13"><a aria-label="13"></a>)</span>
+<span id="cb6-14"><a aria-label="14"></a>runs <span class="op">=</span> run_experiment(</span>
+<span id="cb6-15"><a aria-label="15"></a>    scenarios,</span>
+<span id="cb6-16"><a aria-label="16"></a>    POLICY_GRID,</span>
+<span id="cb6-17"><a aria-label="17"></a>    prior_means<span class="op">=</span>INITIAL_MEANS,</span>
+<span id="cb6-18"><a aria-label="18"></a>    prior_precision<span class="op">=</span>INITIAL_PRECISION,</span>
+<span id="cb6-19"><a aria-label="19"></a>    assumed_precision<span class="op">=</span>typical_precision(MEDICATIONS, TYPICAL_SD),</span>
+<span id="cb6-20"><a aria-label="20"></a>    n_iterations<span class="op">=</span>N_ITERATIONS,</span>
+<span id="cb6-21"><a aria-label="21"></a>    base_seed<span class="op">=</span>BASE_SEED,</span>
+<span id="cb6-22"><a aria-label="22"></a>    prior_weight<span class="op">=</span>PRIOR_WEIGHT,</span>
+<span id="cb6-23"><a aria-label="23"></a>    T<span class="op">=</span>MAX_T,</span>
+<span id="cb6-24"><a aria-label="24"></a>)</span>
+<span id="cb6-25"><a aria-label="25"></a>performance_by_theta <span class="op">=</span> aggregate_results(runs)</span>
+<span id="cb6-26"><a aria-label="26"></a>policy_summary <span class="op">=</span> summarize_policies(performance_by_theta)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="transition-function-precision-convergence" class="slide level2">
+<h2>Transition function: precision convergence</h2>
+<div id="da63544a" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+<figure>
+<p><img data-src="04_files/figure-revealjs/cell-9-output-1.png" width="960" height="480"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The estimate converges to each drug’s true precision; the prior fades as <span class="math inline">n_x</span> grows.</li>
+</ul>
+</section>
+<section id="sensitivity-of-ie-and-ts-to-the-betaw-prior" class="slide level2">
+<h2>Sensitivity of IE and TS to the <span class="math inline">\beta^W</span> prior</h2>
+<div id="615558b3" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-stdout">
+<pre><code>UCB max identification change across precision beliefs: 4.00 pp</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+<figure>
+<p><img data-src="04_files/figure-revealjs/cell-10-output-2.png" width="960" height="480"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="why-the-betaw-prior-moves-ucb-and-ie-but-not-ts" class="slide level2">
+<h2>Why the <span class="math inline">\beta^W</span> prior moves UCB and IE but not TS</h2>
+<ul>
+<li><p><strong>IE</strong> (4.7): <span class="math inline">\bar{\sigma}_x^n = 1/\sqrt{\beta_x^n}</span>, and <span class="math inline">\beta_x^{n+1} = \beta_x^n + \widehat\beta_x^W</span>. Scaling <span class="math inline">\beta^W</span> rescales the bonus directly → the tuned <span class="math inline">\theta^{\text{IE}}</span> is miscalibrated.</p></li>
+<li><p><strong>UCB</strong> (4.6): bonus is count-based, but <span class="math inline">\bar{\mu}_x^n</span> moves with <span class="math inline">\beta^W</span>. A fixed exploration pressure against shifting means → the argmax changes.</p></li>
+<li><p><strong>TS</strong> (4.8): self-regulating. Higher <span class="math inline">\beta^W</span> → tighter <span class="math inline">\bar{\sigma}_x^n</span> → more concentrated samples → less exploration automatically. The mechanism absorbs the prior change without re-tuning <span class="math inline">\theta</span>.</p></li>
+</ul>
+</section>
+<section id="policy-performance" class="slide level2">
+<h2>Policy performance</h2>
+<ul>
+<li>Best <span class="math inline">\theta</span> per policy: highest share of profiles settling on the correct medicine, then fewest steps (ties broken by performance).</li>
+<li><code>steps</code>: mean iterations per run; <code>correct_medicine_pct</code>: share ending on the correct medicine; <code>performance</code>: mean A1c reduction per step.</li>
+<li>Behavior plot: metrics that move with <span class="math inline">\theta</span> (steps, correct medicine, best-choice rate).</li>
+</ul>
+</section>
+<section id="theta-sensitivity-behavior" class="slide level2">
+<h2>Theta sensitivity: behavior</h2>
+<div id="d4e65770" class="cell" data-execution_count="10">
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div>
+<figure>
+<p><img data-src="04_files/figure-revealjs/cell-11-output-1.png" width="960" height="480"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="decision" class="slide level2">
+<h2>Decision</h2>
+<div id="72018bdd" class="cell" data-execution_count="11">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="11">
+<p><strong>Use TS with <span class="math inline">\theta=2.0</span>: the most reliable option.</strong></p>
+<table style="font-size:0.55em; margin:auto;">
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Policy
+</th>
+<th>
+θ
+</th>
+<th>
+Correct
+</th>
+<th>
+Steps
+</th>
+<th>
+Performance
+</th>
+</tr>
+</thead>
+<tbody>
+<tr style="font-weight:bold;">
+<td>
+1
+</td>
+<td>
+TS
+</td>
+<td>
+2.0
+</td>
+<td>
+100.0%
+</td>
+<td>
+76.6
+</td>
+<td>
+0.425
+</td>
+</tr>
+<tr>
+<td>
+2
+</td>
+<td>
+UCB
+</td>
+<td>
+1.0
+</td>
+<td>
+100.0%
+</td>
+<td>
+319.7
+</td>
+<td>
+0.406
+</td>
+</tr>
+<tr>
+<td>
+3
+</td>
+<td>
+UCB
+</td>
+<td>
+0.5
+</td>
+<td>
+98.7%
+</td>
+<td>
+121.2
+</td>
+<td>
+0.417
+</td>
+</tr>
+<tr>
+<td>
+4
+</td>
+<td>
+UCB
+</td>
+<td>
+0.25
+</td>
+<td>
+97.3%
+</td>
+<td>
+43.3
+</td>
+<td>
+0.427
+</td>
+</tr>
+<tr>
+<td>
+5
+</td>
+<td>
+TS
+</td>
+<td>
+1.0
+</td>
+<td>
+96.0%
+</td>
+<td>
+33.1
+</td>
+<td>
+0.433
+</td>
+</tr>
+<tr>
+<td>
+6
+</td>
+<td>
+IE
+</td>
+<td>
+2.0
+</td>
+<td>
+90.7%
+</td>
+<td>
+20.0
+</td>
+<td>
+0.417
+</td>
+</tr>
+<tr>
+<td>
+7
+</td>
+<td>
+IE
+</td>
+<td>
+4.0
+</td>
+<td>
+88.0%
+</td>
+<td>
+35.0
+</td>
+<td>
+0.420
+</td>
+</tr>
+<tr>
+<td>
+8
+</td>
+<td>
+TS
+</td>
+<td>
+0.5
+</td>
+<td>
+81.3%
+</td>
+<td>
+18.5
+</td>
+<td>
+0.434
+</td>
+</tr>
+<tr>
+<td>
+9
+</td>
+<td>
+IE
+</td>
+<td>
+1.0
+</td>
+<td>
+77.3%
+</td>
+<td>
+16.9
+</td>
+<td>
+0.409
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tradeoff:</strong> TS leads on reliability (100.0% in 76.6 steps). The fastest option that stays above 90% is IE (<span class="math inline">\theta=2.0</span>) at 20.0 steps and 90.7%: 56.6 fewer steps, 9.3 pp less reliable, performance 0.417 vs 0.425.</p>
+</div>
+</div>
+</section>
+<section id="which-policy-for-the-real-world" class="slide level2">
+<h2>Which policy for the real world?</h2>
+<ul>
+<li><strong>TS</strong> wins on reliability but tolerates a wrong <span class="math inline">\beta^W</span>: the prior washes out over time.</li>
+<li><strong>IE</strong> finds the optimal medication in fewer steps, <strong>but</strong> its bonus <span class="math inline">\bar{\sigma}_x^n</span> is only correct when <span class="math inline">\beta^W</span> reflects the patient’s actual observation noise.</li>
+<li><strong>In practice:</strong> estimate <span class="math inline">\beta^W</span> per patient (e.g., from a run-in period) before deploying IE; otherwise fall back to TS, which degrades gracefully.</li>
+<li><strong>Takeaway:</strong> robustness (TS) vs efficiency (IE) is a prior-estimation problem, not an algorithmic one.</li>
 </ul>
 
 
@@ -415,7 +1469,6 @@ X^{\text{IE}}(S^n \mid \theta^{\text{IE}}) = \arg\max_{x \in \mathcal{X}} \left(
   <script src="../site_libs/revealjs/plugin/notes/notes.js"></script>
   <script src="../site_libs/revealjs/plugin/search/search.js"></script>
   <script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script>
-  <script src="../site_libs/revealjs/plugin/math/math.js"></script>
   <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
 
   <script>
@@ -583,27 +1636,9 @@ X^{\text{IE}}(S^n \mid \theta^{\text{IE}}) = \arg\max_{x \in \mathcal{X}} \left(
         // Factor of the display size that should remain empty around the content
         margin: 0.1,
 
-        math: {
-          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
-          config: 'TeX-AMS_HTML-full',
-          tex2jax: {
-            inlineMath: [['\\(','\\)']],
-            displayMath: [['\\[','\\]']],
-            balanceBraces: true,
-            processEscapes: false,
-            processRefs: true,
-            processEnvironments: true,
-            preview: 'TeX',
-            skipTags: ['script','noscript','style','textarea','pre','code'],
-            ignoreClass: 'tex2jax_ignore',
-            processClass: 'tex2jax_process'
-          },
-        },
-
         // reveal.js plugins
         plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
 
-          RevealMath,
           RevealNotes,
           RevealSearch,
           RevealZoom

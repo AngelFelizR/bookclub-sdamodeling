@@ -1413,7 +1413,7 @@
     "href": "slides/02.html#b-cont.-6",
     "title": "An asset selling problem",
     "section": "2.9 B (Cont.)",
-    "text": "2.9 B (Cont.)\n\ndef payoff(theta, path, T):\n    # Pad with two copies of p0 for the missing lags p_{-1}, p_{-2}.\n    ext = np.concatenate([[path[0], path[0]], path])\n    for t in range(T):\n        pt = ext[t + 2]\n        pbar = 0.7 * ext[t + 2] + 0.2 * ext[t + 1] + 0.1 * ext[t]\n        if pt &lt; pbar - theta or pt &gt; pbar + theta or t == T - 1:\n            return pt\n\nN, T = 200, 20\npaths = generate_paths(N, T)\nthetas = np.arange(0.0, 10.5, 0.5)\n\nstart = time.time()\nmeans = [np.mean([payoff(th, p, T) for p in paths]) for th in thetas]\nelapsed = time.time() - start\n\nprint(f\"Best theta: {thetas[int(np.argmax(means))]}, mean contribution {max(means):.4f}\")\nprint(f\"Elapsed (21 thetas x {N} paths): {elapsed:.3f}s\")\n\nBest theta: 2.5, mean contribution 13.7363\nElapsed (21 thetas x 200 paths): 0.049s"
+    "text": "2.9 B (Cont.)\n\ndef payoff(theta, path, T):\n    # Pad with two copies of p0 for the missing lags p_{-1}, p_{-2}.\n    ext = np.concatenate([[path[0], path[0]], path])\n    for t in range(T):\n        pt = ext[t + 2]\n        pbar = 0.7 * ext[t + 2] + 0.2 * ext[t + 1] + 0.1 * ext[t]\n        if pt &lt; pbar - theta or pt &gt; pbar + theta or t == T - 1:\n            return pt\n\nN, T = 200, 20\npaths = generate_paths(N, T)\nthetas = np.arange(0.0, 10.5, 0.5)\n\nstart = time.time()\nmeans = [np.mean([payoff(th, p, T) for p in paths]) for th in thetas]\nelapsed = time.time() - start\n\nprint(f\"Best theta: {thetas[int(np.argmax(means))]}, mean contribution {max(means):.4f}\")\nprint(f\"Elapsed (21 thetas x {N} paths): {elapsed:.3f}s\")\n\nBest theta: 2.5, mean contribution 13.7363\nElapsed (21 thetas x 200 paths): 0.047s"
   },
   {
     "objectID": "slides/02.html#b-cont.-7",
@@ -1472,151 +1472,277 @@
     "text": "2.11 B\nSuggest a parametric form for \\(\\theta(\\bar p_t)\\) capturing “larger \\(\\theta\\) for larger \\(\\bar p_t\\)”. What parameters do you now search over?\n\nA simple choice is a linear threshold in the price level:\n\n\\[\n\\theta(\\bar p_t) = \\theta_0 + \\theta_1 \\bar p_t, \\qquad \\theta_1 &gt; 0,\n\\]\n\nor a proportional form \\(\\theta(\\bar p_t) = \\theta_0 \\bar p_t\\). This collapses the 10-table entries into just two parameters, \\((\\theta_0, \\theta_1)\\), keeping the search low-dimensional (a small 2-D grid or a coordinate search) while still capturing the intuition that deviations must be larger at higher price levels."
   },
   {
-    "objectID": "slides/04.html#objetive",
-    "href": "slides/04.html#objetive",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Objetive",
-    "text": "Objetive\nTo learn the best of a set of diabetes medications for a particular patient to maximize the reduction in blood sugar.\nWe want to use what we learn from one patient for other patients with similar attributes."
+    "objectID": "slides/04.html#objective",
+    "href": "slides/04.html#objective",
+    "title": "Learning the best diabetes medication",
+    "section": "Objective",
+    "text": "Objective\n\nLearn the best diabetes medication for a patient to maximize blood-sugar reduction.\nTransfer what we learn to patients with similar attributes."
   },
   {
-    "objectID": "slides/04.html#narrative",
-    "href": "slides/04.html#narrative",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Narrative",
-    "text": "Narrative\nProcess\n\nTry a medication\nObserve a noisy response\nUpdate our beliefs\nDecide what to try next"
+    "objectID": "slides/04.html#the-decision-process",
+    "href": "slides/04.html#the-decision-process",
+    "title": "Learning the best diabetes medication",
+    "section": "The decision process",
+    "text": "The decision process\nProcess\n\nTry a medication\nObserve a noisy response\nUpdate our beliefs\nDecide what to try next"
   },
   {
-    "objectID": "slides/04.html#narrative-1",
-    "href": "slides/04.html#narrative-1",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Narrative",
-    "text": "Narrative\n\nWhat we observe from one medication does not tell us anything about the performance of other medications (independent beliefs)\nThe dosage is determined by the type of medication and the weight of the patient.\nSuccessive time periods are linked by what we believe about unknown parameters"
+    "objectID": "slides/04.html#what-we-believe",
+    "href": "slides/04.html#what-we-believe",
+    "title": "Learning the best diabetes medication",
+    "section": "What we believe",
+    "text": "What we believe\n\nWhat we observe from one medication does not tell us anything about the performance of other medications (independent beliefs)\nThe dosage is determined by the type of medication and the weight of the patient.\nSuccessive time periods are linked by what we believe about unknown parameters"
   },
   {
-    "objectID": "slides/04.html#narrative-2",
-    "href": "slides/04.html#narrative-2",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Narrative",
-    "text": "Narrative\n\nThe attributes of a patient introduced as state variables (contextual bandit problem)\nExperimenting with different drugs is a slow process (several weeks before it is possible to assess the effect a drug)\nThe characteristics of the patient do not change our belief about the performance of each drug for an individual patient"
+    "objectID": "slides/04.html#patient-attributes",
+    "href": "slides/04.html#patient-attributes",
+    "title": "Learning the best diabetes medication",
+    "section": "Patient attributes",
+    "text": "Patient attributes\n\nPatient attributes enter as state variables (contextual bandit problem).\nExperimenting with different drugs is slow (several weeks before the effect of a drug can be assessed).\nThe attributes are context: they do not change our belief about each drug’s effect for that patient."
   },
   {
-    "objectID": "slides/04.html#narrative-assumed",
-    "href": "slides/04.html#narrative-assumed",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Narrative (assumed)",
-    "text": "Narrative (assumed)\nA natural starting point is to measure A1c before treatment and then observe it during follow-up.\n\\[\n\\widehat A_0=\\frac{A_{0,1}+A_{0,2}+A_{0,3}}{3}.\n\\]\nWe then define the observed reduction as\n\\[\nY_t=\\widehat A_0-A_t.\n\\]\nFor example, if the baseline is 7.40% and the later A1c is 7.10%, the observed reduction is 0.30 percentage points, not a 0.30% relative reduction."
+    "objectID": "slides/04.html#measuring-a1c-assumed",
+    "href": "slides/04.html#measuring-a1c-assumed",
+    "title": "Learning the best diabetes medication",
+    "section": "Measuring A1c (assumed)",
+    "text": "Measuring A1c (assumed)\n\nBaseline A1c: average of three readings before treatment.\nObserved reduction: baseline minus current A1c.\nExample: 7.40% → 7.10% is 0.30 points, not 0.30%.\n\n\n\\widehat A_0=\\frac{A_{0,1}+A_{0,2}+A_{0,3}}{3},\n\\qquad\nY_t=\\widehat A_0-A_t."
   },
   {
-    "objectID": "slides/04.html#narrative-3",
-    "href": "slides/04.html#narrative-3",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Narrative",
-    "text": "Narrative\n\nDrugs to evaluate:\n\nSensitizers\n\nTarget liver, muscle, and fat cells to directly increase insulin sensitivity\nMay cause fluid retention (bad if history of kidney failure)\nMetformin is the most common drug and works for 70% of patients, so it’s the first choice to try."
+    "objectID": "slides/04.html#drug-families-sensitizers",
+    "href": "slides/04.html#drug-families-sensitizers",
+    "title": "Learning the best diabetes medication",
+    "section": "Drug families: sensitizers",
+    "text": "Drug families: sensitizers\n\nSensitizers: raise insulin sensitivity (liver, muscle, fat).\n\nFluid retention risk (worse with kidney failure).\nMetformin: most common drug, works for 70% of patients → try it first."
   },
   {
-    "objectID": "slides/04.html#narrative-4",
-    "href": "slides/04.html#narrative-4",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Narrative",
-    "text": "Narrative\n\nDrugs to evaluate:\n\nSecretagogues\n\nIncrease insulin sensitivity by targeting the pancreas\nMay cause hypoglycemia and weight gain\n\nAlpha-glucosidase inhibitor\n\nSlow the rate of starch meta-bolism in the intestine\nMay cause digestive problem\n\nPeptide analogs\n\nMimic natural hormones in the body that stimulate insulin production."
+    "objectID": "slides/04.html#drug-families-others",
+    "href": "slides/04.html#drug-families-others",
+    "title": "Learning the best diabetes medication",
+    "section": "Drug families: others",
+    "text": "Drug families: others\n\nSecretagogues: target the pancreas to raise insulin sensitivity; risk of hypoglycemia and weight gain.\nAlpha-glucosidase inhibitor: slows intestinal starch breakdown; may cause digestive issues.\nPeptide analogs: mimic hormones that stimulate insulin production."
   },
   {
     "objectID": "slides/04.html#framing-the-problem",
     "href": "slides/04.html#framing-the-problem",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "title": "Learning the best diabetes medication",
     "section": "Framing the problem",
     "text": "Framing the problem\n\nMetrics: A1c down to a target level\nDecisions: Type of medication to administer\nUncertainties: Patient might not tolerate a medication."
   },
   {
-    "objectID": "slides/04.html#mathematical-model",
-    "href": "slides/04.html#mathematical-model",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Mathematical model",
-    "text": "Mathematical model\nState variables \\(S_t\\)\n\\[\nS^0 = (\\bar{\\mu}^0_x, \\bar{\\sigma}^0_x)_{x \\in \\chi}\n\\]\nWhere:\n\\(\\bar{\\mu}^0_x\\) is the mean reduction in the A1c for drug choice \\(x\\) across the population\n\\(\\bar{\\sigma}^0_x\\) is the standard deviation in the reduction in A1c for drug \\(x\\)\n\\(\\chi\\) represents the five drug choices \\(\\{x_1, x_2, x_3, x_4, x_5\\}\\)"
+    "objectID": "slides/04.html#state-variables-s0",
+    "href": "slides/04.html#state-variables-s0",
+    "title": "Learning the best diabetes medication",
+    "section": "State variables S^0",
+    "text": "State variables S^0\n\nS^0 = (\\bar{\\mu}^0_x, \\bar{\\sigma}^0_x)_{x \\in \\chi}\n\nWhere:\n\\bar{\\mu}^0_x is the mean reduction in the A1c for drug choice x across the population\n\\bar{\\sigma}^0_x is the standard deviation in the reduction in A1c for drug x\n\\chi represents the five drug choices \\{x_1, x_2, x_3, x_4, x_5\\}"
   },
   {
-    "objectID": "slides/04.html#mathematical-model-1",
-    "href": "slides/04.html#mathematical-model-1",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Mathematical model",
-    "text": "Mathematical model\nState variables \\(S_t\\)\n\\[\n\\beta_x^n=\\frac{1}{\\left( \\sigma_{x}^n \\right)^2 }.\n\\]\n\\[\nS^n = (\\bar{\\mu}^n_x, \\beta_x^n)_{x \\in \\chi}\n\\]\nWhere:\n\\(\\bar{\\mu}^0_x\\) is the mean reduction in the A1c for drug choice \\(x\\) across the population\n\\(\\bar{\\sigma}^0_x\\) is the precision of our belief\n\\(\\chi\\) represents the five drug choices \\(\\{x_1, x_2, x_3, x_4, x_5\\}\\)"
+    "objectID": "slides/04.html#state-variables-sn",
+    "href": "slides/04.html#state-variables-sn",
+    "title": "Learning the best diabetes medication",
+    "section": "State variables S^n",
+    "text": "State variables S^n\n\n\\beta_x^n=\\frac{1}{\\left( \\sigma_{x}^n \\right)^2 },\n\\qquad\nS^n = (\\bar{\\mu}^n_x, \\beta_x^n, n_x^n, \\bar Y_x^n, M_{2,x}^n)_{x \\in \\chi}\n\nWhere:\n\\bar{\\mu}^0_x is the mean A1c reduction for drug x across the population\n\\beta^0_x is the precision of our belief\nn_x^n observations of drug x, with mean \\bar Y_x^n and sum of squared deviations M_{2,x}^n (sufficient statistics for \\widehat\\beta_x^W)\n\\chi represents the five drug choices \\{x_1, x_2, x_3, x_4, x_5\\}"
   },
   {
-    "objectID": "slides/04.html#mathematical-mode",
-    "href": "slides/04.html#mathematical-mode",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Mathematical mode",
-    "text": "Mathematical mode\nDecision variables \\(x_t\\)\n\\[\nx^n = X^\\pi \\left( S^n \\right)_{\\in \\chi}  \n\\]"
+    "objectID": "slides/04.html#decision-variables-xn",
+    "href": "slides/04.html#decision-variables-xn",
+    "title": "Learning the best diabetes medication",
+    "section": "Decision variables x^n",
+    "text": "Decision variables x^n\n\nx^n = X^\\pi \\left( S^n \\right) \\in \\chi"
   },
   {
-    "objectID": "slides/04.html#mathematical-mode-1",
-    "href": "slides/04.html#mathematical-mode-1",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Mathematical mode",
-    "text": "Mathematical mode\nExogenous information \\(W_{t+1}\\)\nPatient’s response to a medication (random variable)\n\\[\n\\mu_x \\sim N\\left(\\bar{\\mu}_x^{n}, (\\bar{\\sigma}_x^{n})^2\\right)\n\\]\nWhere \\(N\\left(\\bar{\\mu}_x^{n}, (\\bar{\\sigma}_x^{n})^2\\right)\\) is the prior distribution of belief\nThe reduction in the A1c level resulting from the drug:\n\\[\nW^{t+1}_{x^n} = \\bar{\\mu}_x^{n} + \\varepsilon^{n+1}\n\\]"
+    "objectID": "slides/04.html#exogenous-information-wn1",
+    "href": "slides/04.html#exogenous-information-wn1",
+    "title": "Learning the best diabetes medication",
+    "section": "Exogenous information W^{n+1}",
+    "text": "Exogenous information W^{n+1}\nPatient’s response to a medication (random variable)\n\n\\mu_x \\sim N\\left(\\bar{\\mu}_x^{n}, (\\bar{\\sigma}_x^{n})^2\\right)\n\nWhere N\\left(\\bar{\\mu}_x^{n}, (\\bar{\\sigma}_x^{n})^2\\right) is the prior distribution of belief\nThe reduction in the A1c level resulting from the drug:\n\nW^{t+1}_{x^n} = \\bar{\\mu}_x^{n} + \\varepsilon^{n+1}"
   },
   {
-    "objectID": "slides/04.html#mathematical-mode-2",
-    "href": "slides/04.html#mathematical-mode-2",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Mathematical mode",
-    "text": "Mathematical mode\nTransition function \\(S^M(S_t, x_t, W_{t+1})\\) (assumed)\nAfter an adaptation period, suppose the observed reductions fluctuate around a roughly constant level and the relevant conditions remain comparable. We can write\n\\[\nY_t=\\mu_x+e_t.\n\\]\nThe sample mean estimates the average reduction during that period, while deviations around the mean estimate within-period variability:\n\\[\n\\widehat\\mu_x=\\overline Y,\n\\qquad\n\\widehat\\sigma_W^2=\\frac{1}{N-1}\\sum_{t=1}^{N}(Y_t-\\overline Y)^2,\n\\qquad\n\\widehat\\beta_x^W=\\frac{1}{\\widehat\\sigma_W^2}.\n\\]"
+    "objectID": "slides/04.html#transition-function-sn1smsnxnwn1",
+    "href": "slides/04.html#transition-function-sn1smsnxnwn1",
+    "title": "Learning the best diabetes medication",
+    "section": "Transition function S^{n+1}=S^M(S^n,x^n,W^{n+1})",
+    "text": "Transition function S^{n+1}=S^M(S^n,x^n,W^{n+1})\nOnly the selected drug x = x^n is updated; all other drugs keep their state.\n\nS^{n+1} = (\\bar{\\mu}^{n+1}_x, \\beta_x^{n+1}, n_x^{n+1}, \\bar Y_x^{n+1}, M_{2,x}^{n+1})_{x \\in \\chi}"
   },
   {
-    "objectID": "slides/04.html#mathematical-mode-3",
-    "href": "slides/04.html#mathematical-mode-3",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Mathematical mode",
-    "text": "Mathematical mode\nTransition function \\(S^M(S_t, x_t, W_{t+1})\\)\nA more precise observation receives more weight when updating beliefs about the medication’s effect.\n\\[\n\\bar{\\mu}_x^{n+1} = \\frac{\\beta_x^n \\bar{\\mu}_x^n + \\widehat\\beta_x^W W_{x^n}^{n+1}}{\\beta_x^n + \\widehat\\beta_x^W}, \\tag{4.1}\n\\]\nThe more meditions we have of one treament in a particular patien then we have more condifent in our prior belive.\n\\[\n\\beta_x^{n+1} = \\beta_x^n + \\widehat\\beta_x^W. \\tag{4.2}\n\\]"
+    "objectID": "slides/04.html#transition-function-sufficient-statistics",
+    "href": "slides/04.html#transition-function-sufficient-statistics",
+    "title": "Learning the best diabetes medication",
+    "section": "Transition function: sufficient statistics",
+    "text": "Transition function: sufficient statistics\nFor x=x^n and observation W = W_{x}^{n+1}, update the running statistics (Welford):\n\nn_x^{n+1}=n_x^n+1,\\qquad \\delta = W-\\bar Y_x^n\n\n\n\\bar Y_x^{n+1}=\\bar Y_x^n+\\frac{\\delta}{n_x^{n+1}},\\qquad\nM_{2,x}^{n+1}=M_{2,x}^{n}+\\delta\\,(W-\\bar Y_x^{n+1})."
   },
   {
-    "objectID": "slides/04.html#mathematical-mode-4",
-    "href": "slides/04.html#mathematical-mode-4",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Mathematical mode",
-    "text": "Mathematical mode\nObjective function \\(C \\left( S_t, x_t, W_{t+1} \\right)\\)\n\nCost function\n\n\\[\nC \\left( S^n, x^n, W^{n+1} \\right) = W_{x^n}^{n+1}\n\\]\n\nObjective function\n\n\\[\n\\max_{\\pi} \\mathbb{E} \\left\\{ \\sum_{n=0}^{N-1} W_{x^n}^{n+1} \\middle| S_0 \\right\\}, \\tag{4.3}\n\\]"
+    "objectID": "slides/04.html#transition-function-observation-precision",
+    "href": "slides/04.html#transition-function-observation-precision",
+    "title": "Learning the best diabetes medication",
+    "section": "Transition function: observation precision",
+    "text": "Transition function: observation precision\n\nStable-period estimator (no trend), shrunk toward the typical patient (\\sigma_0, k_0).\nThe prior rules at n_x=1 and the patient’s data dominate as n_x grows.\n\n\n\\widehat\\sigma_x^2=\\frac{k_0\\,\\sigma_0^2+M_{2,x}^{n+1}}{k_0+n_x^{n+1}-1},\n\\qquad\n\\widehat\\beta_x^W=\\frac{1}{\\widehat\\sigma_x^2}."
+  },
+  {
+    "objectID": "slides/04.html#transition-function-bayesian-update",
+    "href": "slides/04.html#transition-function-bayesian-update",
+    "title": "Learning the best diabetes medication",
+    "section": "Transition function: Bayesian update",
+    "text": "Transition function: Bayesian update\n\nA more precise observation gets more weight in the update.\nMore measurements of a treatment → more confidence in the prior.\n\n\n\\bar{\\mu}_x^{n+1} = \\frac{\\beta_x^n \\bar{\\mu}_x^n + \\widehat\\beta_x^W W_{x}^{n+1}}{\\beta_x^n + \\widehat\\beta_x^W}, \\tag{4.1}\n\n\n\\beta_x^{n+1} = \\beta_x^n + \\widehat\\beta_x^W. \\tag{4.2}"
+  },
+  {
+    "objectID": "slides/04.html#objective-function",
+    "href": "slides/04.html#objective-function",
+    "title": "Learning the best diabetes medication",
+    "section": "Objective function",
+    "text": "Objective function\n\nCost function\n\n\nC \\left( S^n, x^n, W^{n+1} \\right) = W_{x^n}^{n+1}\n\n\nObjective function\n\n\n\\max_{\\pi} \\mathbb{E} \\left\\{ \\sum_{n=0}^{N-1} W_{x^n}^{n+1} \\middle| S_0 \\right\\}, \\tag{4.3}"
   },
   {
     "objectID": "slides/04.html#uncertainty-model",
     "href": "slides/04.html#uncertainty-model",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
+    "title": "Learning the best diabetes medication",
     "section": "Uncertainty model",
-    "text": "Uncertainty model\n\\[\nW^{t+1}_{x^n} = \\bar{\\mu}_x^{n} + \\varepsilon^{n+1}\n\\]\nWhere:\n\\[\n\\mu_x | S^n \\sim N(\\bar{\\mu}_x^n, \\beta_x^n) , \\tag{4.4}\n\\]\n\\[\nW^{n+1} | \\mu_x \\sim N(\\mu_x, \\beta_x^W).\n\\]"
+    "text": "Uncertainty model\n\nW^{t+1}_{x^n} = \\bar{\\mu}_x^{n} + \\varepsilon^{n+1}\n\nWhere:\n\n\\mu_x | S^n \\sim N(\\bar{\\mu}_x^n, \\beta_x^n) , \\tag{4.4}\n\n\nW^{n+1} | \\mu_x \\sim N(\\mu_x, \\beta_x^W)."
   },
   {
-    "objectID": "slides/04.html#designing-policies",
-    "href": "slides/04.html#designing-policies",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Designing policies",
-    "text": "Designing policies\nCost Function Approximation (CFA) policies\n\nExploitation (\\(\\bar{\\mu}_x^n\\)): Favors medications with the highest estimated A1c reduction so far.\nUpper Confidence Bounding (UCB) (count-based exploration)\n\n\\[\nX^{\\text{UCB}}(S^n \\mid \\theta^{\\text{UCB}}) = \\arg\\max_{x \\in \\mathcal{X}} \\left( \\bar{\\mu}_x^n + \\theta^{\\text{UCB}} \\sqrt{\\frac{\\log n}{N_x^n}} \\right) \\tag{4.6}\n\\]\nWhere:\n\\(N^n_x\\) is the number of times we have tried drug \\(x\\)\n\\(n\\) is the total number of experiments\nUCB bonus (\\(\\sqrt{\\log n / N_x^n}\\)): Driven by concentration bounds; decays as \\(\\sim 1/\\sqrt{N_x^n}\\) (standard error rate) while \\(\\log n\\) prevents abandoning untested drugs, yielding \\(O(\\log T)\\) cumulative regret."
+    "objectID": "slides/04.html#designing-policies-ucb",
+    "href": "slides/04.html#designing-policies-ucb",
+    "title": "Learning the best diabetes medication",
+    "section": "Designing policies: UCB",
+    "text": "Designing policies: UCB\nCost Function Approximation (CFA) policies\n\nX^{\\text{UCB}}(S^n \\mid \\theta^{\\text{UCB}}) = \\arg\\max_{x \\in \\mathcal{X}} \\left( \\bar{\\mu}_x^n + \\theta^{\\text{UCB}} \\sqrt{\\frac{\\log n}{N_x^n}} \\right) \\tag{4.6}\n\n\nExploration: count-based; N^n_x counts trials of drug x and n is the total.\nBonus: a concentration bound decaying as 1/\\sqrt{N_x^n}; \\log n keeps untested drugs alive → O(\\log T) regret."
   },
   {
-    "objectID": "slides/04.html#designing-policies-1",
-    "href": "slides/04.html#designing-policies-1",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Designing policies",
-    "text": "Designing policies\nCost Function Approximation (CFA) policies\n\nInterval Estimation (IE) (posterior uncertainty exploration)\n\n\\[\nX^{\\text{IE}}(S^n \\mid \\theta^{\\text{IE}}) = \\arg\\max_{x \\in \\mathcal{X}} \\left( \\bar{\\mu}_x^n + \\theta^{\\text{IE}} \\bar{\\sigma}_x^n \\right) \\tag{4.7}\n\\]\nWhere:\nIE bonus (\\(\\bar{\\sigma}_x^n\\)): Uses posterior belief dispersion (\\(\\bar{\\sigma}_x^n = 1/\\sqrt{\\beta_x^n}\\)) directly from the Bayesian update."
+    "objectID": "slides/04.html#designing-policies-ie",
+    "href": "slides/04.html#designing-policies-ie",
+    "title": "Learning the best diabetes medication",
+    "section": "Designing policies: IE",
+    "text": "Designing policies: IE\n\nX^{\\text{IE}}(S^n \\mid \\theta^{\\text{IE}}) = \\arg\\max_{x \\in \\mathcal{X}} \\left( \\bar{\\mu}_x^n + \\theta^{\\text{IE}} \\bar{\\sigma}_x^n \\right) \\tag{4.7}\n\n\nExploration: posterior uncertainty, with \\bar{\\sigma}_x^n = 1/\\sqrt{\\beta_x^n} straight from the Bayesian update.\nBonus: wider posterior dispersion gets more weight than counts alone."
   },
   {
-    "objectID": "slides/04.html#designing-policies-2",
-    "href": "slides/04.html#designing-policies-2",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Designing policies",
-    "text": "Designing policies\nWhen does UCB vs. IE perform better?\n\nWhen UCB (\\(X^{\\text{UCB}}\\)) has an edge:\n\nPriors/precisions are fairly symmetric across drugs and exploration is mainly driven by visit counts (\\(N_x^n\\)) and horizon progress (\\(\\log n\\)).\nYou want a simple count-based bonus tied to standard concentration/regret bounds without relying heavily on posterior variance estimates.\n\nWhen IE (\\(X^{\\text{IE}}\\)) has an edge:\n\nDrugs have heterogeneous prior uncertainties or observation precisions (\\(\\beta_x^n\\), \\(\\widehat\\beta_x^W\\)), so posterior dispersion (\\(\\bar{\\sigma}_x^n\\)) captures genuine belief uncertainty better than counts alone.\nBayesian updating quickly sharpens \\(\\bar{\\sigma}_x^n\\) for well-measured drugs while keeping wider intervals on noisier or less-informed ones.\n\nIn practice (CFA): Both depend on tuning \\(\\theta^{\\text{UCB}}\\) or \\(\\theta^{\\text{IE}}\\) via simulation under the actual objective and budget."
+    "objectID": "slides/04.html#designing-policies-ts",
+    "href": "slides/04.html#designing-policies-ts",
+    "title": "Learning the best diabetes medication",
+    "section": "Designing policies: TS",
+    "text": "Designing policies: TS\n\n\\hat{\\mu}_x^n \\sim N(\\bar{\\mu}_x^n, \\theta^{TS}\\bar{\\sigma}_x^n)\n\n\nX^{TS}(S^n \\mid \\theta^{TS}) = \\arg\\max_{x \\in \\mathcal{X}} \\hat{\\mu}_x^n. \\tag{4.8}\n\n\nExploration: randomized; sample one plausible mean per drug and pick the best sample.\n\\theta^{\\text{TS}}: multiplies the posterior standard deviation \\bar{\\sigma}_x^n=1/\\sqrt{\\beta_x^n}; \\theta^{\\text{TS}}=1 samples the posterior itself.\nNotation: N(\\mu,\\sigma) here means mean and standard deviation, matching the code’s scale."
   },
   {
-    "objectID": "slides/04.html#evaluating-policies",
-    "href": "slides/04.html#evaluating-policies",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Evaluating policies",
-    "text": "Evaluating policies\nSimulating policies across sample paths (\\(\\omega\\)) given \\(S^0\\)\n\nFix an initial belief state \\(S^0\\) representing the target patient profile/type.\nSimulate \\(M\\) sample paths \\(\\omega^1, \\dots, \\omega^M\\) of patient responses and noise, where \\(M\\) is the total number of simulated sample paths (Monte Carlo trials).\nTrack state transitions (\\(S^n \\to S^{n+1}\\))\nTrack medication choices (\\(x^n\\))\nTrack observed A1c reductions (\\(W_{x^n}^{n+1}\\)) across the horizon \\(N\\).\n\n\\[\n\\widehat{F}^\\pi(\\theta \\mid S^0) = \\frac{1}{M} \\sum_{m=1}^{M} \\sum_{n=0}^{N-1} W_{x^{n,m}}^{n+1,m}(\\theta, S^0)\n\\]"
+    "objectID": "slides/04.html#designing-policies-when-to-use-each",
+    "href": "slides/04.html#designing-policies-when-to-use-each",
+    "title": "Learning the best diabetes medication",
+    "section": "Designing policies: when to use each",
+    "text": "Designing policies: when to use each\n\nUCB: symmetric priors/precisions; exploration driven by counts N_x^n and horizon \\log n.\nIE: drugs differ in prior uncertainty or observation precision, so \\bar{\\sigma}_x^n carries real information.\nTS: posterior sampling; balances exploration and exploitation naturally, at the cost of randomness.\nIn practice: tune each \\theta by simulation under the actual objective and budget."
   },
   {
-    "objectID": "slides/04.html#evaluating-policies-1",
-    "href": "slides/04.html#evaluating-policies-1",
-    "title": "Sequential Decision Analytics and Modeling (2e) Book Club",
-    "section": "Evaluating policies",
-    "text": "Evaluating policies\nTuning \\(\\theta\\) and comparing candidate policies\n\nParameter tuning (CFA): Search over \\(\\theta^{\\text{UCB}}\\) or \\(\\theta^{\\text{IE}}\\) in simulation for a given \\(S^0\\) to maximize expected cumulative A1c reduction (avoiding overly aggressive or overly timid exploration).\nPolicy comparison: Compare tuned \\(X^{\\text{UCB}}\\), tuned \\(X^{\\text{IE}}\\), and simpler baselines (such as pure exploitation or fixed schedules) on the same simulated sample paths to reduce variance in comparisons.\nPractical check: Inspect how optimal \\(\\theta\\) and cumulative gains shift across different initial states \\(S^0\\) (patient profiles), alongside experiment budget and tolerability."
+    "objectID": "slides/04.html#evaluating-policies-simulation",
+    "href": "slides/04.html#evaluating-policies-simulation",
+    "title": "Learning the best diabetes medication",
+    "section": "Evaluating policies: simulation",
+    "text": "Evaluating policies: simulation\nSimulating policies across sample paths (\\omega) given S^0\n\nFix the population prior S^0 and a patient profile.\nSimulate M sample paths of responses and noise (Monte Carlo trials).\nTrack transitions S^n \\to S^{n+1}, choices x^n and reductions W_{x^n}^{n+1} over horizon N.\n\n\n\\widehat{F}^\\pi(\\theta \\mid S^0) = \\frac{1}{M} \\sum_{m=1}^{M} \\sum_{n=0}^{N-1} W_{x^{n,m}}^{n+1,m}(\\theta, S^0)"
+  },
+  {
+    "objectID": "slides/04.html#evaluating-policies-tuning-and-comparison",
+    "href": "slides/04.html#evaluating-policies-tuning-and-comparison",
+    "title": "Learning the best diabetes medication",
+    "section": "Evaluating policies: tuning and comparison",
+    "text": "Evaluating policies: tuning and comparison\nTuning \\theta and comparing candidate policies\n\nTune: search \\theta for the highest correct identification, then the fewest steps.\nCompare: tuned UCB, IE and TS on the same sample paths (lower variance).\nCheck: how the optimal \\theta and gains shift across patient profiles, budget and tolerability."
+  },
+  {
+    "objectID": "slides/04.html#robust-comparison-patient-profiles",
+    "href": "slides/04.html#robust-comparison-patient-profiles",
+    "title": "Learning the best diabetes medication",
+    "section": "Robust comparison: patient profiles",
+    "text": "Robust comparison: patient profiles\n\nn^2 profiles shared by every policy and \\theta: n rotations of the true means, each replicated n times (n=5 → 25).\nMeans and precisions rotate independently: every medication sees every mean, every precision, and every (mean, precision) pair exactly once.\nThe agent keeps its population prior S^0: only the patient’s true distribution changes; the belief is corrected from the observations."
+  },
+  {
+    "objectID": "slides/04.html#robust-comparison-runs-and-grid",
+    "href": "slides/04.html#robust-comparison-runs-and-grid",
+    "title": "Learning the best diabetes medication",
+    "section": "Robust comparison: runs and grid",
+    "text": "Robust comparison: runs and grid\n\nThree iterations per profile, each with a different seed: 3n^2 runs per policy and \\theta (n=5 → 75).\nCommon random numbers: the same seeds across policies and \\theta, so differences come from the policy, not the noise.\nGrid: three \\theta per policy and at most 500 steps; TS scales the posterior standard deviation, so its grid differs.\nUCB is the control: its bonus ignores \\beta^W, so its metrics should barely move with the \\beta^W prior."
+  },
+  {
+    "objectID": "slides/04.html#experimental-configuration-beliefs-and-budget",
+    "href": "slides/04.html#experimental-configuration-beliefs-and-budget",
+    "title": "Learning the best diabetes medication",
+    "section": "Experimental configuration: beliefs and budget",
+    "text": "Experimental configuration: beliefs and budget\n\nfrom DiabetesMedication.DiabetesMedicationPolicy import IePolicy, TsPolicy, UcbPolicy\n\n# Simulation budget and horizon.\nN_ITERATIONS = 3\nBASE_SEED = 20_000\nMAX_T = 500\n\n# Prior for the typical patient's observation noise and its weight,\n# measured in equivalent observations.\nTYPICAL_SD = 0.15\nPRIOR_WEIGHT = 3.0\n\n# Population beliefs: initial means, initial precisions and the pool of\n# means the simulated patients can have.\nINITIAL_MEANS = {\n    \"Metformin\": 0.32,\n    \"Sensitizers\": 0.28,\n    \"Secretagogues\": 0.30,\n    \"Alpha-glucosidase\": 0.26,\n    \"Peptide\": 0.21,\n}\n\nINITIAL_PRECISION = {\n    \"Metformin\": 0.07 ** -2,\n    \"Sensitizers\": 0.10 ** -2,\n    \"Secretagogues\": 0.14 ** -2,\n    \"Alpha-glucosidase\": 0.18 ** -2,\n    \"Peptide\": 0.22 ** -2,\n}\n\nPOSSIBLE_MEANS = [0.1, 0.2, 0.3, 0.4, 0.5]"
+  },
+  {
+    "objectID": "slides/04.html#experimental-configuration-policy-grid",
+    "href": "slides/04.html#experimental-configuration-policy-grid",
+    "title": "Learning the best diabetes medication",
+    "section": "Experimental configuration: policy grid",
+    "text": "Experimental configuration: policy grid\n\n# Baseline precision belief and the scales used in the sensitivity study.\n# Every run estimates β^W online, starting from the scaled prior.\nBASELINE_CONFIG = \"1x\"\nPRECISION_CONFIGS = {\n    \"0.5x\": 0.5,\n    \"1x\": 1.0,\n    \"2x\": 2.0,\n}\n\nPOLICY_GRID = {\n    \"UCB\": (UcbPolicy, [0.25, 0.5, 1.0]),\n    \"IE\": (IePolicy, [1.0, 2.0, 4.0]),\n    \"TS\": (TsPolicy, [0.5, 1.0, 2.0]),\n}\n\n# Derived from the configuration above.\nPOSSIBLE_PRECISIONS = list(INITIAL_PRECISION.values())\nMEDICATIONS = list(INITIAL_MEANS)"
+  },
+  {
+    "objectID": "slides/04.html#model-script",
+    "href": "slides/04.html#model-script",
+    "title": "Learning the best diabetes medication",
+    "section": "Model Script",
+    "text": "Model Script\n\n\n\nfrom collections import namedtuple\nfrom BaseClasses.SDPModel import SDPModel\n\nclass DiabetesMedicationModel(SDPModel):\n    \"\"\"\n    Sequential decision problem base class\n\n    This class represents a base class for sequential decision problems.\n    It provides methods for initializing the problem, resetting the state,\n    performing a single step in the problem, and updating the time index.\n\n    Attributes:\n        State (namedtuple): Named tuple representing the state variables.\n        Decision (namedtuple): Named tuple representing the decision variables.\n        state_names (list): List of state variable names.\n        decision_names (list): List of decision variable names.\n        initial_state (State): Initial state of the problem.\n        state (State): Current state of the problem.\n        patient_distribution (State): The real distritubion of the patient.\n        objective (float): Objective value of the problem.\n        t (float): Current time index.\n        T (float): Terminal time.\n        prng (RandomState): Random number generator.\n        episode_counter (int): Which set of historical data (episode) to be used.\n\n    Methods:\n        __init__: Initializes an instance of the SDPModel class.\n        reset: Resets the SDPModel to its initial state.\n        build_state: Sets the new state values using the provided information.\n        build_decision: Builds a decision object using the provided information.\n        exog_info_fn: Abstract method for generating exogenous information.\n        transition_fn: Abstract method for computing the state transition.\n        objective_fn: Abstract method for computing the objective value.\n        update_t: Updates the value of the time index.\n        step: Performs a single step in the sequential decision problem.\n    \"\"\"\n\n    def __init__(\n        self,\n        state_names: list,\n        S0: dict,\n        S_real: dict,\n        assumed_precision: dict,\n        prior_weight: float = 3.0,\n        t0: float = 0,\n        T: float = 5000,\n        seed: int = 42,\n    ) -&gt; None:\n        \"\"\"\n        Initializes an instance of the SDPModel class.\n\n        Args:\n            state_names (list): List of state variable names.\n            S0 (dict): Initial state values.\n            S_real (dict): Represent the real effect of the patient.\n            assumed_precision (dict): Defines the expected presion by drug.\n            prior_weight (float, optional): Pseudo-observations given to the prior\n                precision when estimating. Defaults to 3.\n            t0 (float, optional): Initial time. Defaults to 0.\n            T (float, optional): Terminal time. Defaults to 5_000.\n            seed (int, optional): Seed for random number generation. Defaults to 42.\n            exog_params (dict, optional): (Static) parameters to be used by the exogenuous information process.\n            state_params (dict, optional): (Static) parameters to be used by the state transition function.\n        \"\"\"\n        self.assumed_precision = assumed_precision\n        self.prior_weight = prior_weight\n\n        self.medication_history = []\n\n        PatientDistribution = namedtuple(\"PatientDistribution\", state_names)\n        self.patient_distribution = PatientDistribution(*[S_real[k] for k in state_names])\n\n        state_names.append(\"n\")\n        S0[\"n\"] = {k:0 for k in S0[\"mean\"]}\n        state_names.append(\"obs_mean\")\n        S0[\"obs_mean\"] = {k: 0.0 for k in S0[\"mean\"]}\n        state_names.append(\"obs_m2\")\n        S0[\"obs_m2\"] = {k: 0.0 for k in S0[\"mean\"]}\n\n        decision_names = [\"medication\"]\n        super().__init__(state_names, decision_names, S0, t0, T, seed)\n\n\n\n    def reset(self, reset_prng: bool = False):\n        \"\"\"\n        Resets the SDPModel to its initial state.\n\n        This method resets the state, objective, and time variables of the SDPModel\n        to their initial values.\n\n        Parameters:\n            None\n\n        Returns:\n            None\n        \"\"\"\n        self.medication_history = []\n        super().reset(reset_prng)\n\n    def exog_info_fn(self, decision):\n        \"\"\"\n        Abstract method for generating exogenous information.\n\n        This method should be implemented in the derived classes to generate\n        the exogenous information based on the current decision.\n\n        Args:\n            decision (namedtuple): The current decision.\n\n        Returns:\n            dict: A dictionary containing the exogenous information.\n        \"\"\"\n        drug = decision.medication\n        valor = self.prng.normal(loc=self.patient_distribution.mean[drug],\n                                 scale=self.patient_distribution.precision[drug] ** -0.5)\n        return {\"sugar_reduction\": valor}\n\n    def transition_fn(self, decision, exog_info: dict):\n        \"\"\"\n        Computes the state transition.\n\n        Args:\n            decision (namedtuple): The current decision.\n            exog_info (dict): The exogenous information.\n\n        Returns:\n            dict: A dictionary containing the updated state variables.\n        \"\"\"\n        drug = decision.medication\n        w = exog_info[\"sugar_reduction\"]\n\n        mean = dict(self.state.mean)\n        precision = dict(self.state.precision)\n        n = dict(self.state.n)\n        obs_mean = dict(self.state.obs_mean)\n        obs_m2 = dict(self.state.obs_m2)\n\n        n_obs = n[drug] + 1\n        delta = w - obs_mean[drug]\n        new_obs_mean = obs_mean[drug] + delta / n_obs\n        new_obs_m2 = obs_m2[drug] + delta * (w - new_obs_mean)\n\n        k0 = self.prior_weight\n        sigma0_sq = 1.0 / self.assumed_precision[drug]\n        sigma_hat_sq = (k0 * sigma0_sq + new_obs_m2) / (k0 + n_obs - 1)\n        obs_precision = self.assumed_precision[drug] if sigma_hat_sq &lt;= 0 else 1.0 / sigma_hat_sq\n\n        new_precision = precision[drug] + obs_precision\n        mean[drug] = (precision[drug] * mean[drug] + obs_precision * w) / new_precision\n        precision[drug] = new_precision\n        n[drug] = n_obs\n        obs_mean[drug] = new_obs_mean\n        obs_m2[drug] = new_obs_m2\n\n        return {\n            \"mean\": mean,\n            \"precision\": precision,\n            \"n\": n,\n            \"obs_mean\": obs_mean,\n            \"obs_m2\": obs_m2,\n        }\n\n    def objective_fn(self, decision, exog_info: dict):\n        \"\"\"\n        Abstract method for computing the objective value.\n\n        This method should be implemented in the derived classes to compute\n        the objective value contribution based on the current state, decision,\n        and exogenous information.\n\n        Args:\n            decision (namedtuple): The current decision.\n            exog_info (dict): The exogenous information.\n\n        Returns:\n            float: The contribution to the objective.\n        \"\"\"\n        return exog_info[\"sugar_reduction\"]\n\n    def is_finished(self):\n        \"\"\"\n        Check if the model is finished. By default, the model runs until the end of the time horizon\n        but the method can be overwritten to model episodic tasks where the time horizon ends earlier.\n\n        Returns:\n            bool: True if the run is finished, False otherwise.\n        \"\"\"\n        if self.t &gt;= self.T:\n            return True\n        if self.t &lt; 10:\n            return False\n        return len(set(self.medication_history[-10:])) == 1\n\n    def update_t(self):\n        \"\"\"\n        Update the value of the time index t.\n        \"\"\"\n        self.t += 1\n        return self.t\n\n    def step(self, decision):\n        \"\"\"\n        Performs a single step in the sequential decision problem.\n\n        Args:\n            decision (namedtuple): The decision made at the current state.\n\n        Returns:\n            The new state after the step and a flag indicating if the episode is finished.\n        \"\"\"\n        # Saving the result history\n        self.medication_history.append(decision.medication)\n        return super().step(decision)"
+  },
+  {
+    "objectID": "slides/04.html#policy-script",
+    "href": "slides/04.html#policy-script",
+    "title": "Learning the best diabetes medication",
+    "section": "Policy Script",
+    "text": "Policy Script\n\n\n\nfrom math import log\n\nimport numpy as np\nimport polars as pl\nfrom BaseClasses.SDPModel import SDPModel\nfrom BaseClasses.SDPPolicy import SDPPolicy\n\n\nclass UcbPolicy(SDPPolicy):\n    def __init__(self, model: SDPModel, theta:float, policy_name: str = \"UCB\"):\n        super().__init__(model, policy_name)\n        self.theta = theta\n\n    def get_decision(self, state, t, T):\n        \"\"\"\n        Returns the decision made by the policy based on the given state.\n\n        Args:\n            state (namedtuple): The current state of the system.\n            t (float): The current time step.\n            T (float): The end of the time horizon / total number of time steps.\n\n        Returns:\n            dict: The decision made by the policy.\n        \"\"\"\n        total_n_log = log(max(sum(state.n.values()), 1))\n\n        medication = (pl.DataFrame({\n            \"medication\": state.mean.keys(),\n            \"mean_value\": state.mean.values(),\n            \"n\": [state.n[d] for d in state.mean],\n        })\n        .with_columns(\n            pl.when(pl.col(\"n\") == 0)\n            .then(float(\"inf\"))\n            .otherwise(\n                pl.col(\"mean_value\")\n                + self.theta * (pl.lit(total_n_log) / pl.col(\"n\")) ** 0.5\n            ).alias(\"decision_value\")\n        )\n        .sort([\"decision_value\"], descending=True)\n        .head(1)\n        .item(0, \"medication\")\n        )\n\n        return {\"medication\": medication}\n\n\nclass IePolicy(SDPPolicy):\n    def __init__(self, model: SDPModel, theta:float, policy_name: str = \"IE\"):\n        super().__init__(model, policy_name)\n        self.theta = theta\n\n    def get_decision(self, state, t, T):\n        \"\"\"\n        Returns the decision made by the policy based on the given state.\n\n        Args:\n            state (namedtuple): The current state of the system.\n            t (float): The current time step.\n            T (float): The end of the time horizon / total number of time steps.\n\n        Returns:\n            dict: The decision made by the policy.\n        \"\"\"\n        medication = (pl.DataFrame({\n            \"medication\": state.mean.keys(),\n            \"mean_value\": state.mean.values(),\n            \"n\": [state.n[d] for d in state.mean],\n            \"precision\": state.precision.values(),\n        })\n        .with_columns((pl.col(\"precision\") ** -0.5).alias(\"sd\"))\n        .with_columns(\n            pl.when(pl.col(\"n\") == 0)\n            .then(float(\"inf\"))\n            .otherwise(\n                pl.col(\"mean_value\")\n                + self.theta * pl.col(\"sd\")\n            ).alias(\"decision_value\")\n        )\n        .sort([\"decision_value\"], descending=True)\n        .head(1)\n        .item(0, \"medication\")\n        )\n\n        return {\"medication\": medication}\n\nclass TsPolicy(SDPPolicy):\n    def __init__(self, model: SDPModel, theta:float, policy_name: str = \"TS\", seed: float = 42):\n        super().__init__(model, policy_name)\n        self.theta = theta\n        self.prng = np.random.RandomState(seed)\n\n    def get_decision(self, state, t, T):\n        \"\"\"\n        Returns the decision made by the policy based on the given state.\n\n        Args:\n            state (namedtuple): The current state of the system.\n            t (float): The current time step.\n            T (float): The end of the time horizon / total number of time steps.\n\n        Returns:\n            dict: The decision made by the policy.\n        \"\"\"\n        sampled_values = {\n            drug: self.prng.normal(\n                loc=mean_value,\n                scale= self.theta * state.precision[drug] ** -0.5\n            )\n            for drug, mean_value in state.mean.items()\n        }\n        \n        medication = max(sampled_values, key=sampled_values.get)\n\n        return {\"medication\": medication}"
+  },
+  {
+    "objectID": "slides/04.html#experiment-script",
+    "href": "slides/04.html#experiment-script",
+    "title": "Learning the best diabetes medication",
+    "section": "Experiment Script",
+    "text": "Experiment Script\n\n\n\n\"\"\"Simulation functions for the diabetes medication example.\n\nEvery function is pure: the configuration (patient profiles, grids, seeds)\nis defined in the slides and passed in explicitly.\n\"\"\"\n\nimport polars as pl\n\nfrom DiabetesMedication.DiabetesMedicationModel import DiabetesMedicationModel\n\n\ndef typical_precision(medications, typical_sd, scale=1.0):\n    \"\"\"Precision the agent assumes for one observation of the typical patient.\"\"\"\n    return {drug: scale * typical_sd ** -2 for drug in medications}\n\n\ndef make_scenarios(\n    medications,\n    possible_means,\n    possible_precisions,\n):\n    \"\"\"Patient profiles with the true means and precisions rotated.\n\n    The number of replicates equals the number of medications, so the design\n    scales with the drug set and across all profiles every medication sees\n    every (mean, precision) pair exactly once. The agent keeps the same\n    population prior in every profile; the heterogeneity is in the patient.\n    \"\"\"\n    n_drugs = len(medications)\n    if not (len(possible_means) == len(possible_precisions) == n_drugs):\n        raise ValueError(\n            \"medications, possible_means and possible_precisions \"\n            \"must have the same length\"\n        )\n    scenarios = []\n    for rotation in range(n_drugs):\n        rotated_means = possible_means[rotation:] + possible_means[:rotation]\n        true_means = dict(zip(medications, rotated_means))\n        for replicate in range(n_drugs):\n            rotated_precision = (\n                possible_precisions[replicate:] + possible_precisions[:replicate]\n            )\n            scenarios.append({\n                \"model_id\": rotation * n_drugs + replicate,\n                \"rotation\": rotation,\n                \"replicate\": replicate,\n                \"true_means\": true_means,\n                \"true_precision\": dict(zip(medications, rotated_precision)),\n            })\n    return scenarios\n\n\ndef run_experiment(\n    scenarios,\n    policy_grid,\n    prior_means,\n    prior_precision,\n    assumed_precision,\n    n_iterations,\n    base_seed,\n    prior_weight,\n    T,\n    precision_config=\"1x\",\n):\n    \"\"\"Simulate every policy/theta over the patient profiles.\"\"\"\n    run_rows = []\n    for scenario in scenarios:\n        true_means = scenario[\"true_means\"]\n        best_medication = max(true_means, key=true_means.get)\n\n        for policy_name, (policy_class, theta_values) in policy_grid.items():\n            for theta in theta_values:\n                for iteration in range(n_iterations):\n                    run_seed = (\n                        base_seed\n                        + scenario[\"model_id\"] * n_iterations\n                        + iteration\n                    )\n                    iteration_model = DiabetesMedicationModel(\n                        state_names=[\"mean\", \"precision\"],\n                        S0={\n                            \"mean\": dict(prior_means),\n                            \"precision\": dict(prior_precision),\n                        },\n                        S_real={\n                            \"mean\": dict(true_means),\n                            \"precision\": dict(scenario[\"true_precision\"]),\n                        },\n                        assumed_precision=assumed_precision,\n                        prior_weight=prior_weight,\n                        T=T,\n                        seed=run_seed,\n                    )\n\n                    policy_kwargs = {\"model\": iteration_model, \"theta\": theta}\n                    if policy_name == \"TS\":\n                        policy_kwargs[\"seed\"] = run_seed\n\n                    iteration_policy = policy_class(**policy_kwargs)\n                    performance = iteration_policy.run_policy(n_iterations=1)\n                    iteration_results = iteration_policy.results\n                    terminal = iteration_results.filter(\n                        pl.col(\"is_terminal\")\n                    ).row(0, named=True)\n                    decisions = iteration_results.filter(\n                        ~pl.col(\"is_terminal\")\n                    )\n\n                    estimated_best = max(\n                        terminal[\"mean\"],\n                        key=terminal[\"mean\"].get,\n                    )\n                    best_choice_rate = decisions.select(\n                        (pl.col(\"medication\") == best_medication)\n                        .mean()\n                        .alias(\"best_choice_rate\")\n                    ).item()\n                    n_steps = terminal[\"t\"]\n                    selected_best = terminal[\"medication\"] == best_medication\n\n                    run_rows.append({\n                        \"precision_config\": precision_config,\n                        \"model_id\": scenario[\"model_id\"],\n                        \"rotation\": scenario[\"rotation\"],\n                        \"replicate\": scenario[\"replicate\"],\n                        \"iteration\": iteration,\n                        \"policy\": policy_name,\n                        \"theta\": theta,\n                        \"performance\": performance,\n                        \"n_steps\": n_steps,\n                        \"reward_per_step\": performance / n_steps,\n                        \"selected_best\": selected_best,\n                        \"identified_best\": estimated_best == best_medication,\n                        \"best_choice_rate\": best_choice_rate,\n                    })\n\n    return pl.DataFrame(run_rows)\n\n\ndef aggregate_results(runs):\n    \"\"\"Average iterations within profiles, then summarize across profiles.\n\n    Collapsing the Monte Carlo iterations first makes each patient profile one\n    unit, so the shares and the average steps describe profiles rather than\n    iteration noise.\n    \"\"\"\n    performance_by_theta = (\n        runs\n        .group_by(\n            [\"precision_config\", \"model_id\", \"rotation\", \"replicate\", \"policy\", \"theta\"]\n        )\n        .agg([\n            pl.col(\"reward_per_step\").mean().alias(\"performance_per_step\"),\n            pl.col(\"n_steps\").mean(),\n            pl.col(\"identified_best\").mean(),\n            pl.col(\"selected_best\").mean(),\n            pl.col(\"best_choice_rate\").mean(),\n        ])\n        .group_by([\"precision_config\", \"policy\", \"theta\"])\n        .agg([\n            pl.col(\"performance_per_step\").mean().alias(\"mean_performance\"),\n            (100 * pl.col(\"identified_best\").mean()).alias(\"best_identification_pct\"),\n            pl.col(\"selected_best\").mean().alias(\"correct_medicine_prop\"),\n            (100 * pl.col(\"selected_best\").mean()).alias(\"correct_medicine_pct\"),\n            (100 * pl.col(\"best_choice_rate\").mean()).alias(\"best_choice_pct\"),\n            pl.col(\"n_steps\").mean().alias(\"avg_iterations\"),\n        ])\n    )\n    return performance_by_theta\n\n\ndef summarize_policies(performance_by_theta):\n    \"\"\"Best theta per policy/config.\n\n    Reliability comes first: the best theta maximizes the share of profiles\n    that settle on the correct medication, then minimizes the average number\n    of steps, and finally maximizes the mean performance.\n    \"\"\"\n    ranking_by = [\"correct_medicine_prop\", \"avg_iterations\", \"mean_performance\"]\n    ranking_descending = [True, False, True]\n    best_theta = (\n        performance_by_theta\n        .sort(ranking_by, descending=ranking_descending)\n        .unique(\n            subset=[\"precision_config\", \"policy\"],\n            keep=\"first\",\n            maintain_order=True,\n        )\n        .select([\"precision_config\", \"policy\", \"theta\"])\n    )\n\n    policy_summary = (\n        performance_by_theta\n        .join(best_theta, on=[\"precision_config\", \"policy\", \"theta\"])\n        .sort(ranking_by, descending=ranking_descending)\n    )\n\n    return policy_summary\n\n\ndef check_ucb_invariance(performance_by_theta, tolerance=10.0):\n    \"\"\"UCB's bonus ignores β^W, so its metrics should barely move.\n\n    The posterior mean (and the rotated prior precision) still depend on\n    β^W, so exact invariance is not expected; a large change would indicate\n    that β^W leaked into UCB.\n    \"\"\"\n    max_delta = (\n        performance_by_theta\n        .filter(pl.col(\"policy\") == \"UCB\")\n        .group_by(\"theta\")\n        .agg(\n            (\n                pl.col(\"best_identification_pct\").max()\n                - pl.col(\"best_identification_pct\").min()\n            ).alias(\"delta\")\n        )[\"delta\"]\n        .max()\n    )\n    assert max_delta &lt; tolerance, (\n        f\"UCB identification moved {max_delta:.1f} pp with β^W \"\n        f\"(tolerance {tolerance})\"\n    )\n    return max_delta"
+  },
+  {
+    "objectID": "slides/04.html#run-the-simulations",
+    "href": "slides/04.html#run-the-simulations",
+    "title": "Learning the best diabetes medication",
+    "section": "Run the simulations",
+    "text": "Run the simulations\n\nfrom DiabetesMedication.Experiment import (\n    aggregate_results,\n    make_scenarios,\n    run_experiment,\n    summarize_policies,\n    typical_precision\n)\n\nscenarios = make_scenarios(\n    MEDICATIONS,\n    POSSIBLE_MEANS,\n    POSSIBLE_PRECISIONS,\n)\nruns = run_experiment(\n    scenarios,\n    POLICY_GRID,\n    prior_means=INITIAL_MEANS,\n    prior_precision=INITIAL_PRECISION,\n    assumed_precision=typical_precision(MEDICATIONS, TYPICAL_SD),\n    n_iterations=N_ITERATIONS,\n    base_seed=BASE_SEED,\n    prior_weight=PRIOR_WEIGHT,\n    T=MAX_T,\n)\nperformance_by_theta = aggregate_results(runs)\npolicy_summary = summarize_policies(performance_by_theta)"
+  },
+  {
+    "objectID": "slides/04.html#transition-function-precision-convergence",
+    "href": "slides/04.html#transition-function-precision-convergence",
+    "title": "Learning the best diabetes medication",
+    "section": "Transition function: precision convergence",
+    "text": "Transition function: precision convergence\n\n\n\n\n\n\n\n\n\n\nThe estimate converges to each drug’s true precision; the prior fades as n_x grows."
+  },
+  {
+    "objectID": "slides/04.html#sensitivity-of-ie-and-ts-to-the-betaw-prior",
+    "href": "slides/04.html#sensitivity-of-ie-and-ts-to-the-betaw-prior",
+    "title": "Learning the best diabetes medication",
+    "section": "Sensitivity of IE and TS to the \\beta^W prior",
+    "text": "Sensitivity of IE and TS to the \\beta^W prior\n\n\nUCB max identification change across precision beliefs: 4.00 pp"
+  },
+  {
+    "objectID": "slides/04.html#why-the-betaw-prior-moves-ucb-and-ie-but-not-ts",
+    "href": "slides/04.html#why-the-betaw-prior-moves-ucb-and-ie-but-not-ts",
+    "title": "Learning the best diabetes medication",
+    "section": "Why the \\beta^W prior moves UCB and IE but not TS",
+    "text": "Why the \\beta^W prior moves UCB and IE but not TS\n\nIE (4.7): \\bar{\\sigma}_x^n = 1/\\sqrt{\\beta_x^n}, and \\beta_x^{n+1} = \\beta_x^n + \\widehat\\beta_x^W. Scaling \\beta^W rescales the bonus directly → the tuned \\theta^{\\text{IE}} is miscalibrated.\nUCB (4.6): bonus is count-based, but \\bar{\\mu}_x^n moves with \\beta^W. A fixed exploration pressure against shifting means → the argmax changes.\nTS (4.8): self-regulating. Higher \\beta^W → tighter \\bar{\\sigma}_x^n → more concentrated samples → less exploration automatically. The mechanism absorbs the prior change without re-tuning \\theta."
+  },
+  {
+    "objectID": "slides/04.html#policy-performance",
+    "href": "slides/04.html#policy-performance",
+    "title": "Learning the best diabetes medication",
+    "section": "Policy performance",
+    "text": "Policy performance\n\nBest \\theta per policy: highest share of profiles settling on the correct medicine, then fewest steps (ties broken by performance).\nsteps: mean iterations per run; correct_medicine_pct: share ending on the correct medicine; performance: mean A1c reduction per step.\nBehavior plot: metrics that move with \\theta (steps, correct medicine, best-choice rate)."
+  },
+  {
+    "objectID": "slides/04.html#theta-sensitivity-behavior",
+    "href": "slides/04.html#theta-sensitivity-behavior",
+    "title": "Learning the best diabetes medication",
+    "section": "Theta sensitivity: behavior",
+    "text": "Theta sensitivity: behavior"
+  },
+  {
+    "objectID": "slides/04.html#decision",
+    "href": "slides/04.html#decision",
+    "title": "Learning the best diabetes medication",
+    "section": "Decision",
+    "text": "Decision\n\n\nUse TS with \\theta=2.0: the most reliable option.\n\n\n\n\n#\n\n\nPolicy\n\n\nθ\n\n\nCorrect\n\n\nSteps\n\n\nPerformance\n\n\n\n\n\n\n1\n\n\nTS\n\n\n2.0\n\n\n100.0%\n\n\n76.6\n\n\n0.425\n\n\n\n\n2\n\n\nUCB\n\n\n1.0\n\n\n100.0%\n\n\n319.7\n\n\n0.406\n\n\n\n\n3\n\n\nUCB\n\n\n0.5\n\n\n98.7%\n\n\n121.2\n\n\n0.417\n\n\n\n\n4\n\n\nUCB\n\n\n0.25\n\n\n97.3%\n\n\n43.3\n\n\n0.427\n\n\n\n\n5\n\n\nTS\n\n\n1.0\n\n\n96.0%\n\n\n33.1\n\n\n0.433\n\n\n\n\n6\n\n\nIE\n\n\n2.0\n\n\n90.7%\n\n\n20.0\n\n\n0.417\n\n\n\n\n7\n\n\nIE\n\n\n4.0\n\n\n88.0%\n\n\n35.0\n\n\n0.420\n\n\n\n\n8\n\n\nTS\n\n\n0.5\n\n\n81.3%\n\n\n18.5\n\n\n0.434\n\n\n\n\n9\n\n\nIE\n\n\n1.0\n\n\n77.3%\n\n\n16.9\n\n\n0.409\n\n\n\n\nTradeoff: TS leads on reliability (100.0% in 76.6 steps). The fastest option that stays above 90% is IE (\\theta=2.0) at 20.0 steps and 90.7%: 56.6 fewer steps, 9.3 pp less reliable, performance 0.417 vs 0.425."
+  },
+  {
+    "objectID": "slides/04.html#which-policy-for-the-real-world",
+    "href": "slides/04.html#which-policy-for-the-real-world",
+    "title": "Learning the best diabetes medication",
+    "section": "Which policy for the real world?",
+    "text": "Which policy for the real world?\n\nTS wins on reliability but tolerates a wrong \\beta^W: the prior washes out over time.\nIE finds the optimal medication in fewer steps, but its bonus \\bar{\\sigma}_x^n is only correct when \\beta^W reflects the patient’s actual observation noise.\nIn practice: estimate \\beta^W per patient (e.g., from a run-in period) before deploying IE; otherwise fall back to TS, which degrades gracefully.\nTakeaway: robustness (TS) vs efficiency (IE) is a prior-estimation problem, not an algorithmic one."
   },
   {
     "objectID": "02.html",
