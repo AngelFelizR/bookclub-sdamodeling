@@ -25,6 +25,13 @@ $highlight-font-color: #A0E9FF;
   color: inherit;
 }
 
+/* Long source files shown with show_code(): smaller font and vertical scroll */
+.reveal .code-slide pre {
+  max-height: 62vh;
+  overflow-y: auto;
+  font-size: 0.45em;
+}
+
 .reveal .slide h3 {
   color: $highlight-font-color;
 }
