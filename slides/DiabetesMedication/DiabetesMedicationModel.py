@@ -41,6 +41,7 @@ class DiabetesMedicationModel(SDPModel):
         S0: dict,
         S_real: dict,
         assumed_precision: dict,
+        prior_weight: float = 3.0,
         t0: float = 0,
         T: float = 5000,
         seed: int = 42,
@@ -53,6 +54,8 @@ class DiabetesMedicationModel(SDPModel):
             S0 (dict): Initial state values.
             S_real (dict): Represent the real effect of the patient.
             assumed_precision (dict): Defines the expected presion by drug.
+            prior_weight (float, optional): Pseudo-observations given to the prior
+                precision when estimating. Defaults to 3.
             t0 (float, optional): Initial time. Defaults to 0.
             T (float, optional): Terminal time. Defaults to 5_000.
             seed (int, optional): Seed for random number generation. Defaults to 42.
@@ -60,7 +63,8 @@ class DiabetesMedicationModel(SDPModel):
             state_params (dict, optional): (Static) parameters to be used by the state transition function.
         """
         self.assumed_precision = assumed_precision
-        
+        self.prior_weight = prior_weight
+
         self.medication_history = []
 
         PatientDistribution = namedtuple("PatientDistribution", state_names)
@@ -68,6 +72,10 @@ class DiabetesMedicationModel(SDPModel):
 
         state_names.append("n")
         S0["n"] = {k:0 for k in S0["mean"]}
+        state_names.append("obs_mean")
+        S0["obs_mean"] = {k: 0.0 for k in S0["mean"]}
+        state_names.append("obs_m2")
+        S0["obs_m2"] = {k: 0.0 for k in S0["mean"]}
 
         decision_names = ["medication"]
         super().__init__(state_names, decision_names, S0, t0, T, seed)
@@ -109,11 +117,8 @@ class DiabetesMedicationModel(SDPModel):
         return {"sugar_reduction": valor}
 
     def transition_fn(self, decision, exog_info: dict):
-        """valor
-        Abstract method for computing the state transition.
-
-        This method should be implemented in the derived classes to compute
-        the state transition based on the current state, decision, and exogenous information.
+        """
+        Computes the state transition.
 
         Args:
             decision (namedtuple): The current decision.
@@ -123,21 +128,38 @@ class DiabetesMedicationModel(SDPModel):
             dict: A dictionary containing the updated state variables.
         """
         drug = decision.medication
+        w = exog_info["sugar_reduction"]
+
         mean = dict(self.state.mean)
         precision = dict(self.state.precision)
         n = dict(self.state.n)
+        obs_mean = dict(self.state.obs_mean)
+        obs_m2 = dict(self.state.obs_m2)
 
-        new_precision = precision[drug] + self.assumed_precision[drug]
+        n_obs = n[drug] + 1
+        delta = w - obs_mean[drug]
+        new_obs_mean = obs_mean[drug] + delta / n_obs
+        new_obs_m2 = obs_m2[drug] + delta * (w - new_obs_mean)
 
-        mean[drug] = (
-            precision[drug] * mean[drug]
-            + self.assumed_precision[drug] * exog_info["sugar_reduction"]
-        ) / new_precision
+        k0 = self.prior_weight
+        sigma0_sq = 1.0 / self.assumed_precision[drug]
+        sigma_hat_sq = (k0 * sigma0_sq + new_obs_m2) / (k0 + n_obs - 1)
+        obs_precision = self.assumed_precision[drug] if sigma_hat_sq <= 0 else 1.0 / sigma_hat_sq
+
+        new_precision = precision[drug] + obs_precision
+        mean[drug] = (precision[drug] * mean[drug] + obs_precision * w) / new_precision
         precision[drug] = new_precision
+        n[drug] = n_obs
+        obs_mean[drug] = new_obs_mean
+        obs_m2[drug] = new_obs_m2
 
-        n[drug] += 1
-
-        return {"mean": mean, "precision": precision, "n": n}
+        return {
+            "mean": mean,
+            "precision": precision,
+            "n": n,
+            "obs_mean": obs_mean,
+            "obs_m2": obs_m2,
+        }
 
     def objective_fn(self, decision, exog_info: dict):
         """

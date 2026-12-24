@@ -6,15 +6,12 @@ format:
     auto-stretch: false
 ---
 
-# Learning the best diabetes medication
+## Objective
 
-## Objetive
+- Learn the best **diabetes medication** for a patient to maximize **blood-sugar reduction**.
+- Transfer what we learn to patients with similar attributes.
 
-To learn the best of a **set of diabetes medications** for a particular patient to maximize the **reduction in blood sugar**.
-
-We want to use what we learn from one patient for other patients with similar attributes.
-
-## Narrative
+## The decision process
 
 **Process**
 
@@ -23,55 +20,42 @@ We want to use what we learn from one patient for other patients with similar at
 3.  Update our beliefs
 4.  Decide what to try next
 
-## Narrative
+## What we believe
 
 - What we observe from one medication does not tell us anything about the performance of other medications (**independent beliefs**)
 - The **dosage** is determined by the *type* of medication and the *weight* of the patient.
 - Successive time periods are linked by **what we believe** about unknown parameters
 
-## Narrative
+## Patient attributes
 
-- The attributes of a patient introduced as state variables (*contextual bandit problem*)
-- Experimenting with different drugs is a slow process (several *weeks* before it is possible to *assess the effect* a drug)
-- The characteristics of the patient do not change our belief about the performance of each drug for an individual patient
+- Patient attributes enter as state variables (*contextual bandit problem*).
+- Experimenting with different drugs is slow (several *weeks* before the effect of a drug can be assessed).
+- The attributes are context: they do not change our belief about each drug's effect for that patient.
 
-## Narrative *(assumed)*
+## Measuring A1c *(assumed)*
 
-A natural starting point is to measure A1c before treatment and then observe it during follow-up.
-
-$$
-\widehat A_0=\frac{A_{0,1}+A_{0,2}+A_{0,3}}{3}.
-$$
-
-We then define the observed reduction as
+- Baseline A1c: average of three readings before treatment.
+- Observed reduction: baseline minus current A1c.
+- Example: 7.40% → 7.10% is **0.30 points**, not 0.30%.
 
 $$
+\widehat A_0=\frac{A_{0,1}+A_{0,2}+A_{0,3}}{3},
+\qquad
 Y_t=\widehat A_0-A_t.
 $$
 
-For example, if the baseline is 7.40% and the later A1c is 7.10%, the observed reduction is **0.30 percentage points**, not a 0.30% relative reduction.
 
+## Drug families: sensitizers
 
-## Narrative
+- ***Sensitizers***: raise insulin **sensitivity** (liver, muscle, fat).
+    - Fluid retention risk (*worse with kidney failure*).
+    - ***Metformin***: most common drug, works for *70% of patients* → try it first.
 
-- Drugs to evaluate:
-    - ***Sensitizers***
-        - Target liver, muscle, and fat cells to directly increase insulin **sensitivity**
-        - May cause fluid retention (*bad if history of kidney failure*)
-        - ***Metformin*** is the most common drug and works for *70% of patients*, so it's the first choice to try.
+## Drug families: others
 
-## Narrative
-
-- Drugs to evaluate:
-    - ***Secretagogues***
-        -  Increase insulin **sensitivity** by targeting
-the pancreas
-        - May cause hypoglycemia and weight gain
-    - ***Alpha-glucosidase inhibitor***
-        -  **Slow the rate** of starch meta-bolism in the intestine
-        -  May cause digestive problem
-    - ***Peptide analogs***
-        - Mimic natural hormones in the body that stimulate insulin production.
+- ***Secretagogues***: target the pancreas to raise insulin **sensitivity**; risk of hypoglycemia and weight gain.
+- ***Alpha-glucosidase inhibitor***: **slows** intestinal starch breakdown; may cause digestive issues.
+- ***Peptide analogs***: mimic hormones that stimulate insulin production.
 
 ## Framing the problem
 
@@ -79,9 +63,7 @@ the pancreas
 - **Decisions:** Type of medication to administer
 - **Uncertainties:** Patient might not tolerate a medication.
 
-## Mathematical model
-
-**State variables $S_t$**
+## State variables $S^0$
 
 $$
 S^0 = (\bar{\mu}^0_x, \bar{\sigma}^0_x)_{x \in \chi}
@@ -95,38 +77,32 @@ $\bar{\sigma}^0_x$ is the standard deviation in the reduction in A1c for drug $x
 
 $\chi$ represents the five drug choices $\{x_1, x_2, x_3, x_4, x_5\}$
 
-## Mathematical model
-
-**State variables $S_t$**
+## State variables $S^n$
 
 $$
-\beta_x^n=\frac{1}{\left( \sigma_{x}^n \right)^2 }.
-$$
-
-$$
-S^n = (\bar{\mu}^n_x, \beta_x^n)_{x \in \chi}
+\beta_x^n=\frac{1}{\left( \sigma_{x}^n \right)^2 },
+\qquad
+S^n = (\bar{\mu}^n_x, \beta_x^n, n_x^n, \bar Y_x^n, M_{2,x}^n)_{x \in \chi}
 $$
 
 Where:
 
-$\bar{\mu}^0_x$ is the mean reduction in the A1c for drug choice $x$ across the population
+$\bar{\mu}^0_x$ is the mean A1c reduction for drug $x$ across the population
 
-$\bar{\sigma}^0_x$ is the precision of our belief
+$\beta^0_x$ is the precision of our belief
+
+$n_x^n$ observations of drug $x$, with mean $\bar Y_x^n$ and sum of squared deviations $M_{2,x}^n$ (sufficient statistics for $\widehat\beta_x^W$)
 
 $\chi$ represents the five drug choices $\{x_1, x_2, x_3, x_4, x_5\}$
 
-## Mathematical mode
-
-**Decision variables $x_t$**
+## Decision variables $x^n$
 
 $$
-x^n = X^\pi \left( S^n \right)_{\in \chi}  
+x^n = X^\pi \left( S^n \right) \in \chi
 $$
 
 
-## Mathematical mode
-
-**Exogenous information $W_{t+1}$**
+## Exogenous information $W^{n+1}$
 
 Patient’s response to a medication *(random variable)*
 
@@ -143,45 +119,55 @@ W^{t+1}_{x^n} = \bar{\mu}_x^{n} + \varepsilon^{n+1}
 $$
 
 
-## Mathematical mode
+## Transition function $S^{n+1}=S^M(S^n,x^n,W^{n+1})$
 
-**Transition function $S^M(S_t, x_t, W_{t+1})$** *(assumed)*
-
-After an adaptation period, suppose the observed reductions **fluctuate around a roughly constant level** and the relevant conditions remain comparable. We can write
+Only the selected drug $x = x^n$ is updated; all other drugs keep their state.
 
 $$
-Y_t=\mu_x+e_t.
+S^{n+1} = (\bar{\mu}^{n+1}_x, \beta_x^{n+1}, n_x^{n+1}, \bar Y_x^{n+1}, M_{2,x}^{n+1})_{x \in \chi}
 $$
 
-The sample mean estimates the average reduction during that period, while deviations around the mean estimate within-period variability:
+## Transition function: sufficient statistics
+
+For $x=x^n$ and observation $W = W_{x}^{n+1}$, update the running statistics (Welford):
 
 $$
-\widehat\mu_x=\overline Y,
+n_x^{n+1}=n_x^n+1,\qquad \delta = W-\bar Y_x^n
+$$
+
+$$
+\bar Y_x^{n+1}=\bar Y_x^n+\frac{\delta}{n_x^{n+1}},\qquad
+M_{2,x}^{n+1}=M_{2,x}^{n}+\delta\,(W-\bar Y_x^{n+1}).
+$$
+
+
+## Transition function: observation precision
+
+- Stable-period estimator (no trend), shrunk toward the typical patient ($\sigma_0$, $k_0$).
+- The prior rules at $n_x=1$ and the patient's data dominate as $n_x$ grows.
+
+$$
+\widehat\sigma_x^2=\frac{k_0\,\sigma_0^2+M_{2,x}^{n+1}}{k_0+n_x^{n+1}-1},
 \qquad
-\widehat\sigma_W^2=\frac{1}{N-1}\sum_{t=1}^{N}(Y_t-\overline Y)^2,
-\qquad
-\widehat\beta_x^W=\frac{1}{\widehat\sigma_W^2}.
+\widehat\beta_x^W=\frac{1}{\widehat\sigma_x^2}.
 $$
 
-## Mathematical mode
+## Transition function: Bayesian update
 
-**Transition function $S^M(S_t, x_t, W_{t+1})$**
-
-A more **precise** observation receives more weight when updating beliefs about the medication's effect.
+- A more **precise** observation gets more weight in the update.
+- More measurements of a treatment → more confidence in the prior.
 
 $$
-\bar{\mu}_x^{n+1} = \frac{\beta_x^n \bar{\mu}_x^n + \widehat\beta_x^W W_{x^n}^{n+1}}{\beta_x^n + \widehat\beta_x^W}, \tag{4.1}
+\bar{\mu}_x^{n+1} = \frac{\beta_x^n \bar{\mu}_x^n + \widehat\beta_x^W W_{x}^{n+1}}{\beta_x^n + \widehat\beta_x^W}, \tag{4.1}
 $$
-
-The more meditions we have of one treament in a particular patien then we have more condifent in our prior belive.
 
 $$
 \beta_x^{n+1} = \beta_x^n + \widehat\beta_x^W. \tag{4.2}
 $$
 
-## Mathematical mode
 
-**Objective function $C \left( S_t, x_t, W_{t+1} \right)$**
+
+## Objective function
 
 1. Cost function
 
@@ -213,675 +199,362 @@ $$
 
 
 
-## Designing policies
+## Designing policies: UCB
 
 **Cost Function Approximation (CFA) policies**
-
-- **Exploitation ($\bar{\mu}_x^n$):** Favors medications with the highest estimated A1c reduction so far.
-
-- **Upper Confidence Bounding (UCB)** *(count-based exploration)*
 
 $$
 X^{\text{UCB}}(S^n \mid \theta^{\text{UCB}}) = \arg\max_{x \in \mathcal{X}} \left( \bar{\mu}_x^n + \theta^{\text{UCB}} \sqrt{\frac{\log n}{N_x^n}} \right) \tag{4.6}
 $$
 
-Where:
+- **Exploration:** count-based; $N^n_x$ counts trials of drug $x$ and $n$ is the total.
+- **Bonus:** a concentration bound decaying as $1/\sqrt{N_x^n}$; $\log n$ keeps untested drugs alive → $O(\log T)$ regret.
 
-$N^n_x$ is the number of times we have tried drug $x$
-
-$n$ is the total number of experiments
-
-**UCB bonus ($\sqrt{\log n / N_x^n}$):** Driven by concentration bounds; decays as $\sim 1/\sqrt{N_x^n}$ (standard error rate) while $\log n$ prevents abandoning untested drugs, yielding $O(\log T)$ cumulative regret.
-
-## Designing policies
-
-**Cost Function Approximation (CFA) policies**
-
-- **Interval Estimation (IE)** *(posterior uncertainty exploration)*
+## Designing policies: IE
 
 $$
 X^{\text{IE}}(S^n \mid \theta^{\text{IE}}) = \arg\max_{x \in \mathcal{X}} \left( \bar{\mu}_x^n + \theta^{\text{IE}} \bar{\sigma}_x^n \right) \tag{4.7}
 $$
 
-Where:
+- **Exploration:** posterior uncertainty, with $\bar{\sigma}_x^n = 1/\sqrt{\beta_x^n}$ straight from the Bayesian update.
+- **Bonus:** wider posterior dispersion gets more weight than counts alone.
 
-**IE bonus ($\bar{\sigma}_x^n$):** Uses posterior belief dispersion ($\bar{\sigma}_x^n = 1/\sqrt{\beta_x^n}$) directly from the Bayesian update.
+## Designing policies: TS
 
-## Designing policies
+$$
+\hat{\mu}_x^n \sim N(\bar{\mu}_x^n, \theta^{TS}\bar{\sigma}_x^n)
+$$
 
-**When does UCB vs. IE perform better?**
+$$
+X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{4.8}
+$$
 
-- **When UCB ($X^{\text{UCB}}$) has an edge:**
+- **Exploration:** randomized; sample one plausible mean per drug and pick the best sample.
+- **$\theta^{\text{TS}}$:** multiplies the posterior standard deviation $\bar{\sigma}_x^n=1/\sqrt{\beta_x^n}$; $\theta^{\text{TS}}=1$ samples the posterior itself.
+- **Notation:** $N(\mu,\sigma)$ here means mean and standard deviation, matching the code's `scale`.
 
-  - Priors/precisions are fairly symmetric across drugs and exploration is mainly driven by **visit counts ($N_x^n$)** and horizon progress ($\log n$).
-  - You want a simple count-based bonus tied to standard concentration/regret bounds without relying heavily on posterior variance estimates.
+## Designing policies: when to use each
 
-- **When IE ($X^{\text{IE}}$) has an edge:**
+- **UCB:** symmetric priors/precisions; exploration driven by **counts** $N_x^n$ and horizon $\log n$.
+- **IE:** drugs differ in prior uncertainty or observation precision, so $\bar{\sigma}_x^n$ carries real information.
+- **TS:** posterior sampling; balances exploration and exploitation naturally, at the cost of randomness.
+- **In practice:** tune each $\theta$ by simulation under the actual objective and budget.
 
-  - Drugs have **heterogeneous prior uncertainties or observation precisions** ($\beta_x^n$, $\widehat\beta_x^W$), so posterior dispersion ($\bar{\sigma}_x^n$) captures genuine belief uncertainty better than counts alone.
-  - Bayesian updating quickly sharpens $\bar{\sigma}_x^n$ for well-measured drugs while keeping wider intervals on noisier or less-informed ones.
-
-- **In practice (CFA):** Both depend on tuning $\theta^{\text{UCB}}$ or $\theta^{\text{IE}}$ via simulation under the actual objective and budget.
-
-## Evaluating policies
+## Evaluating policies: simulation
 
 **Simulating policies across sample paths ($\omega$) given $S^0$**
 
-- Fix an initial belief state $S^0$ representing the target patient profile/type.
-- Simulate $M$ sample paths $\omega^1, \dots, \omega^M$ of patient responses and noise, where $M$ is the total number of simulated sample paths (Monte Carlo trials).
-- Track state transitions ($S^n \to S^{n+1}$)
-- Track medication choices ($x^n$)
-- Track observed A1c reductions ($W_{x^n}^{n+1}$) across the horizon $N$.
+- Fix the population prior $S^0$ and a patient profile.
+- Simulate $M$ sample paths of responses and noise (Monte Carlo trials).
+- Track transitions $S^n \to S^{n+1}$, choices $x^n$ and reductions $W_{x^n}^{n+1}$ over horizon $N$.
 
 $$
 \widehat{F}^\pi(\theta \mid S^0) = \frac{1}{M} \sum_{m=1}^{M} \sum_{n=0}^{N-1} W_{x^{n,m}}^{n+1,m}(\theta, S^0)
 $$
 
-## Evaluating policies
+## Evaluating policies: tuning and comparison
 
 **Tuning $\theta$ and comparing candidate policies**
 
-- **Parameter tuning (CFA):** Search over $\theta^{\text{UCB}}$ or $\theta^{\text{IE}}$ in simulation for a given $S^0$ to maximize expected cumulative A1c reduction (avoiding overly aggressive or overly timid exploration).
-- **Policy comparison:** Compare tuned $X^{\text{UCB}}$, tuned $X^{\text{IE}}$, and simpler baselines (such as pure exploitation or fixed schedules) on the **same simulated sample paths** to reduce variance in comparisons.
-- **Practical check:** Inspect how optimal $\theta$ and cumulative gains **shift across different initial states $S^0$** (patient profiles), alongside experiment budget and tolerability.
+- **Tune:** search $\theta$ for the highest correct identification, then the fewest steps.
+- **Compare:** tuned UCB, IE and TS on the **same sample paths** (lower variance).
+- **Check:** how the optimal $\theta$ and gains shift across patient profiles, budget and tolerability.
 
 
 # Practicing the problem
 
-The next slides build the experiment one piece at a time. The code is shown for
-explanation and is executed together in the final comparison slide.
+- Build the experiment piece by piece.
+- Code is shown for explanation; it runs together in the final comparison.
 
-## Robust comparison of the policies
+## Robust comparison: patient profiles
 
-- **25 models per policy and $\theta$:** five rotations of $[0.1, 0.2, 0.3, 0.4, 0.5]$ across the medications, each replicated five times with a different seed.
-- **Three iterations per model**, reusing the same seeds across policies and $\theta$ for a fair comparison.
-- **Three $\theta$ values per policy** and a horizon of at most 500 steps to keep the grid tractable; raise these for a final run.
-- TS $\theta$ scales the posterior standard deviation (`TsPolicy`), so its grid differs from UCB and IE.
+- **$n^2$ profiles** shared by every policy and $\theta$: $n$ rotations of the true means, each replicated $n$ times ($n=5$ → 25).
+- **Means and precisions rotate independently:** every medication sees every mean, every precision, and every (mean, precision) pair exactly once.
+- **The agent keeps its population prior $S^0$:** only the patient's true distribution changes; the belief is corrected from the observations.
 
-## Experimental configuration
+## Robust comparison: runs and grid
 
-```{python}
-#| eval: false
-import polars as pl
-from plotnine import (
-    aes,
-    element_blank,
-    element_rect,
-    element_text,
-    facet_wrap,
-    geom_line,
-    geom_point,
-    geom_text,
-    ggplot,
-    labs,
-    scale_y_continuous,
-    theme,
-    theme_minimal,
-)
+- **Three iterations per profile**, each with a different seed: $3n^2$ runs per policy and $\theta$ ($n=5$ → 75).
+- **Common random numbers:** the same seeds across policies and $\theta$, so differences come from the policy, not the noise.
+- **Grid:** three $\theta$ per policy and at most 500 steps; TS scales the posterior standard deviation, so its grid differs.
+- **UCB is the control:** its bonus ignores $\beta^W$, so its metrics should barely move with the $\beta^W$ prior.
 
-from DiabetesMedication.DiabetesMedicationModel import DiabetesMedicationModel
-from DiabetesMedication.DiabetesMedicationPolicy import (
-    IePolicy,
-    TsPolicy,
-    UcbPolicy,
-)
-
-N_ITERATIONS = 3
-REPLICATES_PER_ROTATION = 5
-BASE_SEED = 20_000
-MAX_T = 500
-
-initial_means = {
-    "Metformin": 0.32,
-    "Sensitizers": 0.28,
-    "Secretagogues": 0.30,
-    "Alpha-glucosidase": 0.26,
-    "Peptide": 0.21,
-}
-real_precision = {
-    "Metformin": 0.12 ** -2,
-    "Sensitizers": 0.09 ** -2,
-    "Secretagogues": 0.17 ** -2,
-    "Alpha-glucosidase": 0.15 ** -2,
-    "Peptide": 0.11 ** -2,
-}
-medications = list(initial_means)
-possible_means = [0.1, 0.2, 0.3, 0.4, 0.5]
-BEST_MEAN = max(possible_means)
-
-policy_grid = {
-    "UCB": (UcbPolicy, [0.25, 0.5, 1.0]),
-    "IE": (IePolicy, [1.0, 2.0, 4.0]),
-    "TS": (TsPolicy, [0.5, 1.0, 2.0]),
-}
-
-
-def build_model(true_means, seed):
-    return DiabetesMedicationModel(
-        state_names=["mean", "precision"],
-        S0={
-            "mean": dict(initial_means),
-            "precision": dict(real_precision),
-        },
-        S_real={
-            "mean": dict(true_means),
-            "precision": dict(real_precision),
-        },
-        assumed_precision={drug: 0.06 ** -2 for drug in medications},
-        T=MAX_T,
-        seed=seed,
-    )
-```
-
-## Generate the 25 model scenarios
+## Experimental configuration: beliefs and budget
 
 ```{python}
-#| eval: false
-scenarios = []
-for rotation in range(len(possible_means)):
-    rotated_means = possible_means[rotation:] + possible_means[:rotation]
-    true_means = dict(zip(medications, rotated_means))
-
-    for replicate in range(REPLICATES_PER_ROTATION):
-        model_id = rotation * REPLICATES_PER_ROTATION + replicate
-        scenarios.append({
-            "model_id": model_id,
-            "rotation": rotation,
-            "replicate": replicate,
-            "true_means": true_means,
-        })
-```
-
-## Run the simulations
-
-```{python}
-#| eval: false
-run_rows = []
-for scenario in scenarios:
-    true_means = scenario["true_means"]
-    best_medication = max(true_means, key=true_means.get)
-
-    for policy_name, (policy_class, theta_values) in policy_grid.items():
-        for theta in theta_values:
-            for iteration in range(N_ITERATIONS):
-                run_seed = (
-                    BASE_SEED
-                    + scenario["model_id"] * N_ITERATIONS
-                    + iteration
-                )
-                iteration_model = build_model(true_means, seed=run_seed)
-
-                policy_kwargs = {
-                    "model": iteration_model,
-                    "theta": theta,
-                }
-                if policy_name == "TS":
-                    policy_kwargs["seed"] = run_seed
-
-                iteration_policy = policy_class(**policy_kwargs)
-                performance = iteration_policy.run_policy(n_iterations=1)
-                iteration_results = iteration_policy.results
-                terminal = iteration_results.filter(
-                    pl.col("is_terminal")
-                ).row(0, named=True)
-                decisions = iteration_results.filter(
-                    ~pl.col("is_terminal")
-                )
-
-                estimated_best = max(
-                    terminal["mean"],
-                    key=terminal["mean"].get,
-                )
-                best_choice_rate = decisions.select(
-                    (pl.col("medication") == best_medication)
-                    .mean()
-                    .alias("best_choice_rate")
-                ).item()
-
-                run_rows.append({
-                    "model_id": scenario["model_id"],
-                    "rotation": scenario["rotation"],
-                    "replicate": scenario["replicate"],
-                    "iteration": iteration,
-                    "policy": policy_name,
-                    "theta": theta,
-                    "performance": performance,
-                    "n_steps": terminal["t"],
-                    "reward_per_step": performance / terminal["t"],
-                    "selected_best": terminal["medication"] == best_medication,
-                    "identified_best": estimated_best == best_medication,
-                    "best_choice_rate": best_choice_rate,
-                })
-```
-
-## Aggregate performance and identification metrics
-
-```{python}
-#| eval: false
-simulation_results = pl.DataFrame(run_rows)
-
-# First average the iterations within each of the 25 models.
-model_results = simulation_results.group_by(
-    ["model_id", "rotation", "replicate", "policy", "theta"]
-).agg([
-    pl.col("reward_per_step").mean().alias("performance_per_step"),
-    pl.col("n_steps").mean(),
-    pl.col("identified_best").mean(),
-    pl.col("selected_best").mean(),
-    pl.col("best_choice_rate").mean(),
-])
-
-performance_by_theta = model_results.group_by(["policy", "theta"]).agg([
-    pl.col("performance_per_step").mean().alias("mean_performance"),
-    pl.col("performance_per_step").std().alias("sd_performance"),
-    pl.col("performance_per_step").min().alias("min_performance"),
-    (100 * pl.col("identified_best").mean()).alias("best_identification_pct"),
-    pl.col("selected_best").mean().alias("correct_medicine_prop"),
-    (100 * pl.col("best_choice_rate").mean()).alias("best_choice_pct"),
-    pl.col("n_steps").mean().alias("avg_iterations"),
-])
-performance_by_theta = performance_by_theta.with_columns(
-    (pl.lit(BEST_MEAN) - pl.col("mean_performance")).alias("regret_per_step")
-)
-
-best_theta = performance_by_theta.filter(
-    pl.col("mean_performance")
-    == pl.col("mean_performance").max().over("policy")
-).select(["policy", "theta"])
-
-policy_summary = (
-    performance_by_theta
-    .join(best_theta, on=["policy", "theta"])
-    .with_columns(
-        (pl.col("sd_performance") / pl.col("mean_performance"))
-        .alias("cv_performance")
-    )
-    .sort("mean_performance", descending=True)
-)
-
-comparison_table = (
-    policy_summary
-    .select([
-        "policy",
-        "theta",
-        pl.col("avg_iterations").alias("steps"),
-        pl.col("mean_performance").alias("performance"),
-        pl.col("correct_medicine_prop"),
-    ])
-    .with_columns(pl.col(pl.Float64).round(3))
-)
-
-comparison_table
-
-comparison_plot = (
-    ggplot(
-        performance_by_theta.to_pandas(),
-        aes(
-            x="theta",
-            y="regret_per_step",
-            color="policy",
-            group="policy",
-        ),
-    )
-    + geom_line()
-    + geom_point(size=2)
-    + facet_wrap("~policy", scales="free_x")
-    + theme_minimal()
-    + labs(
-        x="Theta",
-        y="Average regret per step (0.5 - reward/step)",
-        color="Policy",
-    )
-)
-
-behavior_long = (
-    performance_by_theta
-    .unpivot(
-        on=["avg_iterations", "best_identification_pct", "best_choice_pct"],
-        index=["policy", "theta"],
-        variable_name="metric",
-        value_name="value",
-    )
-    .with_columns(
-        pl.col("theta").cast(pl.Utf8),
-        pl.when(pl.col("metric") == "avg_iterations")
-        .then(pl.col("value").round(0).cast(pl.Int64).cast(pl.Utf8))
-        .otherwise(pl.col("value").round(1).cast(pl.Utf8))
-        .alias("label"),
-        (
-            pl.col("value")
-            + 0.08
-            * (
-                pl.col("value").max().over(["metric", "policy"])
-                - pl.col("value").min().over(["metric", "policy"])
-            )
-        ).alias("label_y"),
-    )
-)
-
-behavior_plot = (
-    ggplot(
-        behavior_long.to_pandas(),
-        aes(x="theta", y="value", color="policy", group="policy"),
-    )
-    + geom_line()
-    + geom_point(size=2)
-    + geom_text(aes(y="label_y", label="label"), va="bottom", size=9, color="white", show_legend=False)
-    + expand_limits(y=0)
-    + facet_wrap(["metric", "policy"], ncol=3, scales="free")
-    + scale_y_continuous(expand=(0, 0, 0.35, 0))
-    + theme_minimal()
-    + theme(
-        plot_background=element_rect(fill="#191919", color="#191919"),
-        legend_position="bottom",
-        figure_size=(10, 7),
-        panel_background=element_rect(fill="#191919"),
-        panel_grid_major=element_blank(),
-        panel_grid_minor=element_blank(),
-        axis_text_y=element_blank(),
-        axis_ticks_y=element_blank(),
-        axis_title_y=element_blank(),
-        axis_text_x=element_text(color="white"),
-        axis_title_x=element_text(color="white"),
-        strip_background=element_rect(fill="#191919"),
-        strip_text=element_text(color="white"),
-        legend_text=element_text(color="white"),
-        legend_title=element_text(color="white"),
-        legend_key=element_rect(fill="#191919"),
-        text=element_text(color="white"),
-    )
-    + labs(x="Theta", y=None, color="Policy")
-)
-```
-
-## Policy comparison
-
-The table reports the best $\theta$ for each policy. The $\theta$ sensitivity
-plot shows the average regret per step ($0.5$ minus reward per step) using
-independent horizontal axes because $\theta$ has a different scale in each
-policy. Because reward per step is divided by the episode length, which grows
-with exploration, it compresses the effect of $\theta$; the behavior plot shows
-the metrics that actually move: steps, identification and best-choice rate.
-
-```{python}
-#| eval: true
 #| echo: false
 import os
 import sys
 from pathlib import Path
 
-import polars as pl
-from plotnine import (
-    aes,
-    element_blank,
-    element_rect,
-    element_text,
-    expand_limits,
-    facet_wrap,
-    geom_line,
-    geom_point,
-    geom_text,
-    ggplot,
-    labs,
-    scale_y_continuous,
-    theme,
-    theme_minimal,
-)
-
-# Resolve the slides directory when rendering interactively or with Quarto.
-doc_dir = os.environ.get("QUARTO_DOCUMENT_PATH")
-if doc_dir is None:
-    doc_dir = Path.cwd()
-    if (doc_dir / "slides").is_dir():
-        doc_dir = doc_dir / "slides"
-else:
-    doc_dir = Path(doc_dir)
-    if doc_dir.is_file():
-        doc_dir = doc_dir.parent
+doc_dir = Path(os.environ.get("QUARTO_DOCUMENT_PATH", Path.cwd()))
+if doc_dir.is_file():
+    doc_dir = doc_dir.parent
+if (doc_dir / "slides").is_dir():
+    doc_dir = doc_dir / "slides"
 sys.path.insert(0, str(doc_dir))
+```
 
-from DiabetesMedication.DiabetesMedicationModel import DiabetesMedicationModel
-from DiabetesMedication.DiabetesMedicationPolicy import (
-    IePolicy,
-    TsPolicy,
-    UcbPolicy,
-)
+```{python}
+#| echo: true
+from DiabetesMedication.DiabetesMedicationPolicy import IePolicy, TsPolicy, UcbPolicy
 
+# Simulation budget and horizon.
 N_ITERATIONS = 3
-REPLICATES_PER_ROTATION = 5
 BASE_SEED = 20_000
 MAX_T = 500
 
-initial_means = {
+# Prior for the typical patient's observation noise and its weight,
+# measured in equivalent observations.
+TYPICAL_SD = 0.15
+PRIOR_WEIGHT = 3.0
+
+# Population beliefs: initial means, initial precisions and the pool of
+# means the simulated patients can have.
+INITIAL_MEANS = {
     "Metformin": 0.32,
     "Sensitizers": 0.28,
     "Secretagogues": 0.30,
     "Alpha-glucosidase": 0.26,
     "Peptide": 0.21,
 }
-real_precision = {
-    "Metformin": 0.12 ** -2,
-    "Sensitizers": 0.09 ** -2,
-    "Secretagogues": 0.17 ** -2,
-    "Alpha-glucosidase": 0.15 ** -2,
-    "Peptide": 0.11 ** -2,
+
+INITIAL_PRECISION = {
+    "Metformin": 0.07 ** -2,
+    "Sensitizers": 0.10 ** -2,
+    "Secretagogues": 0.14 ** -2,
+    "Alpha-glucosidase": 0.18 ** -2,
+    "Peptide": 0.22 ** -2,
 }
-medications = list(initial_means)
-possible_means = [0.1, 0.2, 0.3, 0.4, 0.5]
-BEST_MEAN = max(possible_means)
-policy_grid = {
+
+POSSIBLE_MEANS = [0.1, 0.2, 0.3, 0.4, 0.5]
+```
+
+## Experimental configuration: policy grid
+
+```{python}
+#| echo: true
+# Baseline precision belief and the scales used in the sensitivity study.
+# Every run estimates β^W online, starting from the scaled prior.
+BASELINE_CONFIG = "1x"
+PRECISION_CONFIGS = {
+    "0.5x": 0.5,
+    "1x": 1.0,
+    "2x": 2.0,
+}
+
+POLICY_GRID = {
     "UCB": (UcbPolicy, [0.25, 0.5, 1.0]),
     "IE": (IePolicy, [1.0, 2.0, 4.0]),
     "TS": (TsPolicy, [0.5, 1.0, 2.0]),
 }
 
+# Derived from the configuration above.
+POSSIBLE_PRECISIONS = list(INITIAL_PRECISION.values())
+MEDICATIONS = list(INITIAL_MEANS)
+```
 
-def build_model(true_means, seed):
-    return DiabetesMedicationModel(
-        state_names=["mean", "precision"],
-        S0={
-            "mean": dict(initial_means),
-            "precision": dict(real_precision),
-        },
-        S_real={
-            "mean": dict(true_means),
-            "precision": dict(real_precision),
-        },
-        assumed_precision={drug: 0.06 ** -2 for drug in medications},
-        T=MAX_T,
-        seed=seed,
-    )
+## Model Script
 
+```{python}
+#| echo: false
+from DiabetesMedication.Analysis import show_code
 
-scenarios = []
-for rotation in range(len(possible_means)):
-    rotated_means = possible_means[rotation:] + possible_means[:rotation]
-    true_means = dict(zip(medications, rotated_means))
-    for replicate in range(REPLICATES_PER_ROTATION):
-        scenarios.append({
-            "model_id": rotation * REPLICATES_PER_ROTATION + replicate,
-            "rotation": rotation,
-            "replicate": replicate,
-            "true_means": true_means,
-        })
+show_code(doc_dir / "DiabetesMedication/DiabetesMedicationModel.py")
+```
 
-run_rows = []
-for scenario in scenarios:
-    true_means = scenario["true_means"]
-    best_medication = max(true_means, key=true_means.get)
-    for policy_name, (policy_class, theta_values) in policy_grid.items():
-        for theta in theta_values:
-            for iteration in range(N_ITERATIONS):
-                run_seed = (
-                    BASE_SEED
-                    + scenario["model_id"] * N_ITERATIONS
-                    + iteration
-                )
-                iteration_model = build_model(true_means, seed=run_seed)
-                policy_kwargs = {"model": iteration_model, "theta": theta}
-                if policy_name == "TS":
-                    policy_kwargs["seed"] = run_seed
+## Policy Script
 
-                iteration_policy = policy_class(**policy_kwargs)
-                performance = iteration_policy.run_policy(n_iterations=1)
-                iteration_results = iteration_policy.results
-                terminal = iteration_results.filter(
-                    pl.col("is_terminal")
-                ).row(0, named=True)
-                decisions = iteration_results.filter(~pl.col("is_terminal"))
-                estimated_best = max(
-                    terminal["mean"],
-                    key=terminal["mean"].get,
-                )
-                best_choice_rate = decisions.select(
-                    (pl.col("medication") == best_medication)
-                    .mean()
-                    .alias("best_choice_rate")
-                ).item()
+```{python}
+#| echo: false
 
-                run_rows.append({
-                    "model_id": scenario["model_id"],
-                    "rotation": scenario["rotation"],
-                    "replicate": scenario["replicate"],
-                    "policy": policy_name,
-                    "theta": theta,
-                    "performance": performance,
-                    "n_steps": terminal["t"],
-                    "reward_per_step": performance / terminal["t"],
-                    "selected_best": terminal["medication"] == best_medication,
-                    "identified_best": estimated_best == best_medication,
-                    "best_choice_rate": best_choice_rate,
-                })
+show_code(doc_dir / "DiabetesMedication/DiabetesMedicationPolicy.py")
+```
 
-simulation_results = pl.DataFrame(run_rows)
-model_results = simulation_results.group_by(
-    ["model_id", "rotation", "replicate", "policy", "theta"]
-).agg([
-    pl.col("reward_per_step").mean().alias("performance_per_step"),
-    pl.col("n_steps").mean(),
-    pl.col("identified_best").mean(),
-    pl.col("selected_best").mean(),
-    pl.col("best_choice_rate").mean(),
-])
-performance_by_theta = model_results.group_by(["policy", "theta"]).agg([
-    pl.col("performance_per_step").mean().alias("mean_performance"),
-    pl.col("performance_per_step").std().alias("sd_performance"),
-    pl.col("performance_per_step").min().alias("min_performance"),
-    (100 * pl.col("identified_best").mean()).alias("best_identification_pct"),
-    pl.col("selected_best").mean().alias("correct_medicine_prop"),
-    (100 * pl.col("best_choice_rate").mean()).alias("best_choice_pct"),
-    pl.col("n_steps").mean().alias("avg_iterations"),
-])
-performance_by_theta = performance_by_theta.with_columns(
-    (pl.lit(BEST_MEAN) - pl.col("mean_performance")).alias("regret_per_step")
-)
-best_theta = performance_by_theta.filter(
-    pl.col("mean_performance")
-    == pl.col("mean_performance").max().over("policy")
-).select(["policy", "theta"])
-policy_summary = (
-    performance_by_theta
-    .join(best_theta, on=["policy", "theta"])
-    .with_columns(
-        (pl.col("sd_performance") / pl.col("mean_performance"))
-        .alias("cv_performance")
-    )
-    .sort("mean_performance", descending=True)
-)
-comparison_table = (
-    policy_summary
-    .select([
-        "policy",
-        "theta",
-        pl.col("avg_iterations").alias("steps"),
-        pl.col("mean_performance").alias("performance"),
-        pl.col("correct_medicine_prop"),
-    ])
-    .with_columns(pl.col(pl.Float64).round(3))
+## Experiment Script
+
+```{python}
+#| echo: false
+
+show_code(doc_dir / "DiabetesMedication/Experiment.py")
+```
+
+## Run the simulations
+
+```{python}
+from DiabetesMedication.Experiment import (
+    aggregate_results,
+    make_scenarios,
+    run_experiment,
+    summarize_policies,
+    typical_precision
 )
 
-comparison_table
+scenarios = make_scenarios(
+    MEDICATIONS,
+    POSSIBLE_MEANS,
+    POSSIBLE_PRECISIONS,
+)
+runs = run_experiment(
+    scenarios,
+    POLICY_GRID,
+    prior_means=INITIAL_MEANS,
+    prior_precision=INITIAL_PRECISION,
+    assumed_precision=typical_precision(MEDICATIONS, TYPICAL_SD),
+    n_iterations=N_ITERATIONS,
+    base_seed=BASE_SEED,
+    prior_weight=PRIOR_WEIGHT,
+    T=MAX_T,
+)
+performance_by_theta = aggregate_results(runs)
+policy_summary = summarize_policies(performance_by_theta)
+```
 
+## Transition function: precision convergence
 
-behavior_long = (
-    performance_by_theta
-    .unpivot(
-        on=["avg_iterations", "best_identification_pct", "best_choice_pct"],
-        index=["policy", "theta"],
-        variable_name="metric",
-        value_name="value",
-    )
-    .with_columns(
-        pl.col("theta").cast(pl.Utf8),
-        pl.when(pl.col("metric") == "avg_iterations")
-        .then(pl.col("value").round(0).cast(pl.Int64).cast(pl.Utf8))
-        .otherwise(pl.col("value").round(1).cast(pl.Utf8))
-        .alias("label"),
-        (
-            pl.col("value")
-            + 0.08
-            * (
-                pl.col("value").max().over(["metric", "policy"])
-                - pl.col("value").min().over(["metric", "policy"])
-            )
-        ).alias("label_y"),
-    )
+```{python}
+#| echo: false
+from DiabetesMedication.Analysis import make_convergence_plot
+from DiabetesMedication.DiabetesMedicationModel import DiabetesMedicationModel
+from DiabetesMedication.Experiment import typical_precision
+
+convergence_model = DiabetesMedicationModel(
+    state_names=["mean", "precision"],
+    S0={
+        "mean": dict(INITIAL_MEANS),
+        "precision": dict(INITIAL_PRECISION),
+    },
+    S_real={
+        "mean": dict(INITIAL_MEANS),
+        "precision": dict(INITIAL_PRECISION),
+    },
+    assumed_precision=typical_precision(MEDICATIONS, TYPICAL_SD),
+    prior_weight=PRIOR_WEIGHT,
+    T=MAX_T,
+    seed=123,
 )
 
-behavior_plot = (
-    ggplot(
-        behavior_long.to_pandas(),
-        aes(x="theta", y="value", color="policy", group="policy"),
-    )
-    + geom_line()
-    + geom_point(size=2)
-    + geom_text(aes(y="label_y", label="label"), va="bottom", size=9, color="white", show_legend=False)
-    + expand_limits(y=0)
-    + facet_wrap(["metric", "policy"], ncol=3, scales="free")
-    + scale_y_continuous(expand=(0, 0, 0.35, 0))
-    + theme_minimal()
-    + theme(
-        plot_background=element_rect(fill="#191919", color="#191919"),
-        legend_position="bottom",
-        figure_size=(10, 7),
-        panel_background=element_rect(fill="#191919"),
-        panel_grid_major=element_blank(),
-        panel_grid_minor=element_blank(),
-        axis_text_y=element_blank(),
-        axis_ticks_y=element_blank(),
-        axis_title_y=element_blank(),
-        axis_text_x=element_text(color="white"),
-        axis_title_x=element_text(color="white"),
-        strip_background=element_rect(fill="#191919"),
-        strip_text=element_text(color="white"),
-        legend_text=element_text(color="white"),
-        legend_title=element_text(color="white"),
-        legend_key=element_rect(fill="#191919"),
-        text=element_text(color="white"),
-    )
-    + labs(x="Theta", y=None, color="Policy")
+make_convergence_plot(convergence_model, n_obs=60)
+```
+
+- The estimate converges to each drug's true precision; the prior fades as $n_x$ grows.
+
+## Sensitivity of IE and TS to the $\beta^W$ prior
+
+```{python}
+#| echo: false
+import polars as pl
+
+from DiabetesMedication.Analysis import make_sensitivity_plot
+from DiabetesMedication.Experiment import (
+    aggregate_results,
+    check_ucb_invariance,
+    run_experiment,
+    summarize_policies,
+    typical_precision,
 )
+
+sensitivity_runs = pl.concat(
+    [runs]
+    + [
+        run_experiment(
+            scenarios,
+            POLICY_GRID,
+            prior_means=INITIAL_MEANS,
+            prior_precision=INITIAL_PRECISION,
+            assumed_precision=typical_precision(
+                MEDICATIONS, TYPICAL_SD, scale
+            ),
+            n_iterations=N_ITERATIONS,
+            base_seed=BASE_SEED,
+            prior_weight=PRIOR_WEIGHT,
+            T=MAX_T,
+            precision_config=name,
+        )
+        for name, scale in PRECISION_CONFIGS.items()
+        if name != BASELINE_CONFIG
+    ]
+)
+sensitivity_table = aggregate_results(sensitivity_runs)
+sensitivity_summary = summarize_policies(sensitivity_table)
+
+ucb_delta = check_ucb_invariance(sensitivity_table)
+print(f"UCB max identification change across precision beliefs: {ucb_delta:.2f} pp")
+
+make_sensitivity_plot(sensitivity_summary, list(PRECISION_CONFIGS))
 ```
 
 ## Policy performance
 
-```{python}
-#| echo: false
-comparison_table
-```
+- Best $\theta$ per policy: highest share of profiles settling on the correct medicine, then fewest steps (ties broken by performance).
+- `steps`: mean iterations per run; `correct_medicine_pct`: share ending on the correct medicine; `performance`: mean A1c reduction per step.
+- Behavior plot: metrics that move with $\theta$ (steps, correct medicine, best-choice rate).
 
 ## Theta sensitivity: behavior
 
 ```{python}
 #| echo: false
-behavior_plot
+from DiabetesMedication.Analysis import make_behavior_plot
+
+make_behavior_plot(performance_by_theta, BASELINE_CONFIG)
 ```
 
-## Policy comparison
+## Decision
 
-**Decision: use IE with $\theta=4.0$.**
+```{python}
+#| echo: false
+from IPython.display import Markdown
 
-- It picks the true best medication in **0.987 of the 25 models** (98.7% identification), the highest reliability of the three.
-- It needs the **fewest steps (~22)**, i.e., fewer weeks of trials per patient, at a per-step reward only ~2% below the best (0.430 vs 0.438 for TS).
-- TS ($\theta=2.0$) maximizes reward per step, but it ends on the wrong drug 6.7% of the time; UCB ($\theta=0.25$) matches IE's reward but takes ~2× the steps (42).
-- We accept that small efficiency loss in exchange for the most reliable and shortest treatment search.
+ranking = (
+    performance_by_theta
+    .filter(pl.col("precision_config") == BASELINE_CONFIG)
+    .sort(
+        ["correct_medicine_pct", "avg_iterations", "mean_performance"],
+        descending=[True, False, True],
+    )
+    .with_row_index("rank", offset=1)
+)
+best = ranking.row(0, named=True)
+fastest_reliable = (
+    ranking
+    .filter(pl.col("correct_medicine_pct") >= 90)
+    .sort("avg_iterations")
+    .row(0, named=True)
+)
+
+def ranking_row(row):
+    style = ' style="font-weight:bold;"' if row["rank"] == 1 else ""
+    return (
+        f"<tr{style}><td>{row['rank']}</td><td>{row['policy']}</td>"
+        f"<td>{row['theta']}</td>"
+        f"<td>{row['correct_medicine_pct']:.1f}%</td>"
+        f"<td>{row['avg_iterations']:.1f}</td>"
+        f"<td>{row['mean_performance']:.3f}</td></tr>"
+    )
+
+
+ranking_rows = "\n".join(
+    ranking_row(row) for row in ranking.iter_rows(named=True)
+)
+ranking_table = (
+    '<table style="font-size:0.55em; margin:auto;">'
+    "<thead><tr><th>#</th><th>Policy</th><th>&theta;</th>"
+    "<th>Correct</th><th>Steps</th><th>Performance</th></tr></thead>"
+    f"<tbody>{ranking_rows}</tbody></table>"
+)
+
+Markdown(
+    f"**Use {best['policy']} with $\\theta={best['theta']}$: the most reliable option.**\n\n"
+    + ranking_table
+    + f"\n\n**Tradeoff:** {best['policy']} leads on reliability "
+    f"({best['correct_medicine_pct']:.1f}% in {best['avg_iterations']:.1f} steps). "
+    f"The fastest option that stays above 90% is {fastest_reliable['policy']} "
+    f"($\\theta={fastest_reliable['theta']}$) at "
+    f"{fastest_reliable['avg_iterations']:.1f} steps and "
+    f"{fastest_reliable['correct_medicine_pct']:.1f}%: "
+    f"{best['avg_iterations'] - fastest_reliable['avg_iterations']:.1f} fewer steps, "
+    f"{best['correct_medicine_pct'] - fastest_reliable['correct_medicine_pct']:.1f} pp "
+    f"less reliable, performance {fastest_reliable['mean_performance']:.3f} "
+    f"vs {best['mean_performance']:.3f}."
+)
+```
