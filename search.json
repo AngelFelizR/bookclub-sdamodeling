@@ -1413,7 +1413,7 @@
     "href": "slides/02.html#b-cont.-6",
     "title": "An asset selling problem",
     "section": "2.9 B (Cont.)",
-    "text": "2.9 B (Cont.)\n\ndef payoff(theta, path, T):\n    # Pad with two copies of p0 for the missing lags p_{-1}, p_{-2}.\n    ext = np.concatenate([[path[0], path[0]], path])\n    for t in range(T):\n        pt = ext[t + 2]\n        pbar = 0.7 * ext[t + 2] + 0.2 * ext[t + 1] + 0.1 * ext[t]\n        if pt &lt; pbar - theta or pt &gt; pbar + theta or t == T - 1:\n            return pt\n\nN, T = 200, 20\npaths = generate_paths(N, T)\nthetas = np.arange(0.0, 10.5, 0.5)\n\nstart = time.time()\nmeans = [np.mean([payoff(th, p, T) for p in paths]) for th in thetas]\nelapsed = time.time() - start\n\nprint(f\"Best theta: {thetas[int(np.argmax(means))]}, mean contribution {max(means):.4f}\")\nprint(f\"Elapsed (21 thetas x {N} paths): {elapsed:.3f}s\")\n\nBest theta: 2.5, mean contribution 13.7363\nElapsed (21 thetas x 200 paths): 0.047s"
+    "text": "2.9 B (Cont.)\n\ndef payoff(theta, path, T):\n    # Pad with two copies of p0 for the missing lags p_{-1}, p_{-2}.\n    ext = np.concatenate([[path[0], path[0]], path])\n    for t in range(T):\n        pt = ext[t + 2]\n        pbar = 0.7 * ext[t + 2] + 0.2 * ext[t + 1] + 0.1 * ext[t]\n        if pt &lt; pbar - theta or pt &gt; pbar + theta or t == T - 1:\n            return pt\n\nN, T = 200, 20\npaths = generate_paths(N, T)\nthetas = np.arange(0.0, 10.5, 0.5)\n\nstart = time.time()\nmeans = [np.mean([payoff(th, p, T) for p in paths]) for th in thetas]\nelapsed = time.time() - start\n\nprint(f\"Best theta: {thetas[int(np.argmax(means))]}, mean contribution {max(means):.4f}\")\nprint(f\"Elapsed (21 thetas x {N} paths): {elapsed:.3f}s\")\n\nBest theta: 2.5, mean contribution 13.7363\nElapsed (21 thetas x 200 paths): 0.037s"
   },
   {
     "objectID": "slides/02.html#b-cont.-7",
@@ -1568,6 +1568,83 @@
     "title": "Learning the best diabetes medication",
     "section": "Transition function: sufficient statistics",
     "text": "Transition function: sufficient statistics\nFor x=x^n and observation W = W_{x}^{n+1}, update the running statistics (Welford):\n\nn_x^{n+1}=n_x^n+1,\\qquad \\delta = W-\\bar Y_x^n\n\n\n\\bar Y_x^{n+1}=\\bar Y_x^n+\\frac{\\delta}{n_x^{n+1}},\\qquad\nM_{2,x}^{n+1}=M_{2,x}^{n}+\\delta\\,(W-\\bar Y_x^{n+1})."
+  },
+  {
+    "objectID": "slides/04.html#why-do-we-need-to-prove-this",
+    "href": "slides/04.html#why-do-we-need-to-prove-this",
+    "title": "Learning the best diabetes medication",
+    "section": "Why do we need to prove this?",
+    "text": "Why do we need to prove this?\nWhen a new observation W arrives, we update (n_x, \\bar Y_x, M_{2,x}) using:\n\n\\bar Y_x^{n+1} = \\bar Y_x^n + \\frac{\\delta}{n_x^{n+1}}, \\qquad M_{2,x}^{n+1} = M_{2,x}^{n} + \\delta\\left(W - \\bar Y_x^{n+1}\\right),\n\nwhere \\delta = W - \\bar Y_x^n.\n\nCore question: Do these shortcuts give the exact same mean and sum of squares as storing all past data?\nGoal: Prove it by induction on m so we can trust our state representation."
+  },
+  {
+    "objectID": "slides/04.html#base-case-starting-from-zero",
+    "href": "slides/04.html#base-case-starting-from-zero",
+    "title": "Learning the best diabetes medication",
+    "section": "Base case: starting from zero",
+    "text": "Base case: starting from zero\nBefore any observations arrive (m = 0), the model initializes:\n\nn_x^0 = 0, \\qquad \\bar Y_x^0 = 0, \\qquad M_{2,x}^0 = 0.\n\n\nInductive hypothesis: After m observations, \\bar Y_m and M_2^m equal the true sample mean and sum of squares:\n\n\\bar Y_m = \\frac{1}{m}\\sum_{i=1}^{m} Y_i, \\qquad M_2^m = \\sum_{i=1}^{m}\\left(Y_i - \\bar Y_m\\right)^2.\n\nNow a new observation W arrives. We define \\delta = W - \\bar Y_m."
+  },
+  {
+    "objectID": "slides/04.html#step-1-updating-the-sample-mean",
+    "href": "slides/04.html#step-1-updating-the-sample-mean",
+    "title": "Learning the best diabetes medication",
+    "section": "Step 1: updating the sample mean",
+    "text": "Step 1: updating the sample mean\nPlug \\delta = W - \\bar Y_m directly into the mean recursion:\n\n\\bar Y_{m+1} = \\bar Y_m + \\frac{W - \\bar Y_m}{m+1} = \\frac{m\\bar Y_m + W}{m+1} = \\frac{\\sum_{i=1}^{m} Y_i + W}{m+1}.\n\n\nTakeaway: \\bar Y_{m+1} is the exact sample mean of all m+1 observations.\nKey shift to remember: The mean moves by\n\n\\bar Y_{m+1} - \\bar Y_m = \\frac{\\delta}{m+1}."
+  },
+  {
+    "objectID": "slides/04.html#step-2-intuition-for-the-sum-of-squares",
+    "href": "slides/04.html#step-2-intuition-for-the-sum-of-squares",
+    "title": "Learning the best diabetes medication",
+    "section": "Step 2: intuition for the sum of squares",
+    "text": "Step 2: intuition for the sum of squares\nWe want to show our shortcut equals the true sum of squares:\n\n\\sum_{i=1}^{m+1}\\left(Y_i - \\bar Y_{m+1}\\right)^2.\n\nWhen W arrives, the total dispersion grows for two reasons:\n\nThe m old observations are now measured from a shifted mean \\bar Y_{m+1}.\nThe new observation W adds its own squared distance to \\bar Y_{m+1}."
+  },
+  {
+    "objectID": "slides/04.html#step-3-separating-old-data-from-new-w",
+    "href": "slides/04.html#step-3-separating-old-data-from-new-w",
+    "title": "Learning the best diabetes medication",
+    "section": "Step 3: separating old data from new W",
+    "text": "Step 3: separating old data from new W\nSplit the sum of squares into those two exact pieces:\n\n\\begin{aligned}\n\\sum_{i=1}^{m+1}\\left(Y_i - \\bar Y_{m+1}\\right)^2\n&= \\underbrace{\\sum_{i=1}^{m}\\left(Y_i - \\bar Y_{m+1}\\right)^2}_{\\text{Part A: } m \\text{ old points}} \\\\\n&\\quad + \\underbrace{\\left(W - \\bar Y_{m+1}\\right)^2}_{\\text{Part B: new point } W}.\n\\end{aligned}\n\nNext, we rewrite Part A using \\bar Y_m."
+  },
+  {
+    "objectID": "slides/04.html#step-4-expanding-part-a",
+    "href": "slides/04.html#step-4-expanding-part-a",
+    "title": "Learning the best diabetes medication",
+    "section": "Step 4: expanding Part A",
+    "text": "Step 4: expanding Part A\nAdd and subtract \\bar Y_m inside Part A, then expand the square:\n\n\\begin{aligned} \\sum_{i=1}^{m}\\Big[\\left(Y_i - \\bar Y_m\\right) - \\left(\\bar Y_{m+1} - \\bar Y_m\\right)\\Big]^2 &= \\sum_{i=1}^{m}\\left(Y_i - \\bar Y_m\\right)^2 \\\\ &\\quad - 2\\left(\\bar Y_{m+1} - \\bar Y_m\\right)\\underbrace{\\sum_{i=1}^{m}\\left(Y_i - \\bar Y_m\\right)}_{=\\,0} \\\\ &\\quad + m\\left(\\bar Y_{m+1} - \\bar Y_m\\right)^2. \\end{aligned}\n\n\nThe cross-term vanishes because deviations around the true mean \\bar Y_m always sum to zero."
+  },
+  {
+    "objectID": "slides/04.html#step-5-rewriting-both-parts-using-δ",
+    "href": "slides/04.html#step-5-rewriting-both-parts-using-δ",
+    "title": "Learning the best diabetes medication",
+    "section": "Step 5: rewriting both parts using δ",
+    "text": "Step 5: rewriting both parts using δ\nAfter the cross-term vanishes, we are left with:\n\nM_2^{m+1} = M_2^m + \\underbrace{m\\left(\\bar Y_{m+1} - \\bar Y_m\\right)^2}_{\\text{Part A extra}} + \\underbrace{\\left(W - \\bar Y_{m+1}\\right)^2}_{\\text{Part B}}.\n\nExpress both distances in terms of \\delta = W - \\bar Y_m:\n\nMean shift (Part A extra):\n\n\n\\bar Y_{m+1} - \\bar Y_m = \\dfrac{\\delta}{m+1} \\;\\implies\\; \\dfrac{m}{(m+1)^2}\\,\\delta^2"
+  },
+  {
+    "objectID": "slides/04.html#step-5-rewriting-both-parts-using-δ-710",
+    "href": "slides/04.html#step-5-rewriting-both-parts-using-δ-710",
+    "title": "Learning the best diabetes medication",
+    "section": "Step 5: rewriting both parts using δ (7/10)",
+    "text": "Step 5: rewriting both parts using δ (7/10)\nAfter the cross-term vanishes, we are left with:\n\nM_2^{m+1} = M_2^m + \\underbrace{m\\left(\\bar Y_{m+1} - \\bar Y_m\\right)^2}_{\\text{Part A extra}} + \\underbrace{\\left(W - \\bar Y_{m+1}\\right)^2}_{\\text{Part B}}.\n\nExpress both distances in terms of \\delta = W - \\bar Y_m:\n\nNew residual (Part B):\n\n\nW - \\bar Y_{m+1} = \\delta - \\dfrac{\\delta}{m+1} = \\dfrac{m\\,\\delta}{m+1} \\;\\implies\\; \\dfrac{m^2}{(m+1)^2}\\,\\delta^2"
+  },
+  {
+    "objectID": "slides/04.html#step-6-the-welford-identity",
+    "href": "slides/04.html#step-6-the-welford-identity",
+    "title": "Learning the best diabetes medication",
+    "section": "Step 6: the Welford identity",
+    "text": "Step 6: the Welford identity\nAdd the two increments together:\n\n\\frac{m}{(m+1)^2}\\,\\delta^2 + \\frac{m^2}{(m+1)^2}\\,\\delta^2 = \\frac{m(1 + m)}{(m+1)^2}\\,\\delta^2 = \\frac{m}{m+1}\\,\\delta^2.\n\nSince W - \\bar Y_{m+1} = \\frac{m}{m+1}\\,\\delta, this equals \\delta\\left(W - \\bar Y_{m+1}\\right).\n\nM_2^{m+1} = M_2^m + \\delta\\left(W - \\bar Y_{m+1}\\right). \\qquad"
+  },
+  {
+    "objectID": "slides/04.html#umf-validity-check-first-two-principles",
+    "href": "slides/04.html#umf-validity-check-first-two-principles",
+    "title": "Learning the best diabetes medication",
+    "section": "UMF validity check: first two principles",
+    "text": "UMF validity check: first two principles\nNow we verify that (n_x, \\bar Y_x, M_{2,x}) is a valid transition function under the Universal Modeling Framework:\n\nConditional determinism The updates are pure algebraic formulas. Given the current state and W, the next state is unique; all randomness enters solely through W^{n+1}.\nNon-anticipativity The formulas only use W = W_x^{n+1}, the observation that just arrived. They never look ahead to future observations or true parameters."
+  },
+  {
+    "objectID": "slides/04.html#umf-validity-check-last-two-principles",
+    "href": "slides/04.html#umf-validity-check-last-two-principles",
+    "title": "Learning the best diabetes medication",
+    "section": "UMF validity check: last two principles",
+    "text": "UMF validity check: last two principles\n\nMarkov sufficiency Because the recursion is exact, the fixed-size trio (n_x, \\bar Y_x, M_{2,x}) summarizes the entire history with zero loss of information.\nState-space closure Every update keeps n_x^{n+1} \\ge 1 and M_{2,x}^{n+1} \\ge 0, guaranteeing a valid state with no divisions by zero.\n\n\nResult: Only the chosen drug x = x^n updates; all other drugs retain their state. We are now ready to estimate the observation precision \\widehat\\beta_x^W."
   },
   {
     "objectID": "slides/04.html#transition-function-observation-precision",

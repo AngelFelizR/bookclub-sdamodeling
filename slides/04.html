@@ -351,6 +351,137 @@ n_x^{n+1}=n_x^n+1,\qquad \delta = W-\bar Y_x^n
 M_{2,x}^{n+1}=M_{2,x}^{n}+\delta\,(W-\bar Y_x^{n+1}).
 </span></p>
 </section>
+<section id="why-do-we-need-to-prove-this" class="slide level2">
+<h2>Why do we need to prove this?</h2>
+<p>When a new observation <span class="math inline">W</span> arrives, we update <span class="math inline">(n_x, \bar Y_x, M_{2,x})</span> using:</p>
+<p><span class="math display">
+\bar Y_x^{n+1} = \bar Y_x^n + \frac{\delta}{n_x^{n+1}}, \qquad M_{2,x}^{n+1} = M_{2,x}^{n} + \delta\left(W - \bar Y_x^{n+1}\right),
+</span></p>
+<p>where <span class="math inline">\delta = W - \bar Y_x^n</span>.</p>
+<ul>
+<li><p><strong>Core question:</strong> Do these shortcuts give the <em>exact</em> same mean and sum of squares as storing all past data?</p></li>
+<li><p><strong>Goal:</strong> Prove it by induction on <span class="math inline">m</span> so we can trust our state representation.</p></li>
+</ul>
+</section>
+<section id="base-case-starting-from-zero" class="slide level2">
+<h2>Base case: starting from zero</h2>
+<p>Before any observations arrive (<span class="math inline">m = 0</span>), the model initializes:</p>
+<p><span class="math display">
+n_x^0 = 0, \qquad \bar Y_x^0 = 0, \qquad M_{2,x}^0 = 0.
+</span></p>
+<ul>
+<li><p><strong>Inductive hypothesis:</strong> After <span class="math inline">m</span> observations, <span class="math inline">\bar Y_m</span> and <span class="math inline">M_2^m</span> equal the true sample mean and sum of squares:</p>
+<p><span class="math display">
+\bar Y_m = \frac{1}{m}\sum_{i=1}^{m} Y_i, \qquad M_2^m = \sum_{i=1}^{m}\left(Y_i - \bar Y_m\right)^2.
+</span></p></li>
+<li><p>Now a new observation <span class="math inline">W</span> arrives. We define <span class="math inline">\delta = W - \bar Y_m</span>.</p></li>
+</ul>
+</section>
+<section id="step-1-updating-the-sample-mean" class="slide level2">
+<h2>Step 1: updating the sample mean</h2>
+<p>Plug <span class="math inline">\delta = W - \bar Y_m</span> directly into the mean recursion:</p>
+<p><span class="math display">
+\bar Y_{m+1} = \bar Y_m + \frac{W - \bar Y_m}{m+1} = \frac{m\bar Y_m + W}{m+1} = \frac{\sum_{i=1}^{m} Y_i + W}{m+1}.
+</span></p>
+<ul>
+<li><p><strong>Takeaway:</strong> <span class="math inline">\bar Y_{m+1}</span> is the exact sample mean of all <span class="math inline">m+1</span> observations.</p></li>
+<li><p><strong>Key shift to remember:</strong> The mean moves by</p>
+<p><span class="math display">
+\bar Y_{m+1} - \bar Y_m = \frac{\delta}{m+1}.
+</span></p></li>
+</ul>
+</section>
+<section id="step-2-intuition-for-the-sum-of-squares" class="slide level2">
+<h2>Step 2: intuition for the sum of squares</h2>
+<p>We want to show our shortcut equals the true sum of squares:</p>
+<p><span class="math display">
+\sum_{i=1}^{m+1}\left(Y_i - \bar Y_{m+1}\right)^2.
+</span></p>
+<p>When <span class="math inline">W</span> arrives, the total dispersion grows for <strong>two reasons</strong>:</p>
+<ol type="1">
+<li><p>The <span class="math inline">m</span> old observations are now measured from a <strong>shifted mean</strong> <span class="math inline">\bar Y_{m+1}</span>.</p></li>
+<li><p>The new observation <span class="math inline">W</span> adds its own squared distance to <span class="math inline">\bar Y_{m+1}</span>.</p></li>
+</ol>
+</section>
+<section id="step-3-separating-old-data-from-new-w" class="slide level2">
+<h2>Step 3: separating old data from new W</h2>
+<p>Split the sum of squares into those two exact pieces:</p>
+<p><span class="math display">
+\begin{aligned}
+\sum_{i=1}^{m+1}\left(Y_i - \bar Y_{m+1}\right)^2
+&amp;= \underbrace{\sum_{i=1}^{m}\left(Y_i - \bar Y_{m+1}\right)^2}_{\text{Part A: } m \text{ old points}} \\
+&amp;\quad + \underbrace{\left(W - \bar Y_{m+1}\right)^2}_{\text{Part B: new point } W}.
+\end{aligned}
+</span></p>
+<p>Next, we rewrite <strong>Part A</strong> using <span class="math inline">\bar Y_m</span>.</p>
+</section>
+<section id="step-4-expanding-part-a" class="slide level2">
+<h2>Step 4: expanding Part A</h2>
+<p>Add and subtract <span class="math inline">\bar Y_m</span> inside Part A, then expand the square:</p>
+<p><span class="math display">
+\begin{aligned} \sum_{i=1}^{m}\Big[\left(Y_i - \bar Y_m\right) - \left(\bar Y_{m+1} - \bar Y_m\right)\Big]^2 &amp;= \sum_{i=1}^{m}\left(Y_i - \bar Y_m\right)^2 \\ &amp;\quad - 2\left(\bar Y_{m+1} - \bar Y_m\right)\underbrace{\sum_{i=1}^{m}\left(Y_i - \bar Y_m\right)}_{=\,0} \\ &amp;\quad + m\left(\bar Y_{m+1} - \bar Y_m\right)^2. \end{aligned}
+</span></p>
+<ul>
+<li>The cross-term vanishes because deviations around the true mean <span class="math inline">\bar Y_m</span> always sum to zero.</li>
+</ul>
+</section>
+<section id="step-5-rewriting-both-parts-using-δ" class="slide level2">
+<h2>Step 5: rewriting both parts using δ</h2>
+<p>After the cross-term vanishes, we are left with:</p>
+<p><span class="math display">
+M_2^{m+1} = M_2^m + \underbrace{m\left(\bar Y_{m+1} - \bar Y_m\right)^2}_{\text{Part A extra}} + \underbrace{\left(W - \bar Y_{m+1}\right)^2}_{\text{Part B}}.
+</span></p>
+<p>Express both distances in terms of <span class="math inline">\delta = W - \bar Y_m</span>:</p>
+<ul>
+<li><strong>Mean shift (Part A extra):</strong></li>
+</ul>
+<p><span class="math display">
+\bar Y_{m+1} - \bar Y_m = \dfrac{\delta}{m+1} \;\implies\; \dfrac{m}{(m+1)^2}\,\delta^2
+</span></p>
+</section>
+<section id="step-5-rewriting-both-parts-using-δ-710" class="slide level2">
+<h2>Step 5: rewriting both parts using δ (7/10)</h2>
+<p>After the cross-term vanishes, we are left with:</p>
+<p><span class="math display">
+M_2^{m+1} = M_2^m + \underbrace{m\left(\bar Y_{m+1} - \bar Y_m\right)^2}_{\text{Part A extra}} + \underbrace{\left(W - \bar Y_{m+1}\right)^2}_{\text{Part B}}.
+</span></p>
+<p>Express both distances in terms of <span class="math inline">\delta = W - \bar Y_m</span>:</p>
+<ul>
+<li><strong>New residual (Part B):</strong></li>
+</ul>
+<p><span class="math display">
+W - \bar Y_{m+1} = \delta - \dfrac{\delta}{m+1} = \dfrac{m\,\delta}{m+1} \;\implies\; \dfrac{m^2}{(m+1)^2}\,\delta^2
+</span></p>
+</section>
+<section id="step-6-the-welford-identity" class="slide level2">
+<h2>Step 6: the Welford identity</h2>
+<p>Add the two increments together:</p>
+<p><span class="math display">
+\frac{m}{(m+1)^2}\,\delta^2 + \frac{m^2}{(m+1)^2}\,\delta^2 = \frac{m(1 + m)}{(m+1)^2}\,\delta^2 = \frac{m}{m+1}\,\delta^2.
+</span></p>
+<p>Since <span class="math inline">W - \bar Y_{m+1} = \frac{m}{m+1}\,\delta</span>, this equals <span class="math inline">\delta\left(W - \bar Y_{m+1}\right)</span>.</p>
+<p><span class="math display">
+M_2^{m+1} = M_2^m + \delta\left(W - \bar Y_{m+1}\right). \qquad
+</span></p>
+</section>
+<section id="umf-validity-check-first-two-principles" class="slide level2">
+<h2>UMF validity check: first two principles</h2>
+<p>Now we verify that <span class="math inline">(n_x, \bar Y_x, M_{2,x})</span> is a <strong>valid transition function</strong> under the Universal Modeling Framework:</p>
+<ol type="1">
+<li><p><strong>Conditional determinism</strong> The updates are pure algebraic formulas. Given the current state and <span class="math inline">W</span>, the next state is unique; all randomness enters solely through <span class="math inline">W^{n+1}</span>.</p></li>
+<li><p><strong>Non-anticipativity</strong> The formulas only use <span class="math inline">W = W_x^{n+1}</span>, the observation that just arrived. They never look ahead to future observations or true parameters.</p></li>
+</ol>
+</section>
+<section id="umf-validity-check-last-two-principles" class="slide level2">
+<h2>UMF validity check: last two principles</h2>
+<ol start="3" type="1">
+<li><p><strong>Markov sufficiency</strong> Because the recursion is exact, the fixed-size trio <span class="math inline">(n_x, \bar Y_x, M_{2,x})</span> summarizes the entire history with zero loss of information.</p></li>
+<li><p><strong>State-space closure</strong> Every update keeps <span class="math inline">n_x^{n+1} \ge 1</span> and <span class="math inline">M_{2,x}^{n+1} \ge 0</span>, guaranteeing a valid state with no divisions by zero.</p></li>
+</ol>
+<blockquote>
+<p><strong>Result:</strong> Only the chosen drug <span class="math inline">x = x^n</span> updates; all other drugs retain their state. We are now ready to estimate the observation precision <span class="math inline">\widehat\beta_x^W</span>.</p>
+</blockquote>
+</section>
 <section id="transition-function-observation-precision" class="slide level2">
 <h2>Transition function: observation precision</h2>
 <ul>
@@ -496,7 +627,7 @@ X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{
 </section>
 <section id="experimental-configuration-beliefs-and-budget" class="slide level2">
 <h2>Experimental configuration: beliefs and budget</h2>
-<div id="8f57719a" class="cell" data-execution_count="2">
+<div id="0f4b051c" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-label="1"></a><span class="im">from</span> DiabetesMedication.DiabetesMedicationPolicy <span class="im">import</span> IePolicy, TsPolicy, UcbPolicy</span>
 <span id="cb1-2"><a aria-label="2"></a></span>
 <span id="cb1-3"><a aria-label="3"></a><span class="co"># Simulation budget and horizon.</span></span>
@@ -532,7 +663,7 @@ X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{
 </section>
 <section id="experimental-configuration-policy-grid" class="slide level2">
 <h2>Experimental configuration: policy grid</h2>
-<div id="129dbe65" class="cell" data-execution_count="3">
+<div id="96b0150e" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-label="1"></a><span class="co"># Baseline precision belief and the scales used in the sensitivity study.</span></span>
 <span id="cb2-2"><a aria-label="2"></a><span class="co"># Every run estimates β^W online, starting from the scaled prior.</span></span>
 <span id="cb2-3"><a aria-label="3"></a>BASELINE_CONFIG <span class="op">=</span> <span class="st">"1x"</span></span>
@@ -555,7 +686,7 @@ X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{
 </section>
 <section id="model-script" class="slide level2">
 <h2>Model Script</h2>
-<div id="7ceb8fec" class="cell" data-execution_count="4">
+<div id="4e3dbcbf" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display cell-output-markdown" data-execution_count="4">
 <div class="code-slide">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a aria-label="1"></a><span class="im">from</span> collections <span class="im">import</span> namedtuple</span>
@@ -778,7 +909,7 @@ X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{
 </section>
 <section id="policy-script" class="slide level2">
 <h2>Policy Script</h2>
-<div id="dfc11dc3" class="cell" data-execution_count="5">
+<div id="5ce2c72a" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display cell-output-markdown" data-execution_count="5">
 <div class="code-slide">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-label="1"></a><span class="im">from</span> math <span class="im">import</span> log</span>
@@ -903,7 +1034,7 @@ X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{
 </section>
 <section id="experiment-script" class="slide level2">
 <h2>Experiment Script</h2>
-<div id="986e59f3" class="cell" data-execution_count="6">
+<div id="c5865347" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display cell-output-markdown" data-execution_count="6">
 <div class="code-slide">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a aria-label="1"></a><span class="co">"""Simulation functions for the diabetes medication example.</span></span>
@@ -1136,7 +1267,7 @@ X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{
 </section>
 <section id="run-the-simulations" class="slide level2">
 <h2>Run the simulations</h2>
-<div id="a4098473" class="cell" data-execution_count="7">
+<div id="115d3c3b" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a aria-label="1"></a><span class="im">from</span> DiabetesMedication.Experiment <span class="im">import</span> (</span>
 <span id="cb6-2"><a aria-label="2"></a>    aggregate_results,</span>
 <span id="cb6-3"><a aria-label="3"></a>    make_scenarios,</span>
@@ -1167,7 +1298,7 @@ X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{
 </section>
 <section id="transition-function-precision-convergence" class="slide level2">
 <h2>Transition function: precision convergence</h2>
-<div id="da63544a" class="cell" data-execution_count="8">
+<div id="f5a496f4" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display" data-execution_count="8">
 <div>
 <figure>
@@ -1182,7 +1313,7 @@ X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{
 </section>
 <section id="sensitivity-of-ie-and-ts-to-the-betaw-prior" class="slide level2">
 <h2>Sensitivity of IE and TS to the <span class="math inline">\beta^W</span> prior</h2>
-<div id="615558b3" class="cell" data-execution_count="9">
+<div id="1a7d5f72" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-stdout">
 <pre><code>UCB max identification change across precision beliefs: 4.00 pp</code></pre>
 </div>
@@ -1213,7 +1344,7 @@ X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{
 </section>
 <section id="theta-sensitivity-behavior" class="slide level2">
 <h2>Theta sensitivity: behavior</h2>
-<div id="d4e65770" class="cell" data-execution_count="10">
+<div id="ed2afda5" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display" data-execution_count="10">
 <div>
 <figure>
@@ -1225,7 +1356,7 @@ X^{TS}(S^n \mid \theta^{TS}) = \arg\max_{x \in \mathcal{X}} \hat{\mu}_x^n. \tag{
 </section>
 <section id="decision" class="slide level2">
 <h2>Decision</h2>
-<div id="72018bdd" class="cell" data-execution_count="11">
+<div id="94aae865" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display cell-output-markdown" data-execution_count="11">
 <p><strong>Use TS with <span class="math inline">\theta=2.0</span>: the most reliable option.</strong></p>
 <table style="font-size:0.55em; margin:auto;">
