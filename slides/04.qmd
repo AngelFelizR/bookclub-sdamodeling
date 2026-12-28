@@ -140,6 +140,156 @@ $$
 M_{2,x}^{n+1}=M_{2,x}^{n}+\delta\,(W-\bar Y_x^{n+1}).
 $$
 
+## Why do we need to prove this?
+
+When a new observation $W$ arrives, we update $(n_x, \bar Y_x, M_{2,x})$ using:
+
+$$
+\bar Y_x^{n+1} = \bar Y_x^n + \frac{\delta}{n_x^{n+1}}, \qquad M_{2,x}^{n+1} = M_{2,x}^{n} + \delta\left(W - \bar Y_x^{n+1}\right),
+$$
+
+where $\delta = W - \bar Y_x^n$.
+
+* **Core question:** Do these shortcuts give the *exact* same mean and sum of squares as storing all past data?
+
+* **Goal:** Prove it by induction on $m$ so we can trust our state representation.
+
+## Base case: starting from zero
+
+Before any observations arrive ($m = 0$), the model initializes:
+
+$$
+n_x^0 = 0, \qquad \bar Y_x^0 = 0, \qquad M_{2,x}^0 = 0.
+$$
+
+* **Inductive hypothesis:** After $m$ observations, $\bar Y_m$ and $M_2^m$ equal the true sample mean and sum of squares:
+
+  $$
+  \bar Y_m = \frac{1}{m}\sum_{i=1}^{m} Y_i, \qquad M_2^m = \sum_{i=1}^{m}\left(Y_i - \bar Y_m\right)^2.
+  $$
+
+* Now a new observation $W$ arrives. We define $\delta = W - \bar Y_m$.
+
+## Step 1: updating the sample mean
+
+Plug $\delta = W - \bar Y_m$ directly into the mean recursion:
+
+$$
+\bar Y_{m+1} = \bar Y_m + \frac{W - \bar Y_m}{m+1} = \frac{m\bar Y_m + W}{m+1} = \frac{\sum_{i=1}^{m} Y_i + W}{m+1}.
+$$
+
+* **Takeaway:** $\bar Y_{m+1}$ is the exact sample mean of all $m+1$ observations.
+
+* **Key shift to remember:** The mean moves by
+
+  $$
+  \bar Y_{m+1} - \bar Y_m = \frac{\delta}{m+1}.
+  $$
+
+## Step 2: intuition for the sum of squares
+
+We want to show our shortcut equals the true sum of squares:
+
+$$
+\sum_{i=1}^{m+1}\left(Y_i - \bar Y_{m+1}\right)^2.
+$$
+
+When $W$ arrives, the total dispersion grows for **two reasons**:
+
+1. The $m$ old observations are now measured from a **shifted mean** $\bar Y_{m+1}$.
+
+2. The new observation $W$ adds its own squared distance to $\bar Y_{m+1}$.
+
+## Step 3: separating old data from new W
+
+Split the sum of squares into those two exact pieces:
+
+$$
+\begin{aligned}
+\sum_{i=1}^{m+1}\left(Y_i - \bar Y_{m+1}\right)^2
+&= \underbrace{\sum_{i=1}^{m}\left(Y_i - \bar Y_{m+1}\right)^2}_{\text{Part A: } m \text{ old points}} \\
+&\quad + \underbrace{\left(W - \bar Y_{m+1}\right)^2}_{\text{Part B: new point } W}.
+\end{aligned}
+$$
+
+Next, we rewrite **Part A** using $\bar Y_m$.
+
+## Step 4: expanding Part A
+
+Add and subtract $\bar Y_m$ inside Part A, then expand the square:
+
+$$
+\begin{aligned} \sum_{i=1}^{m}\Big[\left(Y_i - \bar Y_m\right) - \left(\bar Y_{m+1} - \bar Y_m\right)\Big]^2 &= \sum_{i=1}^{m}\left(Y_i - \bar Y_m\right)^2 \\ &\quad - 2\left(\bar Y_{m+1} - \bar Y_m\right)\underbrace{\sum_{i=1}^{m}\left(Y_i - \bar Y_m\right)}_{=\,0} \\ &\quad + m\left(\bar Y_{m+1} - \bar Y_m\right)^2. \end{aligned}
+$$
+
+* The cross-term vanishes because deviations around the true mean $\bar Y_m$ always sum to zero.
+
+## Step 5: rewriting both parts using δ
+
+After the cross-term vanishes, we are left with:
+
+$$
+M_2^{m+1} = M_2^m + \underbrace{m\left(\bar Y_{m+1} - \bar Y_m\right)^2}_{\text{Part A extra}} + \underbrace{\left(W - \bar Y_{m+1}\right)^2}_{\text{Part B}}.
+$$
+
+Express both distances in terms of $\delta = W - \bar Y_m$:
+
+* **Mean shift (Part A extra):** 
+
+$$
+\bar Y_{m+1} - \bar Y_m = \dfrac{\delta}{m+1} \;\implies\; \dfrac{m}{(m+1)^2}\,\delta^2
+$$
+
+## Step 5: rewriting both parts using δ (7/10)
+
+After the cross-term vanishes, we are left with:
+
+$$
+M_2^{m+1} = M_2^m + \underbrace{m\left(\bar Y_{m+1} - \bar Y_m\right)^2}_{\text{Part A extra}} + \underbrace{\left(W - \bar Y_{m+1}\right)^2}_{\text{Part B}}.
+$$
+
+Express both distances in terms of $\delta = W - \bar Y_m$:
+
+
+* **New residual (Part B):** 
+
+$$
+W - \bar Y_{m+1} = \delta - \dfrac{\delta}{m+1} = \dfrac{m\,\delta}{m+1} \;\implies\; \dfrac{m^2}{(m+1)^2}\,\delta^2
+$$
+
+## Step 6: the Welford identity
+
+Add the two increments together:
+
+$$
+\frac{m}{(m+1)^2}\,\delta^2 + \frac{m^2}{(m+1)^2}\,\delta^2 = \frac{m(1 + m)}{(m+1)^2}\,\delta^2 = \frac{m}{m+1}\,\delta^2.
+$$
+
+Since $W - \bar Y_{m+1} = \frac{m}{m+1}\,\delta$, this equals $\delta\left(W - \bar Y_{m+1}\right)$.
+
+$$
+M_2^{m+1} = M_2^m + \delta\left(W - \bar Y_{m+1}\right). \qquad
+$$
+
+## UMF validity check: first two principles
+
+Now we verify that $(n_x, \bar Y_x, M_{2,x})$ is a **valid transition function** under the Universal Modeling Framework:
+
+1. **Conditional determinism**
+   The updates are pure algebraic formulas. Given the current state and $W$, the next state is unique; all randomness enters solely through $W^{n+1}$.
+
+2. **Non-anticipativity**
+   The formulas only use $W = W_x^{n+1}$, the observation that just arrived. They never look ahead to future observations or true parameters.
+
+## UMF validity check: last two principles
+
+3. **Markov sufficiency**
+   Because the recursion is exact, the fixed-size trio $(n_x, \bar Y_x, M_{2,x})$ summarizes the entire history with zero loss of information.
+
+4. **State-space closure**
+   Every update keeps $n_x^{n+1} \ge 1$ and $M_{2,x}^{n+1} \ge 0$, guaranteeing a valid state with no divisions by zero.
+
+> **Result:** Only the chosen drug $x = x^n$ updates; all other drugs retain their state. We are now ready to estimate the observation precision $\widehat\beta_x^W$.
 
 ## Transition function: observation precision
 
