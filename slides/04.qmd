@@ -240,7 +240,7 @@ $$
 \bar Y_{m+1} - \bar Y_m = \dfrac{\delta}{m+1} \;\implies\; \dfrac{m}{(m+1)^2}\,\delta^2
 $$
 
-## Step 5: rewriting both parts using δ (7/10)
+## Step 5: rewriting both parts using δ
 
 After the cross-term vanishes, we are left with:
 
